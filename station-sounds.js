@@ -36,8 +36,9 @@ function fallback(){failed=true;if(pref.engine==='auto')forceFile=true;status();
 
 function status(){
  var enabled=pref.style!=='off',on=enabled&&running();
- var label=on?'Sound on':enabled?'Sound on · tap':'Sound off';
- ['soundBtn','displaySound'].forEach(function(id){var b=el(id);b.textContent=label;b.setAttribute('aria-pressed',String(enabled));b.title=on?'Mute station sounds':enabled?'Tap to activate enabled station sounds':'Enable station sounds';});
+ var label=enabled?'Sound on':'Sound off';
+ ['soundBtn','displaySound'].forEach(function(id){var b=el(id);b.textContent=label;b.setAttribute('aria-pressed',String(enabled));b.title=enabled?'Mute station sounds':'Enable station sounds';});
+ ['headerSound','displaySoundIcon'].forEach(function(id){var b=el(id);b.setAttribute('aria-pressed',String(enabled));b.setAttribute('aria-label',enabled?'Mute station sounds':'Enable station sounds');b.title=enabled?'Mute station sounds':'Enable station sounds';});
  el('soundStyle').value=pref.style;
  el('soundVolume').value=String(pref.volume);
  el('soundVolumeLabel').textContent=pref.volume+'%';
@@ -101,18 +102,18 @@ document.addEventListener('click',function(e){
  if(pref.style==='off'||pref.volume<=0||running()||pending)return;
  var t=e.target;
  while(t&&t!==document){
-  if(['soundBtn','displaySound','soundTest','soundStyle','soundEngine','soundVolume','soundQuiet'].indexOf(t.id)>=0)return;
+  if(['headerSound','displaySoundIcon','soundBtn','displaySound','soundTest','soundStyle','soundEngine','soundVolume','soundQuiet'].indexOf(t.id)>=0)return;
   t=t.parentNode;
  }
  unlock(false);
 },true);
 function toggle(){
- if(pref.style!=='off'&&running())typingEnd();
- if(pref.style!=='off'&&running()){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
+ if(pref.style!=='off')typingEnd();
+ if(pref.style!=='off'){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
  if(pref.style==='off'){pref.style=pref.lastStyle;save();}
  unlock(true);status();
 }
-el('soundBtn').onclick=toggle;el('displaySound').onclick=toggle;
+el('soundBtn').onclick=toggle;el('displaySound').onclick=toggle;el('headerSound').onclick=toggle;el('displaySoundIcon').onclick=toggle;
 el('soundStyle').onchange=function(){typingEnd();pref.style=styleOK(this.value)?this.value:'off';if(pref.style!=='off'){pref.lastStyle=pref.style;unlock(false);}save();status();};
 el('soundVolume').oninput=function(){pref.volume=Math.max(0,Math.min(100,Number(this.value)||0));if(pref.volume===0)typingEnd();save();el('soundVolumeLabel').textContent=pref.volume+'%';};
 el('soundQuiet').onchange=function(){pref.quiet=this.checked;save();status();};
