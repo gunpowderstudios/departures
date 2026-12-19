@@ -397,15 +397,15 @@ html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:2
  .board-summary .clock{font-size:44px}
  .board-summary h1{font-size:30px}
 }
- /* Amber LED metadata keeps the main departure values bright green (or bus red). */
-body.retro{--retro-meta:#ffd44b}
+ /* LED metadata matches the main board; yellow is reserved for incoming typing. */
+body.retro{--retro-meta:var(--ink)}
 body.retro .date,body.retro .sub,body.retro .next-label,body.retro .clock small,
 body.retro #board thead th,body.retro #board .service-row td .operator,
 body.retro #board .service-row td .calling,body.retro #board .service-row td .arr-note,
 body.retro #board .service-row td .planned,body.retro #board .stop-panel,
 body.retro #board .stop-title,body.retro #board .notice{
  font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.032em;
- text-shadow:0 0 4px rgba(255,212,75,.2);font-synthesis:none;color:var(--retro-meta)
+ text-shadow:0 0 4px rgba(100,255,70,.2);font-synthesis:none;color:var(--retro-meta)
 }
 body.retro .board-summary .sub,body.retro .board-summary .date,body.retro .board-summary .next-label{font-size:clamp(13px,1.4vw,19px)}
 body.retro #board thead th{font-size:clamp(15px,1.65vw,22px)}
@@ -414,27 +414,38 @@ body.retro #board .service-row td .arr-note,body.retro #board .service-row td .p
 body.retro #board .stop-panel .bad,body.retro #board .service-row td .arr-note.bad{color:var(--bad)}
 body.retro #board .stop-panel .muted{color:var(--retro-meta)}
 @media(max-width:600px){
- body.retro #board .service-row td::before{font:400 14px/1.2 "Trainspot LED","Courier New",monospace;letter-spacing:.025em;color:var(--retro-meta);text-shadow:0 0 3px rgba(255,212,75,.2)}
+ body.retro #board .service-row td::before{font:400 14px/1.2 "Trainspot LED","Courier New",monospace;letter-spacing:.025em;color:var(--retro-meta);text-shadow:0 0 3px rgba(100,255,70,.2)}
  body.retro #board .service-row td .operator,body.retro #board .service-row td .calling,body.retro #board .service-row td .arr-note,body.retro #board .service-row td .planned{font-size:15px}
  body.retro .board-summary .next-label{font-size:12px}
  body.retro .board-summary #nextDest{font-size:16px}
 }
+/* One cog menu in both regular and full-screen views. */
+html.dock-visible #displayMenu{display:block;position:fixed;right:24px;top:80px;z-index:4;width:292px;max-width:calc(100% - 32px);max-height:calc(100vh - 105px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.55)}
+html.dock-visible #displayMenu #displaySound{display:block!important}
+#displayMenu #displayBtn{grid-column:1 / -1}
+#displayMenu .menu-info{border-top:1px solid var(--line);margin:10px 0 0;padding-top:9px;color:var(--muted);font-size:13px;line-height:1.55;text-align:center}
+#displayMenu .menu-info a{color:var(--muted)}
+#displayMenu #displayHint{font-size:12px}
+#displayMenuBtn[aria-expanded=true],#settingsBtn[aria-expanded=true]{border-color:var(--ink)}
+#legacyControls[hidden]{display:none!important}
+@supports(padding:env(safe-area-inset-top)){html.dock-visible #displayMenu{top:calc(80px + env(safe-area-inset-top));right:calc(24px + env(safe-area-inset-right))}}
+@media(max-width:700px){html.dock-visible #displayMenu{right:14px;top:75px}}
 </style>
 </head>
 <body>
 <main>
 <div id="displayTopDock">
-<header><a class="brand" href="./" aria-label="Trainspotting home" title="Trainspotting home"><img class="train-icon" src="trainspotting.png" width="36" height="36" alt="">TRAINSPOTTING</a><nav class="top-tabs" aria-label="Transport"><button type="button" class="active" id="trainTab">Trains</button><button type="button" id="busTab">Buses</button></nav><button id="locationBtn" type="button" title="Find local transport"><svg aria-hidden="true" width="17" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.8 12 23 12 23s8.5-7.2 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7Z"/></svg><span>Location</span></button><button id="liveBtn" type="button" title="Return to live departures (L)">LIVE ↻</button><button id="settingsBtn" type="button" aria-label="Settings" title="Settings">⚙</button></header>
-<p id="displayHint" role="status" hidden></p>
+<header><a class="brand" href="./" aria-label="Trainspotting home" title="Trainspotting home"><img class="train-icon" src="trainspotting.png" width="36" height="36" alt="">TRAINSPOTTING</a><nav class="top-tabs" aria-label="Transport"><button type="button" class="active" id="trainTab">Trains</button><button type="button" id="busTab">Buses</button></nav><button id="locationBtn" type="button" title="Find local transport"><svg aria-hidden="true" width="17" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.8 12 23 12 23s8.5-7.2 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7Z"/></svg><span>Location</span></button><button id="liveBtn" type="button" title="Return to live departures (L)">LIVE ↻</button><button id="settingsBtn" type="button" aria-label="Display controls" aria-expanded="false" aria-controls="displayMenu" title="Display controls">⚙</button></header>
 <nav id="trainQuick" class="quick" aria-label="Train stations"><button type="button" data-station="NWD">Norwood Junction</button><button type="button" data-station="CYP">Crystal Palace</button><button type="button" data-station="GIP">Gipsy Hill</button><button type="button" data-station="ANZ">Anerley</button><button type="button" data-station="SRS">Selhurst</button></nav>
 <nav id="busQuick" class="quick hide" aria-label="Bus routes"><button type="button" data-route="410">410</button><button type="button" data-route="468">468</button><button type="button" data-route="196">196</button><select id="busStop" aria-label="Bus stop"><option>Loading stops…</option></select></nav>
 </div>
 <nav id="displayNearby" aria-label="Nearby transport"><div class="nearby-group" id="nearbyRail"><span class="nearby-label">Trains</span></div><div class="nearby-group" id="nearbyBus"><span class="nearby-label">Buses</span></div></nav>
 <button id="displayMenuBtn" type="button" aria-label="Display controls" aria-expanded="false" aria-controls="displayMenu" title="Display controls">⚙</button>
 <section id="displayMenu" aria-label="Display controls">
-<div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
+<div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
+<div class="menu-info"><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.7.5</div><p id="displayHint" role="status" hidden></p></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section class="board-summary" aria-label="Station and next departure">
@@ -444,7 +455,7 @@ body.retro #board .stop-panel .muted{color:var(--retro-meta)}
 </section>
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.7.4</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -608,7 +619,8 @@ function runRetroTyping(delay){
    row.row.classList.remove('retro-incoming');q++;i=0;retroTimer=setTimeout(function(){if(serial!==retroSerial)return;if(window.TrainspotSounds&&window.TrainspotSounds.typingEnd)window.TrainspotSounds.typingEnd();retroTimer=setTimeout(type,170);},160);
   }else retroTimer=setTimeout(type,180);
  }
- retroTimer=setTimeout(type,delay||120);
+ var wait=delay||120;if(window.TrainspotSounds&&window.TrainspotSounds.typingAlert){wait=Math.max(wait,window.TrainspotSounds.typingAlert(Number(ukParts(new Date())[0]))||0);}
+ retroTimer=setTimeout(type,wait);
 }
 function render(retroNew,retroDelay){stopRetroTyping();paging();var tbody=$('rows');tbody.textContent='';if(!rows.length){notice(mode==='train'?'No departures currently listed.':'No approaching buses currently listed.');tick();return;}
 rows.slice(page*pageSize(),(page+1)*pageSize()).forEach(function(d){var tr=document.createElement('tr');
@@ -620,7 +632,7 @@ function cancel(){++token;clearTimeout(timer);requests.forEach(function(x){try{x
 function schedule(delay){clearTimeout(timer);timer=setTimeout(function(){if(!document.hidden)load(false);else schedule(30);},delay*1000);}
 function finish(){busy=false;requests=[];$('refreshBtn').disabled=false;}
 function fail(msg,seconds){finish();goodFeed=false;backoff=Math.min(300,Math.max(60,backoff*2));var delay=Math.max(seconds||0,backoff);retryUntil=Date.now()+delay*1000;connection(lastUpdate?'Offline · last known':'Offline','error');warning(msg+' Retrying automatically.');if(!lastUpdate)notice(msg+' — try another station or stop, or check the operator website.');tick();schedule(delay);}
-function success(nextRows,feed,detail){var retroNew=newRetroRows(nextRows,feed),hasTyping=Object.keys(retroNew).length>0,soundEvent='';if(window.TrainspotSounds){try{soundEvent=window.TrainspotSounds.update(mode,nextRows,{fresh:feed,continuous:!!hasFresh(),hour:Number(ukParts(new Date())[0]),count:pageSize(),now:Date.now(),typing:hasTyping})||'';}catch(e){}}finish();rows=nextRows;lastUpdate=Date.now();goodFeed=feed;backoff=30;retryUntil=0;connection(feed?(mode==='bus'?'Live bus arrivals':'Live departures'):'Limited live data',feed?'connected':'error');warning(detail||'');header();render(retroNew,soundEvent==='change'?950:120);schedule(mode==='train'?60:30);}
+function success(nextRows,feed,detail){var retroNew=newRetroRows(nextRows,feed),hasTyping=Object.keys(retroNew).length>0,soundEvent='';if(window.TrainspotSounds){try{soundEvent=window.TrainspotSounds.update(mode,nextRows,{fresh:feed,continuous:!!hasFresh(),hour:Number(ukParts(new Date())[0]),count:pageSize(),now:Date.now(),typing:hasTyping})||'';}catch(e){}}finish();rows=nextRows;lastUpdate=Date.now();goodFeed=feed;backoff=30;retryUntil=0;connection(feed?(mode==='bus'?'Live bus arrivals':'Live departures'):'Limited live data',feed?'connected':'error');warning(detail||'');header();render(retroNew,soundEvent==='change'&&!hasTyping?950:120);schedule(mode==='train'?60:30);}
 function swissRows(data){
  return data.filter(function(j){return j.stop&&j.stop.departure;}).map(function(j){
  var stop=j.stop,planned=stop.departure,est=(stop.prognosis||{}).departure,p=(stop.prognosis||{}).platform||stop.platform;
@@ -653,8 +665,8 @@ if(stopCache[route]){if(!fillStops(stopCache[route])){fail('No stops found for t
 function load(force){if(busy)return;clearTimeout(timer);if(!force&&document.hidden){schedule(30);return;}if(mode==='bus'&&!config.busRoute){connection('No local TfL routes','');notice('No London bus routes found for this location. Choose another location to find London buses.');return;}if(Date.now()<retryUntil){schedule(Math.ceil((retryUntil-Date.now())/1000));return;}busy=true;lastAttempt=Date.now();$('refreshBtn').disabled=true;var id=++token;if(!lastUpdate)connection('Connecting','');if(mode==='train')trainLoad(id);else busLoad(id);}
 function reset(){stopRetroTyping();if(window.TrainspotSounds)window.TrainspotSounds.reset();expandedTrain='';arrivalFilter=null;cancel();rows=[];page=0;lastUpdate=0;goodFeed=false;retryUntil=0;backoff=30;stationName=(config.railFavourites.filter(function(x){return x.code===config.station.toUpperCase();})[0]||{}).name||stations[config.station.toUpperCase()]||config.station;destinationName=config.destination;busName=config.busStops[config.busRoute]||defaultStops[config.busRoute]|| (config.busRoute?'Route '+config.busRoute:'London buses');activeStops=[];bothDirections=false;header();warning('');put('updated','');notice('Connecting to live '+(mode==='train'?'railway data':'bus data')+'…');paging();tick();load(true);}
 function showSettings(){if(network!=='gb')$('settingsTitle').nextElementSibling.textContent='Use Location to change stations.';$('station').value=stationLabel(config.station);$('destination').value=stationLabel(config.destination);$('theme').value=config.theme;$('count').value=String(config.count);$('calling').checked=config.calling;$('dim').checked=config.dim;put('formError','');$('overlay').className='overlay open';$(network==='gb'?'station':'theme').focus();}
-function closeSettings(){hideSuggestions('station');hideSuggestions('destination');$('overlay').className='overlay';$('settingsBtn').focus();}
-$('settingsBtn').onclick=showSettings;$('cancelBtn').onclick=closeSettings;$('refreshBtn').onclick=function(){if(Date.now()-lastAttempt>=30000)load(true);};$('prevPage').onclick=function(){if(page>0){page--;render();}};$('nextPage').onclick=function(){if((page+1)*pageSize()<rows.length){page++;render();}};
+function closeSettings(){hideSuggestions('station');hideSuggestions('destination');$('overlay').className='overlay';$(document.documentElement.classList.contains('display-mode')?'displayMenuBtn':'settingsBtn').focus();}
+$('menuSettings').onclick=showSettings;$('cancelBtn').onclick=closeSettings;$('refreshBtn').onclick=function(){if(Date.now()-lastAttempt>=30000)load(true);};$('prevPage').onclick=function(){if(page>0){page--;render();}};$('nextPage').onclick=function(){if((page+1)*pageSize()<rows.length){page++;render();}};
 $('trainTab').onclick=function(){if(mode!=='train'){mode='train';reset();}};$('busTab').onclick=function(){if(mode!=='bus'){mode='bus';reset();}};
 function makeQuick(){
  var train=$('trainQuick'),bus=$('busQuick'),select=$('busStop'),nr=$('nearbyRail'),nb=$('nearbyBus');
@@ -821,6 +833,6 @@ makeQuick();theme();setInterval(tick,1000);reset();if(misplacedPostcode){save();
 })();
 
 </script>
-<script src="display.js?v=1.7.2" defer></script>
+<script src="display.js?v=1.7.5" defer></script>
 </body>
 </html>

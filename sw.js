@@ -1,7 +1,7 @@
 /* Trainspotting shell cache. Never cache live transport API responses. */
 'use strict';
-var CACHE='trainspotting-shell-v1.7.4';
-var STATIC=['./index.html','./manifest.webmanifest','./display.js?v=1.7.2','./station-sounds.js?v=1.6.9','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./retro-led.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./retro-typing.wav?v=1.6.7'];
+var CACHE='trainspotting-shell-v1.7.5';
+var STATIC=['./index.html','./manifest.webmanifest','./display.js?v=1.7.5','./station-sounds.js?v=1.7.5','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./retro-led.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./retro-typing.wav?v=1.6.7'];
 var scope=self.registration.scope;
 self.addEventListener('install',function(event){
  event.waitUntil(caches.open(CACHE).then(function(cache){

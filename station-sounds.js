@@ -19,7 +19,7 @@ function useFile(){return pref.engine==='file'||(pref.engine==='auto'&&(isIPad()
 function running(){return useFile()?mediaReady:!!(ctx&&(!ctx.state||ctx.state==='running'));}
 function filePlay(kind,customPath){
  if(pref.volume<=0)return;
- var path=customPath||(kind==='prime'?'station-silence.wav':kind==='typing'?'retro-typing.wav?v=1.6.7':kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav');
+ var path=customPath||(kind==='typingAlert'?'station-chime.mp3':kind==='prime'?'station-silence.wav':kind==='typing'?'retro-typing.wav?v=1.6.7':kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav');
  var attempt=++fileAttempt;media.loop=kind==='typing'&&!customPath;
  function reject(){if(attempt!==fileAttempt)return;if(customPath&&typingFile&&typingBlobUrl===customPath){filePlay('typing');return;}mediaReady=false;failed=kind!=='prime';status();}
  try{
@@ -122,8 +122,8 @@ document.addEventListener('visibilitychange',function(){status();});
 /* Reuse the actual Ask Reeves samples. Compatible iPads use a short loop of those clicks. */
 function loadKeys(){
  if(keyLoading||!ctx||!ctx.decodeAudioData)return;keyLoading=true;
- ['key','space'].forEach(function(name){
-  try{var x=new XMLHttpRequest();x.open('GET','retro-'+name+'.wav',true);x.responseType='arraybuffer';x.onload=function(){if(x.status===200&&x.response){try{ctx.decodeAudioData(x.response,function(b){keyBuffers[name]=b;},function(){});}catch(e){}}};x.send();}catch(e){}
+ ['key','space','alert'].forEach(function(name){
+  try{var x=new XMLHttpRequest();x.open('GET',name==='alert'?'station-chime.mp3':'retro-'+name+'.wav',true);x.responseType='arraybuffer';x.onload=function(){if(x.status===200&&x.response){try{ctx.decodeAudioData(x.response,function(b){keyBuffers[name]=b;},function(){});}catch(e){}}};x.send();}catch(e){}
  });
 }
 /* Assemble each destination's compatible audio with the correct actual key sample
@@ -198,7 +198,16 @@ function compare(old,next,now){
  if(a&&(!b||a.key!==b.key)&&!next.map[a.key]&&a.status!=='cancelled'&&isFinite(a.at)&&a.at<=now+90000&&a.at>=now-300000)return 'advance';
  return '';
 }
+function typingAlert(hour){
+ if(document.hidden||pref.volume<=0||!running()||(pref.style!=='both'&&pref.style!=='chime')||(pref.quiet&&(hour>=21||hour<6)))return 0;
+ if(useFile()){filePlay('typingAlert');return 3300;}
+ var buffer=keyBuffers.alert;
+ if(buffer){try{var source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=pref.volume/100;source.connect(gain);gain.connect(ctx.destination);source.start(ctx.currentTime);return Math.ceil(buffer.duration*1000)+100;}catch(e){}}
+ // If decoding is unavailable, fall back to the original chime.
+ play('chime');return 950;
+}
 window.TrainspotSounds={
+ typingAlert:typingAlert,
  reset:function(){baseline=null;typingEnd();},typingStart:typingStart,typingKey:typingKey,typingEnd:typingEnd,
  update:function(mode,rows,opts){
   if(!opts.fresh){baseline=null;return;}
@@ -206,7 +215,7 @@ window.TrainspotSounds={
   baseline=next;
   if(!event||document.hidden||pref.style==='off'||!running()||(pref.quiet&&(opts.hour>=21||opts.hour<6)))return;
   if(event==='advance'){if(!opts.typing&&(pref.style==='click'||pref.style==='both'))play('click');}
-  else play(pref.style==='click'?'click':'chime');
+  else if(!opts.typing||pref.style==='click')play(pref.style==='click'?'click':'chime');
   return event;
  }
 };

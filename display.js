@@ -48,7 +48,7 @@ function dialogOpen(){
 }
 function hideDock(){
  clearTimeout(dockTimer);dockTimer=null;
- dockVisible=false;root.classList.remove('dock-visible');el('displayMenuBtn').setAttribute('aria-expanded','false');
+ dockVisible=false;root.classList.remove('dock-visible');el('displayMenuBtn').setAttribute('aria-expanded','false');el('settingsBtn').setAttribute('aria-expanded','false');
 }
 function scheduleDock(){
  clearTimeout(dockTimer);
@@ -58,25 +58,25 @@ function scheduleDock(){
  },8000);
 }
 function showDock(){
- if(!display)return;
- dockVisible=true;root.classList.add('dock-visible');el('displayMenuBtn').setAttribute('aria-expanded','true');scheduleDock();
+ dockVisible=true;root.classList.add('dock-visible');el(display?'displayMenuBtn':'settingsBtn').setAttribute('aria-expanded','true');scheduleDock();
 }
 // The cog is the only entry to the display controls; nearby buttons stay live.
-el('displayMenuBtn').onclick=function(){if(dockVisible)hideDock();else showDock();};
+el('displayMenuBtn').onclick=el('settingsBtn').onclick=function(){if(dockVisible)hideDock();else showDock();};
 document.addEventListener('click',function(e){
- if(!display||dialogOpen()||!dockVisible)return;
+ if(dialogOpen()||!dockVisible)return;
  var t=e.target;
  while(t&&t!==document){
-  if(t.id==='displayMenuBtn'||t.id==='displayMenu'){scheduleDock();return;}
+  if(t.id==='displayMenuBtn'||t.id==='settingsBtn'||t.id==='displayMenu'){scheduleDock();return;}
   t=t.parentNode;
  }
  hideDock();
 },true);
-[['menuLive','liveBtn'],['menuRefresh','refreshBtn'],['menuPrev','prevPage'],['menuNext','nextPage'],['menuSettings','settingsBtn'],['menuLocation','locationBtn']].forEach(function(pair){
- el(pair[0]).onclick=function(){if(pair[0]==='menuSettings'||pair[0]==='menuLocation')hideDock();el(pair[1]).onclick();};
+[['menuLive','liveBtn'],['menuRefresh','refreshBtn'],['menuPrev','prevPage'],['menuNext','nextPage'],['menuLocation','locationBtn']].forEach(function(pair){
+ el(pair[0]).onclick=function(){if(pair[0]==='menuLocation')hideDock();el(pair[1]).onclick();};
 });
-document.addEventListener('change',function(){if(display&&dockVisible)scheduleDock();});
-document.addEventListener('focusin',function(){if(display&&dockVisible)scheduleDock();});
+var openSettings=el('menuSettings').onclick;el('menuSettings').onclick=function(){hideDock();openSettings();};
+document.addEventListener('change',function(){if(dockVisible)scheduleDock();});
+document.addEventListener('focusin',function(){if(dockVisible)scheduleDock();});
 function applyDisplay(on){
  display=on;hideDock();root.classList.toggle('display-mode',on);(on?el('displayStopGroup'):el('busQuick')).appendChild(el('busStop'));el('exitDisplay').hidden=!on;record('mode',on);
  syncLock();status();
@@ -92,7 +92,7 @@ function stopDisplay(){
  applyDisplay(false);
  var fn=document.exitFullscreen||document.webkitExitFullscreen;
  if(full()&&fn){try{var p=fn.call(document);if(p&&p.catch)p.catch(function(){});}catch(e){}}
- el('displayBtn').focus();
+ el('settingsBtn').focus();
 }
 function fullChanged(){
  var active=full();if(wasFull&&!active&&display)applyDisplay(false);
@@ -112,9 +112,9 @@ document.addEventListener('keydown',function(e){
  if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  var key=(e.key||'').toLowerCase();
- if(display&&dockVisible)scheduleDock();
+ if(dockVisible)scheduleDock();
  if(key==='f'||e.keyCode===70){e.preventDefault();if(display)stopDisplay();else startDisplay();}
- else if((key==='escape'||e.keyCode===27)&&display){if(dockVisible)hideDock();else if(!full())stopDisplay();}
+ else if(key==='escape'||e.keyCode===27){if(dockVisible)hideDock();else if(display&&!full())stopDisplay();}
 });
 awake=read('awake');el('keepAwake').checked=awake;applyDisplay(read('mode'));updateInstall();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
