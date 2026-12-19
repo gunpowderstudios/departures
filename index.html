@@ -117,6 +117,121 @@ main{padding:22px 36px;--edge-y:22px;--edge-x:36px}
 @media(max-width:650px){.train-icon{width:29px;height:29px;margin-right:6px}.brand{white-space:nowrap;font-size:11px;letter-spacing:0}#locationBtn.located span{display:none}#locationBtn.located svg{margin:0}#locationBtn.located{min-width:42px}}
 @media(max-width:360px){.brand{font-size:10px}.train-icon{width:25px;height:25px;margin-right:4px}}
 footer{flex-wrap:wrap}
+/* Readable, responsive board with safe-area margins. */
+main{--edge-x:clamp(16px,3.1vw,48px);--edge-y:clamp(16px,2.6vh,30px);max-width:1680px}
+header{gap:10px}
+.brand{font-size:14px;letter-spacing:1px}
+.top-tabs button,.quick button,.quick select{font-size:16px;min-height:42px}
+#liveBtn,#locationBtn{font-size:16px;min-height:44px}
+#settingsBtn{min-height:44px;min-width:44px}
+h1{font-size:clamp(28px,3.6vw,58px)}
+.sub,.date{font-size:15px}
+.clock{font-size:clamp(58px,7vw,124px)}
+.next-label{font-size:13px;letter-spacing:1.3px}
+#nextTime{font-size:clamp(30px,4vw,58px)}
+#nextDest{font-size:16px}
+th{padding-top:12px;padding-bottom:12px}
+thead th{font-size:clamp(17px,2.05vw,25px)}
+td{font-size:clamp(20px,2.35vw,36px);line-height:1.13;padding:10px}
+td:last-child{font-size:clamp(18px,2vw,30px)}
+.operator,.calling,.planned,.arr-note{font-size:13px;line-height:1.2}
+footer{font-size:13px;gap:10px}
+.pager button,#refreshBtn{font-size:15px;padding:7px 12px;min-height:44px}
+.settings p,.settings label,.loc-status,.loc-results ul,.loc-results h3{font-size:16px}
+.settings input,.settings select,.settings button{font-size:17px}
+.privacy{font-size:15px}
+#warning{font-size:15px}
+@media(min-width:701px) and (max-height:800px) and (orientation:landscape){
+ main{--edge-y:16px;--edge-x:clamp(22px,3vw,40px)}
+ .clock{font-size:clamp(48px,6.7vw,96px)}
+ .hero{padding:8px 0 10px}
+ td{font-size:clamp(19px,2.25vw,30px);padding:7px 9px}
+ td:last-child{font-size:clamp(17px,1.95vw,26px)}
+ th{padding:7px 9px}
+ .operator,.calling,.planned,.arr-note{font-size:12px}
+ footer{padding:7px 0}
+}
+@media(min-width:701px) and (max-height:500px) and (orientation:landscape){
+ main{--edge-y:12px;--edge-x:22px}
+ .clock{font-size:48px}
+ h1{font-size:30px}
+ .hero{padding:6px 0}
+ #nextTime{font-size:30px}
+ .date{display:block}
+}
+@media(max-width:700px){
+ main{--edge-x:clamp(16px,4.5vw,26px);--edge-y:20px}
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand brand location settings" "tabs tabs tabs live";gap:9px;align-items:center;padding-bottom:12px}
+ .brand{grid-area:brand;min-width:0;font-size:clamp(13px,3.8vw,16px);letter-spacing:0;white-space:normal;overflow-wrap:normal;line-height:1.15}
+ .train-icon{width:34px;height:34px;margin-right:7px}
+ #locationBtn{grid-area:location;min-width:44px;margin:0;font-size:15px;padding:8px}
+ #locationBtn.located span{display:none}
+ #locationBtn.located svg{margin:0}
+ #settingsBtn{grid-area:settings;margin:0}
+ #liveBtn{grid-area:live;font-size:16px;margin:0;padding:8px 12px}
+ .top-tabs{grid-area:tabs;min-width:0;width:100%;display:flex;margin:0;gap:6px}
+ .top-tabs button{font-size:16px;min-height:44px;padding:8px}
+ .quick{margin-top:10px;gap:7px;padding-bottom:5px}
+ .quick button,.quick select{font-size:16px;min-height:44px;padding:8px 11px}
+ h1{font-size:clamp(28px,7vw,43px);letter-spacing:-.04em}
+ .sub{font-size:15px;margin-top:5px}
+ .hero{padding:15px 0 18px;gap:12px;align-items:center}
+ .clock{font-size:clamp(38px,12vw,72px);line-height:1}
+ .date{font-size:14px;margin-top:7px}
+ .next{max-width:43%;padding-left:10px}
+ .next-label{font-size:12px}
+ #nextTime{font-size:clamp(25px,7vw,40px)}
+ #nextDest{font-size:15px;line-height:1.25}
+ footer{font-size:14px;line-height:1.45;padding:13px 0;gap:10px}
+ footer .pager{justify-content:space-between}
+ .pager button,#refreshBtn{min-height:44px;font-size:16px;padding:9px 14px}
+ .settings{padding:18px}
+ .settings h2{font-size:25px}
+ .settings p,.settings label,.settings button,.loc-results ul{font-size:16px}
+ .settings input,.settings select{font-size:17px}
+ .overlay{padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+}
+@media(max-width:600px){
+ /* Each service uses two lines so all five train fields remain legible. */
+ #board{display:block;overflow:visible;background:transparent;background-image:none;box-shadow:none}
+ #board colgroup{display:none}
+ #board thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+ #rows{display:block}
+ #rows .service-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:10px 12px;align-items:start;padding:13px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:9px}
+ #rows .service-row td{display:block;min-width:0;border:none;padding:0;text-align:left;font-size:21px;line-height:1.15;overflow-wrap:break-word}
+ #rows .service-row td:first-child{font-size:24px;font-weight:bold}
+ #rows .service-row td:nth-child(2){grid-column:2 / 4;font-size:22px}
+ #rows .service-row td:nth-child(3),#rows .service-row td:nth-child(4),#rows .service-row td:nth-child(5){font-size:19px;text-align:left}
+ #rows .service-row td::before{display:block;color:var(--muted);font:700 14px/1.2 Arial,Helvetica,sans-serif;letter-spacing:0;text-shadow:none;margin-bottom:5px}
+ #board .service-row td:first-child::before{content:"Departs"}
+ #board .service-row td:nth-child(2)::before{content:"Destination"}
+ #board .service-row td:nth-child(3)::before{content:"Platform"}
+ #board .service-row td:nth-child(4)::before{content:"Arrives"}
+ #board .service-row td:nth-child(5)::before{content:"Status"}
+ #board[data-layout="bus"] .service-row td:first-child::before{content:"Route"}
+ #board[data-layout="bus"] .service-row td:nth-child(3)::before{content:"Stop"}
+ #board[data-layout="bus"] .service-row td:nth-child(4)::before{content:"Due"}
+ #board[data-layout="swiss"] .service-row td:nth-child(4)::before{content:"Status"}
+ #board[data-layout="bus"] .service-row td:nth-child(3),#board[data-layout="swiss"] .service-row td:nth-child(3){grid-column:1 / 3}
+ #board[data-layout="bus"] .service-row td:nth-child(4),#board[data-layout="swiss"] .service-row td:nth-child(4){grid-column:3;text-align:right}
+ #rows .operator,#rows .calling,#rows .arr-note,#rows .planned{font-size:14px;line-height:1.25;white-space:normal}
+ #rows .train-toggle{min-height:44px}
+ #rows .stop-panel{display:block;width:100%;padding:14px;font-size:17px}
+ #rows tr:not(.service-row){display:block;width:100%}
+ #rows .notice{display:block;font-size:17px;padding:20px;background:var(--panel);border-radius:10px}
+ .stop-title{font-size:15px}
+}
+@media(max-width:360px){
+ .brand{font-size:12px;overflow-wrap:anywhere}
+ .train-icon{width:28px;height:28px}
+ #locationBtn{padding:7px;font-size:14px}
+ .clock{font-size:39px}
+ .hero{gap:7px}
+ .next{padding-left:7px}
+ #rows .service-row{padding:12px 10px;gap:9px 8px}
+ #rows .service-row td:nth-child(2){font-size:20px}
+ #rows .service-row td:nth-child(n+3){font-size:18px}
+}
 </style>
 </head>
 <body>
@@ -128,7 +243,7 @@ footer{flex-wrap:wrap}
 <section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.5.4</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.5.5</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Choose your railway station and how your board looks. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -175,7 +290,7 @@ function notice(s){$('rows').textContent='';var tr=document.createElement('tr'),
 function header(){var loc=$('locationBtn');loc.className=config.locationConfigured?'located':'';loc.title=config.locationConfigured?'Location set · Change location':'Find local transport';loc.setAttribute('aria-label',loc.title);var train=mode==='train';document.body.classList.toggle('bus-mode',!train);$('trainTab').className=train?'active':'';$('busTab').className=train?'':'active';$('trainQuick').className='quick'+(train?'':' hide');$('busQuick').className='quick'+(train?' hide':'');
 Array.prototype.forEach.call(document.querySelectorAll('[data-station]'),function(b){b.className=b.getAttribute('data-station')===config.station.toUpperCase()?'active':'';});
 Array.prototype.forEach.call(document.querySelectorAll('[data-route]'),function(b){b.className=b.getAttribute('data-route')===config.busRoute?'active':'';});
-put('stationName',train?stationName:(busName||'Route '+config.busRoute));put('subtitle',train?('Departures'+(destinationName?' · Calling at '+destinationName:'')+(config.station.length===3?' · '+config.station.toUpperCase():'')):('Route '+config.busRoute.toUpperCase()+' · '+(bothDirections?'Both directions':activeStops.length>1?activeStops.length+' stop points':activeStops.length===1?'Selected stop':'Bus arrivals')));put('nextLabel',train?'Next train':'Next bus');$('board').setAttribute('aria-label',train?'Train departures':'Bus arrivals');
+put('stationName',train?stationName:(busName||'Route '+config.busRoute));put('subtitle',train?('Departures'+(destinationName?' · Calling at '+destinationName:'')+(config.station.length===3?' · '+config.station.toUpperCase():'')):('Route '+config.busRoute.toUpperCase()+' · '+(bothDirections?'Both directions':activeStops.length>1?activeStops.length+' stop points':activeStops.length===1?'Selected stop':'Bus arrivals')));put('nextLabel',train?'Next train':'Next bus');$('board').setAttribute('aria-label',train?'Train departures':'Bus arrivals');$('board').setAttribute('data-layout',train?(network==='ch'?'swiss':'rail'):'bus');
 $('widths').innerHTML=(train?[15,37,14,16,18]:[18,45,13,24]).map(function(w){return '<col style="width:'+w+'%">';}).join('');
 $('arrHead').style.display=train?'':'none';
 $('col1').innerHTML=train?'<span class="full-platform">Departs</span><span class="short-platform">Dep.</span>':'Route';$('col3').innerHTML=train?'<span class="full-platform">Platform</span><span class="short-platform">Plat.</span>':'Stop';put('col4',train?'Status':'Due');$('provider').href=train?'https://traini.ac/':'https://tfl.gov.uk/';put('provider',train?'Trainiac':'TfL Open Data');if(network!=='gb'){
@@ -243,7 +358,7 @@ function render(){paging();var tbody=$('rows');tbody.textContent='';if(!rows.len
 rows.slice(page*pageSize(),(page+1)*pageSize()).forEach(function(d){var tr=document.createElement('tr');
 if(mode==='bus'){cell(tr,d.line.toUpperCase());var dest=cell(tr,d.destination);if(d.towards&&d.towards!==d.destination)sub(dest,'Towards '+d.towards,'operator');var busStopCell=cell(tr,(d.stop||'—').replace(/^->/,'→'));if(d.stopName&&d.stopName!==busName)sub(busStopCell,d.stopName,'operator');var due=cell(tr,'—','ok');due.setAttribute('data-arrival',d.arrival);}
 else{var t=d.departs||{},e=t.estimate||{},plat=d.platform||{},dest=d.destination||{};cell(tr,isoTime(t.scheduled));var dt=cell(tr,dest.name||'Unknown');var calls=(d.calling_points||[]).filter(function(c){return !c.time||!c.time.estimate||c.time.estimate.type!=='cancelled';}).map(function(c){return c.station&&c.station.name;}).filter(Boolean);if(config.calling&&calls.length)sub(dt,'Calling at '+calls.join(', '),'calling');else if(d.service_class==='bus')sub(dt,'Rail replacement bus','operator');else if(d.train&&d.train.operator&&d.train.operator.name)sub(dt,d.train.operator.name,'operator');var pt=cell(tr,plat.type==='known'?plat.number:'—');if(plat.type==='known'&&plat.source==='timetable')sub(pt,'Plan','planned');var status='No live info',cls='muted';if(e.type==='cancelled'){status='Cancelled';cls='bad';}else if(e.type==='delayed_no_estimate'){status='Delayed';cls='bad';}else if(e.type==='forecast'){if(t.delay_minutes===0){status='On time';cls='ok';}else{status=isoTime(e.at);cls=t.delay_minutes>0?'bad':'ok';}}var details=network==='ch'?null:trainDetails(d,tr,dt);if(network==='ch'&&e.type==='no_information')status='Scheduled';cell(tr,status,cls);}
-tbody.appendChild(tr);if(details)tbody.appendChild(details);});tick();}
+tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);});tick();}
 function request(url,callback){var x=new XMLHttpRequest();requests.push(x);x.open('GET',url,true);x.timeout=20000;x.onload=function(){var data;try{data=JSON.parse(x.responseText);}catch(e){callback('Invalid data response',null,0);return;}if(x.status!==200){callback((data.error&&data.error.message)||data.message||'HTTP '+x.status,null,Number(x.getResponseHeader('Retry-After'))||0);return;}callback(null,data,0);};x.onerror=function(){callback('Unable to connect',null,0);};x.ontimeout=function(){callback('Request timed out',null,0);};try{x.send();}catch(e){callback('Unable to connect',null,0);}}
 function cancel(){++token;clearTimeout(timer);requests.forEach(function(x){try{x.abort();}catch(e){}});requests=[];busy=false;$('refreshBtn').disabled=false;}
 function schedule(delay){clearTimeout(timer);timer=setTimeout(function(){if(!document.hidden)load(false);else schedule(30);},delay*1000);}
