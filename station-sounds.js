@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 var storageKey='trainspot-sound-v1',pref={style:'both',lastStyle:'both',volume:35,quiet:true,engine:'auto'};
-var ctx=null,baseline=null,failed=false,pending=false,mediaReady=false,forceFile=false;
+var ctx=null,baseline=null,failed=false,pending=false,mediaReady=false,forceFile=false,typingActive=false,typingFile=false,typingHour=0,keyBuffers={},keyLoading=false;
 function el(id){return document.getElementById(id);}
 function styleOK(v){return v==='off'||v==='chime'||v==='click'||v==='both';}
 try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object'){
@@ -19,7 +19,8 @@ function useFile(){return pref.engine==='file'||(pref.engine==='auto'&&(isIPad()
 function running(){return useFile()?mediaReady:!!(ctx&&(!ctx.state||ctx.state==='running'));}
 function filePlay(kind){
  if(pref.volume<=0)return;
- var path=kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav';
+ var path=kind==='typing'?'retro-typing.wav':kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav';
+ media.loop=kind==='typing';
  try{
   if(media.getAttribute('src')!==path)media.setAttribute('src',path);
   try{media.currentTime=0;}catch(e){}
@@ -73,7 +74,7 @@ function unlock(preview){
  if(!AC){fallback();return;}
  if(pending)return;
  try{
-  if(!ctx||ctx.state==='closed'){ctx=new AC();ctx.onstatechange=status;}
+  if(!ctx||ctx.state==='closed'){ctx=new AC();ctx.onstatechange=status;keyBuffers={};keyLoading=false;loadKeys();}
   failed=false;
   function done(){pending=false;if(!running()){fallback();return;}failed=false;status();if(preview&&running()){
    var selected=pref.style==='off'?pref.lastStyle:pref.style;
@@ -85,17 +86,40 @@ function unlock(preview){
  }catch(e){pending=false;failed=true;status();}
 }
 function toggle(){
+ if(pref.style!=='off'&&running())typingEnd();
  if(pref.style!=='off'&&running()){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
  if(pref.style==='off'){pref.style=pref.lastStyle;save();}
  unlock(true);status();
 }
 el('soundBtn').onclick=toggle;el('displaySound').onclick=toggle;
-el('soundStyle').onchange=function(){pref.style=styleOK(this.value)?this.value:'off';if(pref.style!=='off'){pref.lastStyle=pref.style;unlock(false);}save();status();};
-el('soundVolume').oninput=function(){pref.volume=Math.max(0,Math.min(100,Number(this.value)||0));save();el('soundVolumeLabel').textContent=pref.volume+'%';};
+el('soundStyle').onchange=function(){typingEnd();pref.style=styleOK(this.value)?this.value:'off';if(pref.style!=='off'){pref.lastStyle=pref.style;unlock(false);}save();status();};
+el('soundVolume').oninput=function(){pref.volume=Math.max(0,Math.min(100,Number(this.value)||0));if(pref.volume===0)typingEnd();save();el('soundVolumeLabel').textContent=pref.volume+'%';};
 el('soundQuiet').onchange=function(){pref.quiet=this.checked;save();status();};
 el('soundTest').onclick=function(){unlock(true);};
-el('soundEngine').onchange=function(){pref.engine=this.value;forceFile=false;failed=false;mediaReady=false;try{media.pause();}catch(e){}save();status();};
+el('soundEngine').onchange=function(){typingEnd();pref.engine=this.value;forceFile=false;failed=false;mediaReady=false;try{media.pause();}catch(e){}save();status();};
 document.addEventListener('visibilitychange',function(){status();});
+/* Reuse the actual Ask Reeves samples. Compatible iPads use a short loop of those clicks. */
+function loadKeys(){
+ if(keyLoading||!ctx||!ctx.decodeAudioData)return;keyLoading=true;
+ ['key','space'].forEach(function(name){
+  try{var x=new XMLHttpRequest();x.open('GET','retro-'+name+'.wav',true);x.responseType='arraybuffer';x.onload=function(){if(x.status===200&&x.response){try{ctx.decodeAudioData(x.response,function(b){keyBuffers[name]=b;},function(){});}catch(e){}}};x.send();}catch(e){}
+ });
+}
+function canType(hour){return !document.hidden&&pref.volume>0&&(pref.style==='click'||pref.style==='both')&&running()&&!(pref.quiet&&(hour>=23||hour<6));}
+function typingStart(hour){
+ typingEnd();typingHour=hour;if(!canType(hour))return;
+ typingActive=true;
+ if(useFile()){typingFile=true;filePlay('typing');}else loadKeys();
+}
+function typingKey(space){
+ if(!typingActive||typingFile||!canType(typingHour))return;
+ var b=keyBuffers[space?'space':'key']||keyBuffers.key;if(!b)return;
+ try{var src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;g.gain.value=pref.volume/100;src.connect(g);g.connect(ctx.destination);src.start(ctx.currentTime);}catch(e){}
+}
+function typingEnd(){
+ typingActive=false;
+ if(typingFile){typingFile=false;try{media.loop=false;media.pause();media.currentTime=0;}catch(e){}}
+}
 function snapshot(mode,rows,count){
  var map=Object.create(null),first=null,visible=[];
  rows.forEach(function(d,i){
@@ -130,14 +154,15 @@ function compare(old,next,now){
  return '';
 }
 window.TrainspotSounds={
- reset:function(){baseline=null;},
+ reset:function(){baseline=null;typingEnd();},typingStart:typingStart,typingKey:typingKey,typingEnd:typingEnd,
  update:function(mode,rows,opts){
   if(!opts.fresh){baseline=null;return;}
   var next=snapshot(mode,rows,opts.count||6),event=opts.continuous?compare(baseline,next,opts.now):'';
   baseline=next;
   if(!event||document.hidden||pref.style==='off'||!running()||(pref.quiet&&(opts.hour>=23||opts.hour<6)))return;
-  if(event==='advance'){if(pref.style==='click'||pref.style==='both')play('click');}
+  if(event==='advance'){if(!opts.typing&&(pref.style==='click'||pref.style==='both'))play('click');}
   else play(pref.style==='click'?'click':'chime');
+  return event;
  }
 };
 status();

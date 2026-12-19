@@ -1,7 +1,7 @@
 /* Trainspotting shell cache. Never cache live transport API responses. */
 'use strict';
-var CACHE='trainspotting-shell-v1.6.3';
-var STATIC=['./index.html','./manifest.webmanifest','./display.js?v=1.6.0','./station-sounds.js?v=1.6.2','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json'];
+var CACHE='trainspotting-shell-v1.6.4';
+var STATIC=['./index.html','./manifest.webmanifest','./display.js?v=1.6.0','./station-sounds.js?v=1.6.4','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./retro-led.ttf','./retro-key.wav','./retro-space.wav','./retro-typing.wav'];
 var scope=self.registration.scope;
 self.addEventListener('install',function(event){
  event.waitUntil(caches.open(CACHE).then(function(cache){
@@ -16,7 +16,7 @@ self.addEventListener('activate',function(event){
 });
 self.addEventListener('fetch',function(event){
  var r=event.request;
- if(r.method!=='GET'||r.url.indexOf(scope)!==0)return;
+ if(r.method!=='GET'||r.url.indexOf(scope)!==0||r.headers.get('range'))return;
  var isNav=r.mode==='navigate'&&(new URL(r.url).pathname===new URL(scope).pathname||new URL(r.url).pathname===new URL('./index.html',scope).pathname);
  var staticAsset=STATIC.some(function(path){return new URL(path,scope).href===r.url;});
  if(!isNav&&!staticAsset)return;
