@@ -1,8 +1,8 @@
-/* Gentle station sounds. Deliberately opt-in, generated on the device. */
+/* Gentle station sounds. Supports both synthesised and compatible file audio. */
 (function(){
 'use strict';
-var storageKey='trainspot-sound-v1',pref={style:'off',lastStyle:'both',volume:35,quiet:true};
-var ctx=null,baseline=null,failed=false,pending=false;
+var storageKey='trainspot-sound-v1',pref={style:'both',lastStyle:'both',volume:35,quiet:true,engine:'auto'};
+var ctx=null,baseline=null,failed=false,pending=false,mediaReady=false,forceFile=false;
 function el(id){return document.getElementById(id);}
 function styleOK(v){return v==='off'||v==='chime'||v==='click'||v==='both';}
 try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object'){
@@ -10,9 +10,28 @@ try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typ
  if(styleOK(saved.lastStyle)&&saved.lastStyle!=='off')pref.lastStyle=saved.lastStyle;
  if(isFinite(Number(saved.volume)))pref.volume=Math.max(0,Math.min(100,Number(saved.volume)));
  if(typeof saved.quiet==='boolean')pref.quiet=saved.quiet;
+ if(['auto','file','synth'].indexOf(saved.engine)>=0)pref.engine=saved.engine;
 }}catch(e){}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(pref));}catch(e){}}
-function running(){return !!(ctx&&(!ctx.state||ctx.state==='running'));}
+var media=el('stationAudio');
+function isIPad(){return /iPad|iPhone|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function useFile(){return pref.engine==='file'||(pref.engine==='auto'&&(isIPad()||forceFile||!(window.AudioContext||window.webkitAudioContext)));}
+function running(){return useFile()?mediaReady:!!(ctx&&(!ctx.state||ctx.state==='running'));}
+function filePlay(kind){
+ if(pref.volume<=0)return;
+ var path=kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav';
+ try{
+  if(media.getAttribute('src')!==path)media.setAttribute('src',path);
+  try{media.currentTime=0;}catch(e){}
+  try{media.volume=pref.volume/100;}catch(e){}
+  var p=media.play();
+  if(p&&p.then)p.then(function(){mediaReady=true;failed=false;status();},function(){mediaReady=false;failed=true;status();});
+ }catch(e){mediaReady=false;failed=true;status();}
+}
+media.addEventListener('playing',function(){mediaReady=true;failed=false;status();});
+media.addEventListener('error',function(){mediaReady=false;failed=true;status();});
+function fallback(){failed=true;if(pref.engine==='auto')forceFile=true;status();}
+
 function status(){
  var enabled=pref.style!=='off',on=enabled&&running();
  var label=on?'Sound on':enabled?'Enable sound':'Sound off';
@@ -21,10 +40,12 @@ function status(){
  el('soundVolume').value=String(pref.volume);
  el('soundVolumeLabel').textContent=pref.volume+'%';
  el('soundQuiet').checked=pref.quiet;
- el('soundStatus').textContent=failed?'Audio is unavailable. Try tapping Test sound or check your device volume.':pref.style==='off'?'Sounds are off. Test sound previews the current volume.':running()?'Station sounds are enabled. Changes apply immediately.':'Tap Sound or Test sound to enable audio on this device.';
+ el('soundEngine').value=pref.engine;
+ el('soundStatus').textContent=failed?'Audio could not start. Tap Test sound again, try Compatible audio files, or check your device volume.':pref.style==='off'?'Sounds are off. Test sound previews the current volume.':running()?(useFile()?'Compatible audio ready. Use device volume if needed.':'Station sounds are enabled. Changes apply immediately.'):'Tap Sound or Test sound to enable audio on this device.';
 }
 function play(kind,offset){
  if(!running()||pref.volume<=0)return;
+ if(useFile()){filePlay(kind);return;}
  var t=ctx.currentTime+.018+(offset||0),v=pref.volume/100;
  function gainAt(g,when,peak,end){
   g.gain.setValueAtTime(.0001,when);
@@ -44,26 +65,27 @@ function play(kind,offset){
   src.buffer=buf;filter.type='bandpass';filter.frequency.value=820;filter.Q.value=.75;
   g.gain.setValueAtTime(.17*v,when);src.connect(filter);filter.connect(g);g.connect(ctx.destination);src.start(when);
  }
- try{if(kind==='click'){clack(t);clack(t+.085);}else{bell(440,t);bell(587.33,t+.22);}}catch(e){failed=true;status();}
+ try{if(kind==='click'){clack(t);clack(t+.085);}else{bell(440,t);bell(587.33,t+.22);}}catch(e){fallback();}
 }
 function unlock(preview){
  var AC=window.AudioContext||window.webkitAudioContext;
- if(!AC){failed=true;status();return;}
+ if(useFile()){if(preview||!mediaReady)filePlay(pref.style==='off'?pref.lastStyle:pref.style);return;}
+ if(!AC){fallback();return;}
  if(pending)return;
  try{
   if(!ctx||ctx.state==='closed'){ctx=new AC();ctx.onstatechange=status;}
   failed=false;
-  function done(){pending=false;failed=!running();status();if(preview&&running()){
+  function done(){pending=false;if(!running()){fallback();return;}failed=false;status();if(preview&&running()){
    var selected=pref.style==='off'?pref.lastStyle:pref.style;
    play(selected==='click'?'click':'chime');
    if(selected==='both')play('click',.85);
   }}
-  if(!running()&&ctx.resume){pending=true;var p=ctx.resume();if(p&&p.then){p.then(done,function(){pending=false;failed=true;status();});}else done();}
+  if(!running()&&ctx.resume){pending=true;var p=ctx.resume();if(p&&p.then){p.then(done,function(){pending=false;fallback();});}else done();}
   else done();
  }catch(e){pending=false;failed=true;status();}
 }
 function toggle(){
- if(pref.style!=='off'&&running()){pref.lastStyle=pref.style;pref.style='off';save();status();return;}
+ if(pref.style!=='off'&&running()){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
  if(pref.style==='off'){pref.style=pref.lastStyle;save();}
  unlock(true);status();
 }
@@ -72,6 +94,7 @@ el('soundStyle').onchange=function(){pref.style=styleOK(this.value)?this.value:'
 el('soundVolume').oninput=function(){pref.volume=Math.max(0,Math.min(100,Number(this.value)||0));save();el('soundVolumeLabel').textContent=pref.volume+'%';};
 el('soundQuiet').onchange=function(){pref.quiet=this.checked;save();status();};
 el('soundTest').onclick=function(){unlock(true);};
+el('soundEngine').onchange=function(){pref.engine=this.value;forceFile=false;failed=false;mediaReady=false;try{media.pause();}catch(e){}save();status();};
 document.addEventListener('visibilitychange',function(){status();});
 function snapshot(mode,rows,count){
  var map=Object.create(null),first=null,visible=[];
