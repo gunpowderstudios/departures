@@ -320,10 +320,10 @@ body.retro .retro-letter.typing-glow{
 }
 /* Full-screen board: persistent transport shortcuts and one compact settings menu. */
 #displayNearby,#displayMenuBtn,#displayMenu{display:none}
-html.display-mode main{min-height:100vh;--nearby-height:64px;padding-bottom:90px;padding-bottom:calc(var(--board-y) + var(--nearby-height))}
+html.display-mode main{min-height:100vh;--nearby-height:64px;padding-top:76px;padding-top:calc(var(--nearby-height) + 12px)}
 html.display-mode #displayTopDock,html.display-mode footer{display:none!important}
-html.display-mode .station-strip{margin-top:0;padding-right:52px}
-html.display-mode #displayNearby{display:flex;position:fixed;left:0;right:0;bottom:0;height:64px;height:var(--nearby-height);padding:8px 24px;align-items:center;gap:16px;z-index:3;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -3px 14px rgba(0,0,0,.35)}
+html.display-mode .station-strip{margin-top:0}
+html.display-mode #displayNearby{display:flex;position:fixed;left:0;right:0;top:0;height:64px;height:var(--nearby-height);padding:8px 80px 8px 24px;align-items:center;gap:16px;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 3px 14px rgba(0,0,0,.35)}
 #displayNearby .nearby-group{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 #displayNearby .nearby-group:first-child{flex:1 1 auto}
 #displayNearby .nearby-group:last-child{flex:0 1 auto}
@@ -335,8 +335,8 @@ html.display-mode #displayNearby{display:flex;position:fixed;left:0;right:0;bott
 body.light #displayNearby #nearbyBus button{color:#a02a22}
 body.light #displayNearby #nearbyBus button.active{color:#ff998b}
 #displayNearby .nearby-group.hide{display:none!important}
-html.display-mode #displayMenuBtn{display:block;position:fixed;right:24px;top:20px;z-index:4;width:44px;height:44px;padding:0;font-size:26px;line-height:1;color:var(--ink);background:var(--panel)}
-html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:24px;top:72px;z-index:4;width:292px;max-width:calc(100% - 32px);max-height:calc(100vh - 150px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.55)}
+html.display-mode #displayMenuBtn{display:block;position:fixed;right:24px;top:10px;z-index:4;width:44px;height:44px;padding:0;font-size:26px;line-height:1;color:var(--ink);background:var(--panel)}
+html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:24px;top:72px;top:calc(var(--nearby-height) + 8px);z-index:4;width:292px;max-width:calc(100% - 32px);max-height:calc(100vh - 150px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.55)}
 #displayMenu .menu-grid{display:flex;flex-wrap:wrap;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #displayMenu button{min-height:44px;width:100%;font-size:15px;white-space:normal;padding:8px}
 #displayMenu #displaySound,#displayMenu #exitDisplay{margin:0;font-size:15px}
@@ -348,17 +348,17 @@ html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:2
 #displayMenu #busStop{display:block;width:100%;max-width:none;margin:5px 0 0;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;color:var(--ink)}
 #displayMenu .menu-credit{font-size:11px;color:var(--muted);display:block;text-align:center;margin-top:10px}
 @media(max-width:700px){
- html.display-mode main{--nearby-height:108px;padding-bottom:130px;padding-bottom:calc(var(--board-y) + var(--nearby-height))}
- html.display-mode #displayNearby{flex-direction:column;align-items:stretch;justify-content:center;gap:5px;padding:6px 12px}
+ html.display-mode main{--nearby-height:108px;padding-top:120px;padding-top:calc(var(--nearby-height) + 12px)}
+ html.display-mode #displayNearby{flex-direction:column;align-items:stretch;justify-content:center;gap:5px;padding:6px 66px 6px 12px}
  #displayNearby .nearby-group:first-child,#displayNearby .nearby-group:last-child{flex:0 0 auto}
- html.display-mode #displayMenuBtn{right:14px;top:14px}
- html.display-mode.dock-visible #displayMenu{right:14px;top:65px;max-height:calc(100vh - 185px)}
+ html.display-mode #displayMenuBtn{right:14px;top:8px}
+ html.display-mode.dock-visible #displayMenu{right:14px;top:116px;top:calc(var(--nearby-height) + 8px);max-height:calc(100vh - 145px)}
 }
 @supports(padding:env(safe-area-inset-top)){
- html.display-mode main{padding-bottom:calc(var(--board-y) + var(--nearby-height) + env(safe-area-inset-bottom))}
- html.display-mode #displayNearby{height:calc(var(--nearby-height) + env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
- html.display-mode #displayMenuBtn{top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
- html.display-mode.dock-visible #displayMenu{top:calc(68px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
+ html.display-mode main{padding-top:calc(var(--nearby-height) + 12px + env(safe-area-inset-top))}
+ html.display-mode #displayNearby{height:calc(var(--nearby-height) + env(safe-area-inset-top));padding-top:calc(8px + env(safe-area-inset-top));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(76px + env(safe-area-inset-right))}
+ html.display-mode #displayMenuBtn{top:calc(10px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
+ html.display-mode.dock-visible #displayMenu{top:calc(var(--nearby-height) + 8px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
 }
 </style>
 </head>
@@ -370,11 +370,6 @@ html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:2
 <nav id="trainQuick" class="quick" aria-label="Train stations"><button type="button" data-station="NWD">Norwood Junction</button><button type="button" data-station="CYP">Crystal Palace</button><button type="button" data-station="GIP">Gipsy Hill</button><button type="button" data-station="ANZ">Anerley</button><button type="button" data-station="SRS">Selhurst</button></nav>
 <nav id="busQuick" class="quick hide" aria-label="Bus routes"><button type="button" data-route="410">410</button><button type="button" data-route="468">468</button><button type="button" data-route="196">196</button><select id="busStop" aria-label="Bus stop"><option>Loading stops…</option></select></nav>
 </div>
-<div class="station-strip"><h1 id="stationName">Norwood Junction</h1><div class="sub" id="subtitle">Departures · NWD</div></div>
-<section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
-<div id="warning" role="status"></div>
-<table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.7.2</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 <nav id="displayNearby" aria-label="Nearby transport"><div class="nearby-group" id="nearbyRail"><span class="nearby-label">Trains</span></div><div class="nearby-group" id="nearbyBus"><span class="nearby-label">Buses</span></div></nav>
 <button id="displayMenuBtn" type="button" aria-label="Display controls" aria-expanded="false" aria-controls="displayMenu" title="Display controls">⚙</button>
 <section id="displayMenu" aria-label="Display controls">
@@ -383,6 +378,11 @@ html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:2
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
+<div class="station-strip"><h1 id="stationName">Norwood Junction</h1><div class="sub" id="subtitle">Departures · NWD</div></div>
+<section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
+<div id="warning" role="status"></div>
+<table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.7.3</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
