@@ -281,7 +281,7 @@ html.display-mode #soundBtn{display:none!important}
 @font-face{font-family:"Trainspot LED";src:url("retro-led.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 body.retro{--bg:#030905;--panel:#08160c;--ink:#81ff49;--muted:#8cac8b;--line:#203b23;--ok:#81ff49;--bad:#ff866d;--white:#a3ff72}
 body.retro.bus-mode{--ink:#ff6250;--ok:#ff7b61;--white:#ffc4a9}
-body.retro h1,body.retro .clock,body.retro #nextTime,body.retro #nextDest,body.retro #board .service-row td{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:0;text-shadow:0 0 5px rgba(100,255,70,.25);font-synthesis:none}
+body.retro h1,body.retro .clock,body.retro #nextTime,body.retro #nextDest,body.retro #board .service-row td{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.035em;text-shadow:0 0 5px rgba(100,255,70,.25);font-synthesis:none}
 body.retro #board .service-row td .train-toggle{font-weight:400;font-family:inherit;letter-spacing:inherit}
 body.retro .clock small{font-family:inherit;font-weight:400;color:var(--muted)}
 body.retro #board{background-color:var(--panel)}
@@ -305,6 +305,19 @@ main{--board-x:48px;--board-y:26px;padding:26px 48px}
 @supports(padding:env(safe-area-inset-top)){
  main{padding:calc(var(--board-y) + env(safe-area-inset-top)) calc(var(--board-x) + env(safe-area-inset-right)) calc(var(--board-y) + env(safe-area-inset-bottom)) calc(var(--board-x) + env(safe-area-inset-left))}
 }
+/* Each incoming letter lights yellow, then settles to the normal board colour. */
+body.retro .retro-letter.typing-glow{
+ -webkit-animation:retro-type-glow .42s ease-out both;
+ animation:retro-type-glow .42s ease-out both;
+}
+@-webkit-keyframes retro-type-glow{
+ 0%,28%{color:#ffe34c;text-shadow:0 0 8px rgba(255,221,55,.55)}
+ 100%{color:inherit;text-shadow:inherit}
+}
+@keyframes retro-type-glow{
+ 0%,28%{color:#ffe34c;text-shadow:0 0 8px rgba(255,221,55,.55)}
+ 100%{color:inherit;text-shadow:inherit}
+}
 </style>
 </head>
 <body>
@@ -317,12 +330,12 @@ main{--board-x:48px;--board-y:26px;padding:26px 48px}
 <section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound off</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.6.5</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound off</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.6.6</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
 <label for="destination">Only trains calling at (optional)</label><div class="station-autocomplete"><input id="destination" maxlength="80" placeholder="Start typing a destination…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationOptions"><div id="destinationOptions" class="station-options" role="listbox" aria-label="Destination suggestions"></div></div>
-<label for="theme">Colour theme</label><select id="theme"><option value="green">Green dot matrix</option><option value="retro">1980s large LED dot matrix</option><option value="amber">Amber LED</option><option value="modern">Midnight blue</option><option value="light">Light</option></select>
+<label for="theme">Colour theme</label><select id="theme"><option value="green">Green dot matrix</option><option value="retro" selected>1980s large LED dot matrix</option><option value="amber">Amber LED</option><option value="modern">Midnight blue</option><option value="light">Light</option></select>
 <label for="count">Departures shown</label><select id="count"><option value="4">4 trains</option><option value="6">6 trains</option><option value="8">8 trains</option><option value="10">10 trains</option></select>
 <label class="check"><input id="calling" type="checkbox" checked>Show calling points</label><label class="check"><input id="dim" type="checkbox" checked>Dim display between 23:00 and 06:00</label>
 <section class="display-settings" aria-labelledby="soundHeading"><h3 id="soundHeading">Station sounds</h3>
@@ -353,13 +366,13 @@ var networks={gb:{zone:'Europe/London',name:'Great Britain'},ch:{zone:'Europe/Zu
 try{var pref=localStorage.getItem('trainspot-network');if(networks.hasOwnProperty(pref))network=pref;}catch(ignore){}
 var storageKey=network==='gb'?'trainspot-v11':'trainspot-v11-'+network;
 var defaultStations=[{code:'NWD',name:'Norwood Junction'},{code:'CYP',name:'Crystal Palace'},{code:'GIP',name:'Gipsy Hill'},{code:'ANZ',name:'Anerley'},{code:'SRS',name:'Selhurst'}],defaultRoutes=['410','468','196'];
-var config={station:'NWD',destination:'',theme:'green',count:6,calling:true,dim:true,busRoute:'410',busStops:{},busStopIds:{},railFavourites:defaultStations,busRoutes:defaultRoutes,locationConfigured:false};
+var config={station:'NWD',destination:'',theme:'retro',count:6,calling:true,dim:true,busRoute:'410',busStops:{},busStopIds:{},railFavourites:defaultStations,busRoutes:defaultRoutes,locationConfigured:false};
 var returningUser=false,misplacedPostcode='';function postcodeLike(v){return /^(?:GIR0AA|[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2})$/i.test(String(v||'').replace(/\s+/g,''));}
 try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object'){returningUser=true;Object.keys(config).forEach(function(k){if(saved[k]!==undefined)config[k]=saved[k];});}}catch(e){}
 if(!config.busStops||typeof config.busStops!=='object')config.busStops={};
 if(network!=='gb'){returningUser=true;document.documentElement.classList.add('international');config.locationConfigured=true;config.destination='';config.busRoutes=[];if(!saved){config.station=networks[network].home;config.railFavourites=[{name:network==='ch'?'Zürich HB':'San Francisco',code:config.station}];}}if(!config.locationConfigured){if(config.station==='ANE')config.station='ANZ';if(config.station==='SEL')config.station='SRS';config.railFavourites=defaultStations;}if(postcodeLike(config.station)){misplacedPostcode=config.station;config.station=(config.railFavourites&&config.railFavourites[0]&&config.railFavourites[0].code)||'NWD';config.destination='';}
 if(!Array.isArray(config.railFavourites)||!config.railFavourites.length)config.railFavourites=defaultStations;if(!Array.isArray(config.busRoutes))config.busRoutes=defaultRoutes;if(!config.busStopIds||typeof config.busStopIds!=='object')config.busStopIds={};if(config.busRoutes.indexOf(config.busRoute)<0)config.busRoute=config.busRoutes[0]||'';
-if(['green','retro','amber','modern','light'].indexOf(config.theme)<0)config.theme='green';
+if(['green','retro','amber','modern','light'].indexOf(config.theme)<0)config.theme='retro';
 if([4,6,8,10].indexOf(Number(config.count))<0)config.count=6;config.count=Number(config.count);
 var mode='train',rows=[],page=0,lastUpdate=0,goodFeed=false,busy=false,timer=null,requests=[],token=0,backoff=30,retryUntil=0,lastAttempt=0,stationName='',destinationName='',stopCache={},directionCache={},activeStops=[],bothDirections=false,busName='',defaultStops={'410':'Cypress Road','468':'Wharncliffe Gardens','196':'Wharncliffe Gardens'};
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(config));}catch(e){}}
@@ -471,10 +484,10 @@ function runRetroTyping(delay){
  function type(){
   if(serial!==retroSerial)return;
   if(document.hidden){stopRetroTyping();return;}
-  if(q>=retroQueue.length){stopRetroTyping();return;}
+  if(q>=retroQueue.length){retroTimer=setTimeout(function(){if(serial===retroSerial)stopRetroTyping();},420);return;}
   var row=retroQueue[q];
   if(i===0&&window.TrainspotSounds&&window.TrainspotSounds.typingStart)window.TrainspotSounds.typingStart(Number(ukParts(new Date())[0]));
-  var letter=row.letters[i++];letter.className='retro-letter revealed';
+  var letter=row.letters[i++];letter.className='retro-letter revealed typing-glow';
   if(window.TrainspotSounds&&window.TrainspotSounds.typingKey)window.TrainspotSounds.typingKey(letter.textContent===' ');
   if(i===row.letters.length){
    row.row.classList.remove('retro-incoming');if(window.TrainspotSounds&&window.TrainspotSounds.typingEnd)window.TrainspotSounds.typingEnd();q++;i=0;retroTimer=setTimeout(type,170);
