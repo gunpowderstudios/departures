@@ -1,7 +1,7 @@
 /* Trainspotting shell cache. Never cache live transport API responses. */
 'use strict';
-var CACHE='trainspotting-shell-v1.8.4';
-var STATIC=['./index.html','./manifest.webmanifest','./display.js?v=1.7.5','./station-sounds.js?v=1.8.2','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./retro-led.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./retro-typing.wav?v=1.6.7'];
+var CACHE='trainspotting-shell-v1.9.0';
+var STATIC=['./index.html','./trip.html','./trip.js?v=1.9.0','./manifest.webmanifest','./display.js?v=1.7.5','./station-sounds.js?v=1.8.2','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./retro-led.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./retro-typing.wav?v=1.6.7'];
 var scope=self.registration.scope;
 self.addEventListener('install',function(event){
  event.waitUntil(caches.open(CACHE).then(function(cache){
@@ -17,15 +17,18 @@ self.addEventListener('activate',function(event){
 self.addEventListener('fetch',function(event){
  var r=event.request;
  if(r.method!=='GET'||r.url.indexOf(scope)!==0||r.headers.get('range'))return;
- var isNav=r.mode==='navigate'&&(new URL(r.url).pathname===new URL(scope).pathname||new URL(r.url).pathname===new URL('./index.html',scope).pathname);
+ var path=new URL(r.url).pathname;
+ var tripPath=new URL('./trip.html',scope).pathname;
+ var isNav=r.mode==='navigate'&&(path===new URL(scope).pathname||path===new URL('./index.html',scope).pathname||path===tripPath);
+ var navKey=new URL(path===tripPath?'./trip.html':'./index.html',scope).href;
  var staticAsset=STATIC.some(function(path){return new URL(path,scope).href===r.url;});
  if(!isNav&&!staticAsset)return;
  // Network first for the page, so updates arrive and live APIs always bypass the cache.
  event.respondWith(fetch(r).then(function(response){
   if(!response.ok)throw new Error('Network response '+response.status);
   var copy=response.clone();
-  return caches.open(CACHE).then(function(cache){return cache.put(isNav?new URL('./index.html',scope).href:r,copy);}).catch(function(){}).then(function(){return response;});
+  return caches.open(CACHE).then(function(cache){return cache.put(isNav?navKey:r,copy);}).catch(function(){}).then(function(){return response;});
  }).catch(function(){
-  return caches.match(isNav?new URL('./index.html',scope).href:r).then(function(cached){return cached||Response.error();});
+  return caches.match(isNav?navKey:r).then(function(cached){return cached||Response.error();});
  }));
 });

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060c08">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Plan a trip · Trainspotting</title>
+<style>
+@font-face{font-family:LED;src:url(retro-led.ttf) format('truetype');font-display:swap}
+*{box-sizing:border-box}html{background:#060c08;color:#87ff55;font:18px Arial,Helvetica,sans-serif}body{margin:0}main{max-width:1080px;margin:auto;padding:24px 30px 45px}a{color:inherit}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-bottom:18px;border-bottom:1px solid #233b27}.brand{display:flex;align-items:center;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px}.brand img{width:36px;height:36px;margin-right:10px} .brand small{display:block;letter-spacing:0;font-size:12px;font-weight:normal;margin-top:3px;color:#a7bd9f}
+h1,h2,p{margin:0}h1{font:normal 42px LED,monospace;letter-spacing:1px;margin:28px 0 12px}h2{font-size:20px}.intro,.hint,.muted{color:#b3c8ac;line-height:1.45}.intro{margin-bottom:22px}.panel{background:#0b170e;border:1px solid #29402a;border-radius:12px;padding:20px}
+.fields{display:flex;align-items:flex-end;gap:12px}.field{flex:1;min-width:0;position:relative}label{display:block;font-weight:bold;margin-bottom:8px}button,input,select{font:inherit;color:inherit;min-height:48px;border:1px solid #49764a;border-radius:7px;background:#080e0b;padding:10px 12px}input,select{width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:focus,input:focus,select:focus,a:focus{outline:2px solid #d8ff9d;outline-offset:3px}.primary{color:#071007;background:#87ff55;border-color:#87ff55}.back{padding:10px 13px;border:1px solid #49764a;border-radius:7px;text-decoration:none;white-space:nowrap}.options{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-top:20px}.options .field{min-width:145px;max-width:260px}.options .primary{flex:1;min-width:150px}.example{margin-top:14px;font-size:15px}.suggest{position:absolute;top:100%;left:0;right:0;z-index:5;background:#112217;border:1px solid #49764a;box-shadow:0 6px 16px #0009;border-radius:7px;max-height:265px;overflow:auto}.suggest[hidden]{display:none}.suggest button{display:block;width:100%;border:none;border-bottom:1px solid #29402a;border-radius:0;text-align:left;font-weight:normal}.suggest button:hover,.suggest button:focus{background:#203a23}.hint{font-size:14px;margin-top:14px} #status{margin:24px 0 12px;line-height:1.5}.journey{margin:14px 0;border:1px solid #29402a;background:#0b170e;border-radius:12px;padding:18px}.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #29402a;padding-bottom:14px}.times{font:normal 32px LED,monospace;letter-spacing:1px}.tripmeta{font-size:16px;font-weight:bold}.leg{padding:16px 0 5px}.leg h3{font-size:18px;margin:0 0 8px}.leg p{line-height:1.45;margin:5px 0}.connection{margin:13px 0 0;padding:10px 12px;border-left:3px solid #49764a;background:#101e13;font-size:16px;line-height:1.4}.warn{color:#ffe16a}.cancel{color:#ff9f96}.small{font-size:14px;color:#b3c8ac}footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid #29402a;margin-top:28px;padding-top:16px;font-size:14px;color:#a7bd9f}.version{margin-left:auto}
+@media(max-width:620px){main{padding:16px 16px 32px}.panel,.journey{padding:14px}h1{font-size:34px;margin-top:22px}.fields{display:block}.fields .field{margin:0 0 12px}.swap{margin-bottom:12px;min-height:44px}.options{gap:12px;margin-top:10px}.options .field{max-width:none}.options .primary{flex-basis:100%}.times{font-size:27px}.brand{font-size:12px;letter-spacing:1px}.brand img{width:30px;height:30px;margin-right:7px}.back{font-size:16px}}
+@supports(padding:env(safe-area-inset-left)){main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(32px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body><main>
+<header><a class="brand" href="./"><img src="trainspotting.png" alt=""><span>TRAINSPOTTING<small>Thank you driver!</small></span></a><a class="back" href="./">Live board</a></header>
+<h1>Plan a trip</h1><p class="intro">Find train journeys across Great Britain, including connections.</p>
+<form id="planner" class="panel">
+<div class="fields">
+<div class="field"><label for="from">From</label><input id="from" type="text" autocomplete="off" placeholder="Station name or code" required aria-autocomplete="list" aria-controls="fromSuggestions"><div class="suggest" id="fromSuggestions" hidden></div></div>
+<button class="swap" type="button" id="swap" aria-label="Swap departure and destination">⇄ Swap</button>
+<div class="field"><label for="to">To</label><input id="to" type="text" autocomplete="off" placeholder="Station name or code" required aria-autocomplete="list" aria-controls="toSuggestions"><div class="suggest" id="toSuggestions" hidden></div></div>
+</div>
+<div class="options"><div class="field"><label for="time">Leave at (UK time)</label><input id="time" type="time" aria-describedby="timeHint"></div><div class="field"><label for="changes">Changes</label><select id="changes"><option value="3">Allow changes</option><option value="0">Direct trains only</option></select></div><button class="primary" id="find" type="submit">Find journeys</button></div>
+<p class="hint" id="timeHint">Leave the time blank for now. Journeys are available for the next 24 hours; fares are not included.</p>
+<p class="example"><button id="example" type="button">Try Norwood Junction → Crawley</button></p>
+</form>
+<section aria-label="Journey results"><p id="status" role="status" aria-live="polite"></p><div id="results"></div></section>
+<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/">© 2026 Gunpowder Studios Ltd</a><span class="version">v1.9.0</span></footer>
+</main><script src="trip.js?v=1.9.0"></script></body></html>
