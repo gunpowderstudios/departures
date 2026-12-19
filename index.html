@@ -244,10 +244,12 @@ footer{font-size:13px;gap:10px}
 .display-actions{display:flex;gap:8px;flex-wrap:wrap}
 .display-actions button{flex:1;min-height:44px}
 #displayStatus{min-height:1.2em;margin:8px 0}
-html.display-mode #locationBtn,html.display-mode #settingsBtn,html.display-mode .top-tabs,html.display-mode .quick,html.display-mode #displayBtn,html.display-mode #refreshBtn{display:none!important}
+html.display-mode #locationBtn,html.display-mode #settingsBtn,html.display-mode #displayBtn,html.display-mode #refreshBtn{display:none!important}
 html.display-mode #exitDisplay{display:block}
 html.display-mode header{display:flex;justify-content:space-between;gap:12px}
-html.display-mode .brand{flex:1 1 auto}
+html.display-mode .brand{flex:0 0 auto}
+html.display-mode .top-tabs{margin-left:12px;margin-right:auto}
+html.display-mode .quick{margin-top:8px}
 html.display-mode #liveBtn{display:none}
 html.display-mode #exitDisplay{background:transparent;color:var(--muted);flex-shrink:0}
 html.display-mode .station-strip{margin-top:14px}
@@ -261,6 +263,19 @@ html.display-mode #soundBtn{display:none!important}
 #soundVolume{padding:0;accent-color:var(--ink)}
 @media(max-width:700px){html.display-mode .sound-control{font-size:12px;padding:7px}html.display-mode #exitDisplay{font-size:12px;padding:7px}html.display-mode header{gap:6px}}
 @media(max-width:360px){html.display-mode header{flex-wrap:wrap}html.display-mode .brand{flex-basis:100%}}
+/* Full-screen transport switching, without crowding the display buttons. */
+@media(max-width:700px){
+ html.display-mode header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand sound exit" "tabs tabs tabs";gap:7px}
+ html.display-mode .brand{grid-area:brand;min-width:0;flex-basis:auto;overflow-wrap:anywhere}
+ html.display-mode #displaySound{grid-area:sound;margin-left:0}
+ html.display-mode #exitDisplay{grid-area:exit}
+ html.display-mode .top-tabs{grid-area:tabs;margin:0;width:100%}
+}
+@media(min-width:701px) and (max-height:800px) and (orientation:landscape){
+ html.display-mode .quick{margin-top:5px}
+ html.display-mode .station-strip{margin-top:7px}
+ html.display-mode .hero{padding:6px 0 8px}
+}
 </style>
 </head>
 <body>
@@ -273,7 +288,7 @@ html.display-mode #soundBtn{display:none!important}
 <section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound off</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.6.2</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound off</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.6.3</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Choose your railway station and how your board looks. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>

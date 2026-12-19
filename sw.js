@@ -1,6 +1,6 @@
 /* Trainspotting shell cache. Never cache live transport API responses. */
 'use strict';
-var CACHE='trainspotting-shell-v1.6.2';
+var CACHE='trainspotting-shell-v1.6.3';
 var STATIC=['./index.html','./manifest.webmanifest','./display.js?v=1.6.0','./station-sounds.js?v=1.6.2','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json'];
 var scope=self.registration.scope;
 self.addEventListener('install',function(event){
