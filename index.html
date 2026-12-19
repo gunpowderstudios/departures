@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#111415">
 <meta name="robots" content="noindex">
@@ -232,18 +234,37 @@ footer{font-size:13px;gap:10px}
  #rows .service-row td:nth-child(2){font-size:20px}
  #rows .service-row td:nth-child(n+3){font-size:18px}
 }
+
+/* Installable app and dedicated display mode. */
+#displayBtn,#exitDisplay{min-height:44px;font-size:15px;padding:8px 12px}
+#exitDisplay[hidden],#displayHint[hidden]{display:none!important}
+#displayHint{font-size:13px;color:var(--muted);margin:8px 0;line-height:1.4}
+.display-settings{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+.display-settings h3{margin:0 0 10px;font-size:18px}
+.display-actions{display:flex;gap:8px;flex-wrap:wrap}
+.display-actions button{flex:1;min-height:44px}
+#displayStatus{min-height:1.2em;margin:8px 0}
+html.display-mode #locationBtn,html.display-mode #settingsBtn,html.display-mode .top-tabs,html.display-mode .quick,html.display-mode #displayBtn,html.display-mode #refreshBtn{display:none!important}
+html.display-mode #exitDisplay{display:block}
+html.display-mode header{display:flex;justify-content:space-between;gap:12px}
+html.display-mode .brand{flex:1 1 auto}
+html.display-mode #liveBtn{display:none}
+html.display-mode #exitDisplay{background:transparent;color:var(--muted);flex-shrink:0}
+html.display-mode .station-strip{margin-top:14px}
+@media(max-width:700px){html.display-mode main{--edge-y:16px}html.display-mode header{flex-wrap:nowrap}html.display-mode .brand{white-space:normal}html.display-mode footer .pager{flex:1 1 100%}}
 </style>
 </head>
 <body>
 <main>
-<header><a class="brand" href="./" aria-label="Trainspotting home" title="Trainspotting home"><img class="train-icon" src="trainspotting.png" width="36" height="36" alt="">TRAINSPOTTING</a><nav class="top-tabs" aria-label="Transport"><button type="button" class="active" id="trainTab">Trains</button><button type="button" id="busTab">Buses</button></nav><button id="locationBtn" type="button" title="Find local transport"><svg aria-hidden="true" width="17" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.8 12 23 12 23s8.5-7.2 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7Z"/></svg><span>Location</span></button><button id="liveBtn" type="button" title="Return to live departures (L)">LIVE ↻</button><button id="settingsBtn" type="button" aria-label="Settings" title="Settings">⚙</button></header>
+<header><a class="brand" href="./" aria-label="Trainspotting home" title="Trainspotting home"><img class="train-icon" src="trainspotting.png" width="36" height="36" alt="">TRAINSPOTTING</a><nav class="top-tabs" aria-label="Transport"><button type="button" class="active" id="trainTab">Trains</button><button type="button" id="busTab">Buses</button></nav><button id="locationBtn" type="button" title="Find local transport"><svg aria-hidden="true" width="17" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.8 12 23 12 23s8.5-7.2 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7Z"/></svg><span>Location</span></button><button id="liveBtn" type="button" title="Return to live departures (L)">LIVE ↻</button><button id="settingsBtn" type="button" aria-label="Settings" title="Settings">⚙</button><button id="exitDisplay" type="button" hidden>Exit display</button></header>
+<p id="displayHint" role="status" hidden></p>
 <nav id="trainQuick" class="quick" aria-label="Train stations"><button type="button" data-station="NWD">Norwood Junction</button><button type="button" data-station="CYP">Crystal Palace</button><button type="button" data-station="GIP">Gipsy Hill</button><button type="button" data-station="ANZ">Anerley</button><button type="button" data-station="SRS">Selhurst</button></nav>
 <nav id="busQuick" class="quick hide" aria-label="Bus routes"><button type="button" data-route="410">410</button><button type="button" data-route="468">468</button><button type="button" data-route="196">196</button><select id="busStop" aria-label="Bus stop"><option>Loading stops…</option></select></nav>
 <div class="station-strip"><h1 id="stationName">Norwood Junction</h1><div class="sub" id="subtitle">Departures · NWD</div></div>
 <section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.5.5</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.6.0</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Choose your railway station and how your board looks. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -251,7 +272,12 @@ footer{font-size:13px;gap:10px}
 <label for="theme">Colour theme</label><select id="theme"><option value="green">Green dot matrix</option><option value="amber">Amber LED</option><option value="modern">Midnight blue</option><option value="light">Light</option></select>
 <label for="count">Departures shown</label><select id="count"><option value="4">4 trains</option><option value="6">6 trains</option><option value="8">8 trains</option><option value="10">10 trains</option></select>
 <label class="check"><input id="calling" type="checkbox">Show calling points</label><label class="check"><input id="dim" type="checkbox">Dim display between 23:00 and 06:00</label>
-<p>For an always-on display, add Trainspotting to your iPad Home Screen from Safari and set Auto-Lock to Never if available. Train departures refresh once a minute; buses refresh every 30 seconds while visible. Select the bus stop from the Buses tab.</p><p>Personal, non-commercial use only. Always check <a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">National Rail</a> before travelling.</p><div id="formError" role="alert"></div>
+<section class="display-settings" aria-labelledby="displayHeading"><h3 id="displayHeading">Tablet &amp; display</h3>
+<div class="display-actions"><button type="button" id="installBtn">Install app</button><button type="button" id="settingsDisplayBtn">Full screen</button></div>
+<label class="check"><input id="keepAwake" type="checkbox">Keep screen awake (applies immediately)</label>
+<p id="displayStatus" role="status"></p>
+<details id="installHelp" class="privacy"><summary>How to install or use an older tablet</summary><p><strong>iPad or iPhone:</strong> In Safari, tap Share, then Add to Home Screen. Enable Open as Web App if offered. Launch the green train icon.</p><p><strong>Android:</strong> In Chrome, use Install app or Add to Home Screen in the browser menu.</p><p><strong>Computer or Raspberry Pi:</strong> Install from Chrome/Edge or open the board in a browser and choose Full screen. Press F or use Exit display to return.</p><p>On older tablets where keeping the screen awake is unsupported, set Auto-Lock or screen timeout to Never if available. On an iPad you can also use Guided Access to keep the board on screen. Use a suitable power supply and a well-ventilated stand. Night dimming is available above.</p></details>
+<p>Trainspotting refreshes automatically. Internet access is required for live departures.</p></section><p>Personal, non-commercial use only. Always check <a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">National Rail</a> before travelling.</p><div id="formError" role="alert"></div>
 <div class="actions"><button type="button" id="cancelBtn">Cancel</button><button class="primary" type="submit">Save settings</button></div></form></div>
 <div id="locationOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="locTitle"><div class="settings"><h2 id="locTitle">Find local transport</h2><label for="region">Country or network</label><select id="region"><option value="gb">Great Britain</option><option value="ch">Switzerland · Public transport</option><option value="bay_area">USA · Bay Area · BART &amp; Caltrain</option></select>
 <div id="world"><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
@@ -404,7 +430,7 @@ function makeQuick(){var train=$('trainQuick'),bus=$('busQuick'),select=$('busSt
 $('liveBtn').onclick=function(){page=0;if(lastUpdate)render();else paging();if(Date.now()-lastAttempt>=30000)load(true);};
 $('busStop').onchange=function(){if(!$('busStop').value)return;config.busStops[config.busRoute]=$('busStop').value;delete config.busStopIds[config.busRoute];save();reset();};
 $('settingsForm').onsubmit=function(e){e.preventDefault();var station=$('station').value.trim(),dest=$('destination').value.trim();if(postcodeLike(station)){closeSettings();showLocation(false,station);return;}if(!station){put('formError','Enter a departure station.');return;}station=network==='gb'?resolveStation(station):config.station;dest=network==='gb'?resolveStation(dest):'';var changed=station!==config.station||dest!==config.destination;config.station=station;config.destination=dest;config.theme=$('theme').value;config.count=Number($('count').value);config.calling=$('calling').checked;config.dim=$('dim').checked;save();closeSettings();theme();if(changed&&mode==='train')reset();else{page=0;if(lastUpdate)render();}};
-document.addEventListener('keydown',function(e){var key=e.key||'',code=e.keyCode||0;if(key==='Escape'||code===27){if($('locationOverlay').className==='overlay open')closeLocation();else if($('overlay').className==='overlay open')closeSettings();return;}if($('locationOverlay').className==='overlay open'||$('overlay').className==='overlay open'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;var target=e.target||e.srcElement;if(target&&(/^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)||target.isContentEditable))return;if(key==='ArrowLeft'||code===37){e.preventDefault();$('prevPage').click();}else if(key==='ArrowRight'||code===39){e.preventDefault();$('nextPage').click();}else if(key.toLowerCase()==='l'||code===76){e.preventDefault();$('liveBtn').click();}});document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-lastAttempt>(mode==='train'?60000:30000))load(false);});
+document.addEventListener('keydown',function(e){var key=e.key||'',code=e.keyCode||0;if(key==='Escape'||code===27){if($('locationOverlay').className==='overlay open')closeLocation();else if($('overlay').className==='overlay open')closeSettings();return;}if($('locationOverlay').className==='overlay open'||$('overlay').className==='overlay open'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;var target=e.target||e.srcElement;if(target&&(/^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)||target.isContentEditable))return;if(key==='ArrowLeft'||code===37){e.preventDefault();$('prevPage').click();}else if(key==='ArrowRight'||code===39){e.preventDefault();$('nextPage').click();}else if(key.toLowerCase()==='l'||code===76){e.preventDefault();$('liveBtn').click();}});document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-lastAttempt>(mode==='train'?60000:30000))load(false);});window.addEventListener('online',function(){retryUntil=0;load(true);});
 var locToken=0,locRail=[],locBus=[],locBusOK=false,stationData=null,firstSetup=false,locApprox=false;
 function closeLocation(){clearUK();++worldSerial;clearTimeout(worldTimer);++locToken;if(firstSetup){returningUser=true;save();firstSetup=false;}$('locationOverlay').className='overlay';$('postcode').value='';$('locationBtn').focus();}
 function locState(msg,working){put('locStatus',msg);$('postcodeFind').disabled=working;$('geoFind').disabled=working;$('locApply').disabled=working||!locRail.length;}
@@ -554,5 +580,6 @@ makeQuick();theme();setInterval(tick,1000);reset();if(misplacedPostcode){save();
 })();
 
 </script>
+<script src="display.js?v=1.6.0" defer></script>
 </body>
 </html>

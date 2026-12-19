@@ -1,0 +1,31 @@
+/* Trainspotting shell cache. Never cache live transport API responses. */
+'use strict';
+var CACHE='trainspotting-shell-v1.6.0';
+var STATIC=['./index.html','./manifest.webmanifest','./display.js?v=1.6.0','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json'];
+var scope=self.registration.scope;
+self.addEventListener('install',function(event){
+ event.waitUntil(caches.open(CACHE).then(function(cache){
+  // Reload the shell to avoid caching a previous release.
+  return cache.addAll(STATIC.map(function(path){return new Request(new URL(path,scope).href,{cache:'reload'});}));
+ }).then(function(){return self.skipWaiting();}));
+});
+self.addEventListener('activate',function(event){
+ event.waitUntil(caches.keys().then(function(keys){
+  return Promise.all(keys.filter(function(k){return k.indexOf('trainspotting-shell-')===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));
+ }).then(function(){return self.clients.claim();}));
+});
+self.addEventListener('fetch',function(event){
+ var r=event.request;
+ if(r.method!=='GET'||r.url.indexOf(scope)!==0)return;
+ var isNav=r.mode==='navigate'&&(new URL(r.url).pathname===new URL(scope).pathname||new URL(r.url).pathname===new URL('./index.html',scope).pathname);
+ var staticAsset=STATIC.some(function(path){return new URL(path,scope).href===r.url;});
+ if(!isNav&&!staticAsset)return;
+ // Network first for the page, so updates arrive and live APIs always bypass the cache.
+ event.respondWith(fetch(r).then(function(response){
+  if(!response.ok)throw new Error('Network response '+response.status);
+  var copy=response.clone();
+  return caches.open(CACHE).then(function(cache){return cache.put(isNav?new URL('./index.html',scope).href:r,copy);}).catch(function(){}).then(function(){return response;});
+ }).catch(function(){
+  return caches.match(isNav?new URL('./index.html',scope).href:r).then(function(cached){return cached||Response.error();});
+ }));
+});
