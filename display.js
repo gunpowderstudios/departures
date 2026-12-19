@@ -1,7 +1,7 @@
 /* Trainspotting installation & always-on display. No native install needed. */
 (function(){
 'use strict';
-var root=document.documentElement,display=false,awake=false,lock=null,requesting=false,prompt=null,wasFull=false,awakeError=false;
+var root=document.documentElement,display=false,awake=false,lock=null,requesting=false,prompt=null,wasFull=false,awakeError=false,dockTimer=null,dockVisible=false;
 function el(id){return document.getElementById(id);}
 function read(k){try{return localStorage.getItem('trainspot-display-'+k)==='1';}catch(e){return false;}}
 function record(k,v){try{localStorage.setItem('trainspot-display-'+k,v?'1':'0');}catch(e){}}
@@ -43,8 +43,35 @@ el('installBtn').onclick=function(){
  if(prompt){var p=prompt;prompt=null;try{var result=p.prompt();if(result&&result.catch)result.catch(function(){el('installHelp').open=true;});if(p.userChoice)p.userChoice.then(updateInstall,updateInstall);}catch(e){el('installHelp').open=true;}}
  else{el('installHelp').open=true;el('installHelp').scrollIntoView({block:'nearest'});}
 };
+function dialogOpen(){
+ return el('overlay').className.indexOf('open')>=0||el('locationOverlay').className.indexOf('open')>=0;
+}
+function hideDock(){
+ clearTimeout(dockTimer);dockTimer=null;
+ dockVisible=false;root.classList.remove('dock-visible');
+}
+function scheduleDock(){
+ clearTimeout(dockTimer);
+ dockTimer=setTimeout(function(){
+  if(dialogOpen()){scheduleDock();return;}
+  hideDock();
+ },8000);
+}
+function showDock(){
+ if(!display)return;
+ dockVisible=true;root.classList.add('dock-visible');scheduleDock();
+}
+// A first tap on the display exposes navigation, without opening a calling-point row.
+document.addEventListener('click',function(e){
+ if(!display||dialogOpen())return;
+ if(!dockVisible){
+  showDock();e.preventDefault();e.stopPropagation();
+ }else scheduleDock();
+},true);
+document.addEventListener('change',function(){if(display&&dockVisible)scheduleDock();});
+document.addEventListener('focusin',function(){if(display&&dockVisible)scheduleDock();});
 function applyDisplay(on){
- display=on;root.classList.toggle('display-mode',on);el('exitDisplay').hidden=!on;record('mode',on);
+ display=on;hideDock();root.classList.toggle('display-mode',on);el('exitDisplay').hidden=!on;record('mode',on);
  syncLock();status();
 }
 function startDisplay(){
@@ -70,7 +97,7 @@ el('exitDisplay').onclick=stopDisplay;
 el('keepAwake').onchange=function(){awake=this.checked;record('awake',awake);syncLock();};
 document.addEventListener('fullscreenchange',fullChanged);
 document.addEventListener('webkitfullscreenchange',fullChanged);
-document.addEventListener('visibilitychange',function(){if(document.hidden)releaseLock();else syncLock();});
+document.addEventListener('visibilitychange',function(){if(document.hidden){hideDock();releaseLock();}else syncLock();});
 window.addEventListener('pageshow',syncLock);
 window.addEventListener('pagehide',releaseLock);
 document.addEventListener('keydown',function(e){
@@ -78,6 +105,8 @@ document.addEventListener('keydown',function(e){
  if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  var key=(e.key||'').toLowerCase();
+ if(display&&(key==='tab'||e.keyCode===9||key==='enter'||e.keyCode===13||key===' '||e.keyCode===32))showDock();
+ else if(display&&dockVisible)scheduleDock();
  if(key==='f'||e.keyCode===70){e.preventDefault();if(display)stopDisplay();else startDisplay();}
  else if((key==='escape'||e.keyCode===27)&&display&&!full())stopDisplay();
 });

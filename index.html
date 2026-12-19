@@ -318,19 +318,43 @@ body.retro .retro-letter.typing-glow{
  0%,28%{color:#ffe34c;text-shadow:0 0 8px rgba(255,221,55,.55)}
  100%{color:inherit;text-shadow:inherit}
 }
+/* In display mode, the board keeps its full layout while the controls dock floats above it. */
+html.display-mode main{min-height:100vh;cursor:pointer}
+html.display-mode #displayTopDock,html.display-mode footer{display:none}
+html.display-mode.dock-visible #displayTopDock,html.display-mode.dock-visible footer{
+ display:block;position:fixed;left:0;right:0;z-index:3;background:var(--bg);cursor:default;
+ padding:12px 24px;box-shadow:0 4px 20px rgba(0,0,0,.45);
+}
+html.display-mode.dock-visible #displayTopDock{top:0;border-bottom:1px solid var(--line)}
+html.display-mode.dock-visible footer{bottom:0;display:flex;flex-wrap:wrap;border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.45)}
+html.display-mode.dock-visible #refreshBtn{display:inline-block!important}
+html.display-mode.dock-visible #liveBtn{display:inline-block}
+html.display-mode .station-strip{margin-top:0}
+@supports(padding:env(safe-area-inset-top)){
+ html.display-mode.dock-visible #displayTopDock{padding-top:calc(12px + env(safe-area-inset-top));padding-left:calc(24px + env(safe-area-inset-left));padding-right:calc(24px + env(safe-area-inset-right))}
+ html.display-mode.dock-visible footer{padding-bottom:calc(12px + env(safe-area-inset-bottom));padding-left:calc(24px + env(safe-area-inset-left));padding-right:calc(24px + env(safe-area-inset-right))}
+}
+@media(max-width:700px){
+ html.display-mode.dock-visible #displayTopDock,html.display-mode.dock-visible footer{padding-left:12px;padding-right:12px}
+ html.display-mode.dock-visible header{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand sound exit" "tabs tabs live"}
+ html.display-mode.dock-visible #liveBtn{grid-area:live}
+ html.display-mode.dock-visible footer .pager{flex:0 1 auto;margin-left:auto}
+}
 </style>
 </head>
 <body>
 <main>
+<div id="displayTopDock">
 <header><a class="brand" href="./" aria-label="Trainspotting home" title="Trainspotting home"><img class="train-icon" src="trainspotting.png" width="36" height="36" alt="">TRAINSPOTTING</a><nav class="top-tabs" aria-label="Transport"><button type="button" class="active" id="trainTab">Trains</button><button type="button" id="busTab">Buses</button></nav><button id="locationBtn" type="button" title="Find local transport"><svg aria-hidden="true" width="17" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.8 12 23 12 23s8.5-7.2 8.5-13.5A8.5 8.5 0 0 0 12 1Zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7Z"/></svg><span>Location</span></button><button id="liveBtn" type="button" title="Return to live departures (L)">LIVE ↻</button><button id="settingsBtn" type="button" aria-label="Settings" title="Settings">⚙</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button id="exitDisplay" type="button" hidden>Exit display</button></header>
 <p id="displayHint" role="status" hidden></p>
 <nav id="trainQuick" class="quick" aria-label="Train stations"><button type="button" data-station="NWD">Norwood Junction</button><button type="button" data-station="CYP">Crystal Palace</button><button type="button" data-station="GIP">Gipsy Hill</button><button type="button" data-station="ANZ">Anerley</button><button type="button" data-station="SRS">Selhurst</button></nav>
 <nav id="busQuick" class="quick hide" aria-label="Bus routes"><button type="button" data-route="410">410</button><button type="button" data-route="468">468</button><button type="button" data-route="196">196</button><select id="busStop" aria-label="Bus stop"><option>Loading stops…</option></select></nav>
+</div>
 <div class="station-strip"><h1 id="stationName">Norwood Junction</h1><div class="sub" id="subtitle">Departures · NWD</div></div>
 <section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.6.9</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.7.0</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -695,6 +719,6 @@ makeQuick();theme();setInterval(tick,1000);reset();if(misplacedPostcode){save();
 })();
 
 </script>
-<script src="display.js?v=1.6.0" defer></script>
+<script src="display.js?v=1.7.0" defer></script>
 </body>
 </html>
