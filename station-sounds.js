@@ -19,9 +19,9 @@ function useFile(){return pref.engine==='file'||(pref.engine==='auto'&&(isIPad()
 function running(){return useFile()?mediaReady:!!(ctx&&(!ctx.state||ctx.state==='running'));}
 function filePlay(kind,customPath){
  if(pref.volume<=0)return;
- var path=customPath||(kind==='typing'?'retro-typing.wav?v=1.6.7':kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav');
+ var path=customPath||(kind==='prime'?'station-silence.wav':kind==='typing'?'retro-typing.wav?v=1.6.7':kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav');
  var attempt=++fileAttempt;media.loop=kind==='typing'&&!customPath;
- function reject(){if(attempt!==fileAttempt)return;if(customPath&&typingFile&&typingBlobUrl===customPath){filePlay('typing');return;}mediaReady=false;failed=true;status();}
+ function reject(){if(attempt!==fileAttempt)return;if(customPath&&typingFile&&typingBlobUrl===customPath){filePlay('typing');return;}mediaReady=false;failed=kind!=='prime';status();}
  try{
   if(media.getAttribute('src')!==path)media.setAttribute('src',path);
   try{media.currentTime=0;}catch(e){}
@@ -31,19 +31,19 @@ function filePlay(kind,customPath){
  }catch(e){reject();}
 }
 media.addEventListener('playing',function(){mediaReady=true;failed=false;status();});
-media.addEventListener('error',function(){if(typingFile&&typingBlobUrl&&media.getAttribute('src')===typingBlobUrl){filePlay('typing');return;}mediaReady=false;failed=true;status();});
+media.addEventListener('error',function(){if(typingFile&&typingBlobUrl&&media.getAttribute('src')===typingBlobUrl){filePlay('typing');return;}mediaReady=false;failed=media.getAttribute('src')!=='station-silence.wav';status();});
 function fallback(){failed=true;if(pref.engine==='auto')forceFile=true;status();}
 
 function status(){
  var enabled=pref.style!=='off',on=enabled&&running();
- var label=on?'Sound on':enabled?'Enable sound':'Sound off';
- ['soundBtn','displaySound'].forEach(function(id){var b=el(id);b.textContent=label;b.setAttribute('aria-pressed',String(on));b.title=on?'Mute station sounds':'Enable station sounds';});
+ var label=on?'Sound on':enabled?'Sound on · tap':'Sound off';
+ ['soundBtn','displaySound'].forEach(function(id){var b=el(id);b.textContent=label;b.setAttribute('aria-pressed',String(enabled));b.title=on?'Mute station sounds':enabled?'Tap to activate enabled station sounds':'Enable station sounds';});
  el('soundStyle').value=pref.style;
  el('soundVolume').value=String(pref.volume);
  el('soundVolumeLabel').textContent=pref.volume+'%';
  el('soundQuiet').checked=pref.quiet;
  el('soundEngine').value=pref.engine;
- el('soundStatus').textContent=failed?'Audio could not start. Tap Test sound again, try Compatible audio files, or check your device volume.':pref.style==='off'?'Sounds are off. Test sound previews the current volume.':running()?(useFile()?'Compatible audio ready. Use device volume if needed.':'Station sounds are enabled. Changes apply immediately.'):'Tap Sound or Test sound to enable audio on this device.';
+ el('soundStatus').textContent=failed?'Audio could not start. Tap Test sound again, try Compatible audio files, or check your device volume.':pref.style==='off'?'Sounds are off. Test sound previews the current volume.':running()?(useFile()?'Compatible audio ready. Use device volume if needed.':'Station sounds are enabled. Changes apply immediately.'):'Sound is enabled. Tap the board once to activate audio on this device.';
 }
 function play(kind,offset){
  if(!running()||pref.volume<=0)return;
@@ -71,7 +71,7 @@ function play(kind,offset){
 }
 function unlock(preview){
  var AC=window.AudioContext||window.webkitAudioContext;
- if(useFile()){if(preview||!mediaReady)filePlay(pref.style==='off'?pref.lastStyle:pref.style);return;}
+ if(useFile()){if(preview||!mediaReady)filePlay(preview?(pref.style==='off'?pref.lastStyle:pref.style):'prime');return;}
  if(!AC){fallback();return;}
  if(pending)return;
  try{
@@ -86,6 +86,26 @@ function unlock(preview){
   else done();
  }catch(e){pending=false;failed=true;status();}
 }
+// First load silently prepares audio. Browsers with autoplay restrictions
+// can finish activation during the user's first click.
+function primeStartup(){
+ if(pref.style==='off'||pref.volume<=0)return;
+ if(useFile()){filePlay('prime');return;}
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!ctx||ctx.state==='closed'){ctx=new AC();ctx.onstatechange=status;keyBuffers={};keyLoading=false;loadKeys();}
+  status();
+ }catch(e){fallback();if(useFile())filePlay('prime');}
+}
+document.addEventListener('click',function(e){
+ if(pref.style==='off'||pref.volume<=0||running()||pending)return;
+ var t=e.target;
+ while(t&&t!==document){
+  if(['soundBtn','displaySound','soundTest','soundStyle','soundEngine','soundVolume','soundQuiet'].indexOf(t.id)>=0)return;
+  t=t.parentNode;
+ }
+ unlock(false);
+},true);
 function toggle(){
  if(pref.style!=='off'&&running())typingEnd();
  if(pref.style!=='off'&&running()){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
@@ -192,4 +212,5 @@ window.TrainspotSounds={
 };
 if(useFile())loadTypingPCM();
 status();
+primeStartup();
 })();
