@@ -360,6 +360,65 @@ html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:2
  html.display-mode #displayMenuBtn{top:calc(10px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
  html.display-mode.dock-visible #displayMenu{top:calc(var(--nearby-height) + 8px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
 }
+/* Single compact summary row: station, next service and clock. */
+.board-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0 10px}
+.board-summary .station-strip{display:block;flex:1 1 0;min-width:0;margin:0!important;padding:0}
+.board-summary h1{max-width:none;font-size:clamp(28px,3.5vw,55px);line-height:1.12;overflow-wrap:break-word}
+.board-summary .sub{white-space:normal;margin-top:6px}
+.board-summary .next{flex:0 1 28%;min-width:0;max-width:28%;text-align:center;border-left:0;padding:0}
+.board-summary #nextTime{font-size:clamp(25px,3vw,46px);margin:2px 0}
+.board-summary #nextDest{font-size:clamp(14px,1.65vw,23px);line-height:1.15;overflow-wrap:break-word}
+.board-summary .clock-block{flex:0 0 auto;min-width:0;text-align:right}
+.board-summary .clock{font-size:clamp(42px,4.7vw,82px);line-height:1;white-space:nowrap;letter-spacing:-.04em}
+.board-summary .clock small{font-size:.32em;margin-left:5px}
+.board-summary .date{display:block;margin-top:5px;white-space:nowrap}
+@supports(display:grid){
+ .board-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.55fr) auto;grid-template-areas:"station next clock"}
+ .board-summary .station-strip{grid-area:station}
+ .board-summary .next{grid-area:next;max-width:none}
+ .board-summary .clock-block{grid-area:clock}
+}
+@media(max-width:700px){
+ .board-summary{flex-wrap:wrap;gap:8px 12px;padding:9px 0 10px;align-items:center}
+ .board-summary .station-strip{order:1;flex:1 1 0}
+ .board-summary h1{font-size:clamp(23px,5.7vw,34px)}
+ .board-summary .clock-block{order:2}
+ .board-summary .clock{font-size:clamp(30px,7.3vw,48px)}
+ .board-summary .clock small{font-size:.3em;margin-left:3px}
+ .board-summary .date,.board-summary .sub{font-size:12px}
+ .board-summary .next{order:3;flex:1 0 100%;max-width:none;display:flex;align-items:center;gap:8px;text-align:left;padding-top:6px;border-top:1px solid var(--line)}
+ .board-summary #nextTime{font-size:24px;white-space:nowrap;flex:none}
+ .board-summary #nextDest{font-size:16px;margin-left:auto;text-align:right}
+ .board-summary .next-label{flex:none;font-size:11px;letter-spacing:0}
+ @supports(display:grid){.board-summary{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"station clock" "next next"}}
+}
+@media(max-height:500px) and (min-width:701px){
+ .board-summary{padding:6px 0}
+ .board-summary .clock{font-size:44px}
+ .board-summary h1{font-size:30px}
+}
+ /* Amber LED metadata keeps the main departure values bright green (or bus red). */
+body.retro{--retro-meta:#ffd44b}
+body.retro .date,body.retro .sub,body.retro .next-label,body.retro .clock small,
+body.retro #board thead th,body.retro #board .service-row td .operator,
+body.retro #board .service-row td .calling,body.retro #board .service-row td .arr-note,
+body.retro #board .service-row td .planned,body.retro #board .stop-panel,
+body.retro #board .stop-title,body.retro #board .notice{
+ font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.032em;
+ text-shadow:0 0 4px rgba(255,212,75,.2);font-synthesis:none;color:var(--retro-meta)
+}
+body.retro .board-summary .sub,body.retro .board-summary .date,body.retro .board-summary .next-label{font-size:clamp(13px,1.4vw,19px)}
+body.retro #board thead th{font-size:clamp(15px,1.65vw,22px)}
+body.retro #board .service-row td .operator,body.retro #board .service-row td .calling,
+body.retro #board .service-row td .arr-note,body.retro #board .service-row td .planned{font-size:clamp(13px,1.2vw,17px);line-height:1.2}
+body.retro #board .stop-panel .bad,body.retro #board .service-row td .arr-note.bad{color:var(--bad)}
+body.retro #board .stop-panel .muted{color:var(--retro-meta)}
+@media(max-width:600px){
+ body.retro #board .service-row td::before{font:400 14px/1.2 "Trainspot LED","Courier New",monospace;letter-spacing:.025em;color:var(--retro-meta);text-shadow:0 0 3px rgba(255,212,75,.2)}
+ body.retro #board .service-row td .operator,body.retro #board .service-row td .calling,body.retro #board .service-row td .arr-note,body.retro #board .service-row td .planned{font-size:15px}
+ body.retro .board-summary .next-label{font-size:12px}
+ body.retro .board-summary #nextDest{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -378,11 +437,14 @@ html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:2
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
+<section class="board-summary" aria-label="Station and next departure">
 <div class="station-strip"><h1 id="stationName">Norwood Junction</h1><div class="sub" id="subtitle">Departures · NWD</div></div>
-<section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
+<div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div>
+<div class="clock-block"><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div>
+</section>
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.7.3</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><button type="button" id="soundBtn" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="displayBtn" title="Full-screen departure board (F)">Full screen</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.7.4</span><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener" style="white-space:nowrap">© 2026 Gunpowder Studios Ltd</a><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
