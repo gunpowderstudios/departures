@@ -48,7 +48,7 @@ function dialogOpen(){
 }
 function hideDock(){
  clearTimeout(dockTimer);dockTimer=null;
- dockVisible=false;root.classList.remove('dock-visible');
+ dockVisible=false;root.classList.remove('dock-visible');el('displayMenuBtn').setAttribute('aria-expanded','false');
 }
 function scheduleDock(){
  clearTimeout(dockTimer);
@@ -59,19 +59,26 @@ function scheduleDock(){
 }
 function showDock(){
  if(!display)return;
- dockVisible=true;root.classList.add('dock-visible');scheduleDock();
+ dockVisible=true;root.classList.add('dock-visible');el('displayMenuBtn').setAttribute('aria-expanded','true');scheduleDock();
 }
-// A first tap on the display exposes navigation, without opening a calling-point row.
+// The cog is the only entry to the display controls; nearby buttons stay live.
+el('displayMenuBtn').onclick=function(){if(dockVisible)hideDock();else showDock();};
 document.addEventListener('click',function(e){
- if(!display||dialogOpen())return;
- if(!dockVisible){
-  showDock();e.preventDefault();e.stopPropagation();
- }else scheduleDock();
+ if(!display||dialogOpen()||!dockVisible)return;
+ var t=e.target;
+ while(t&&t!==document){
+  if(t.id==='displayMenuBtn'||t.id==='displayMenu'){scheduleDock();return;}
+  t=t.parentNode;
+ }
+ hideDock();
 },true);
+[['menuLive','liveBtn'],['menuRefresh','refreshBtn'],['menuPrev','prevPage'],['menuNext','nextPage'],['menuSettings','settingsBtn'],['menuLocation','locationBtn']].forEach(function(pair){
+ el(pair[0]).onclick=function(){if(pair[0]==='menuSettings'||pair[0]==='menuLocation')hideDock();el(pair[1]).onclick();};
+});
 document.addEventListener('change',function(){if(display&&dockVisible)scheduleDock();});
 document.addEventListener('focusin',function(){if(display&&dockVisible)scheduleDock();});
 function applyDisplay(on){
- display=on;hideDock();root.classList.toggle('display-mode',on);el('exitDisplay').hidden=!on;record('mode',on);
+ display=on;hideDock();root.classList.toggle('display-mode',on);(on?el('displayStopGroup'):el('busQuick')).appendChild(el('busStop'));el('exitDisplay').hidden=!on;record('mode',on);
  syncLock();status();
 }
 function startDisplay(){
@@ -105,10 +112,9 @@ document.addEventListener('keydown',function(e){
  if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  var key=(e.key||'').toLowerCase();
- if(display&&(key==='tab'||e.keyCode===9||key==='enter'||e.keyCode===13||key===' '||e.keyCode===32))showDock();
- else if(display&&dockVisible)scheduleDock();
+ if(display&&dockVisible)scheduleDock();
  if(key==='f'||e.keyCode===70){e.preventDefault();if(display)stopDisplay();else startDisplay();}
- else if((key==='escape'||e.keyCode===27)&&display&&!full())stopDisplay();
+ else if((key==='escape'||e.keyCode===27)&&display){if(dockVisible)hideDock();else if(!full())stopDisplay();}
 });
 awake=read('awake');el('keepAwake').checked=awake;applyDisplay(read('mode'));updateInstall();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
