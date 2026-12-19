@@ -130,7 +130,7 @@ function makeTypingAudio(label){
   return URLApi.createObjectURL(new window.Blob([bytes],{type:'audio/wav'}));
  }catch(e){return null;}
 }
-function canType(hour){return !document.hidden&&pref.volume>0&&(pref.style==='click'||pref.style==='both')&&running()&&!(pref.quiet&&(hour>=23||hour<6));}
+function canType(hour){return !document.hidden&&pref.volume>0&&(pref.style==='click'||pref.style==='both')&&running()&&!(pref.quiet&&(hour>=21||hour<6));}
 function typingStart(hour,label){
  typingEnd();typingHour=hour;if(!canType(hour))return;
  typingActive=true;
@@ -184,7 +184,7 @@ window.TrainspotSounds={
   if(!opts.fresh){baseline=null;return;}
   var next=snapshot(mode,rows,opts.count||6),event=opts.continuous?compare(baseline,next,opts.now):'';
   baseline=next;
-  if(!event||document.hidden||pref.style==='off'||!running()||(pref.quiet&&(opts.hour>=23||opts.hour<6)))return;
+  if(!event||document.hidden||pref.style==='off'||!running()||(pref.quiet&&(opts.hour>=21||opts.hour<6)))return;
   if(event==='advance'){if(!opts.typing&&(pref.style==='click'||pref.style==='both'))play('click');}
   else play(pref.style==='click'?'click':'chime');
   return event;
