@@ -91,6 +91,13 @@ thead th{font:700 18px/1.15 Arial,Helvetica,sans-serif;font-size:clamp(16px,2.1v
 thead th:nth-child(3){padding-left:1px;padding-right:1px}
 .short-platform{display:none}
 @media(max-width:700px){thead th{font-size:13px;font-size:clamp(12px,3.5vw,17px)}.full-platform{display:none}.short-platform{display:inline}}
+/* Outer board margins, in addition to the device safe area. */
+main{padding:22px 36px;--edge-y:22px;--edge-x:36px}
+@media(max-width:1100px){main{padding:18px 30px;--edge-y:18px;--edge-x:30px}}
+@media(max-width:700px){main{padding:18px 16px;--edge-y:18px;--edge-x:16px}}
+@media(max-width:360px){main{padding:16px 13px;--edge-y:16px;--edge-x:13px}}
+@media(max-height:500px) and (orientation:landscape){main{--edge-y:14px;--edge-x:22px}}
+@supports(padding:env(safe-area-inset-top)){main{padding:calc(var(--edge-y) + env(safe-area-inset-top)) calc(var(--edge-x) + env(safe-area-inset-right)) calc(var(--edge-y) + env(safe-area-inset-bottom)) calc(var(--edge-x) + env(safe-area-inset-left))}}
 </style>
 </head>
 <body>
@@ -102,7 +109,7 @@ thead th:nth-child(3){padding-left:1px;padding-right:1px}
 <section class="hero"><div><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div><div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div></section>
 <div id="warning" role="status"></div>
 <table aria-label="Train departures"><colgroup><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
-<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.3.5</span><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
+<footer><span><span id="dot" class="dot"></span><span id="connection">Connecting</span></span><span id="updated"></span><button id="refreshBtn" type="button">Refresh ↻</button><span><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.3.6</span><div class="pager"><button id="prevPage" type="button" aria-label="Previous departures (left arrow)" title="Previous departures (←)">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button" aria-label="Next departures (right arrow)" title="Next departures (→)">Next ›</button></div></footer>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Choose your railway station and how your board looks. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
