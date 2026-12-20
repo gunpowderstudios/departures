@@ -1,4 +1,4 @@
-/* TIMS-timetable journey planner — no journey data is cached. */
+/* Tim’s Timetable journey planner — no journey data is cached. */
 (function(){
 'use strict';
 var stations=[],sequence=0,from=document.getElementById('from'),to=document.getElementById('to'),status=document.getElementById('status'),results=document.getElementById('results'),find=document.getElementById('find');
@@ -83,6 +83,47 @@ byId('railMode').onclick=function(){switchMode('rail');};
 byId('busMode').onclick=function(){setJourney('london');};
 bFrom.addEventListener('input',function(){busCoords='';busFromChoice='';if(homeBusy)stopHomeTrip();});
 bTo.addEventListener('input',function(){busToChoice='';if(homeBusy)stopHomeTrip();});
+// As-you-type suggestions for the bus and all-transport boxes: TfL stop search, or Postcodes.io once it looks like a postcode.
+var busSuggestTimer={},busSuggestSerial={};
+function hideBusSuggest(input){var box=byId(input.id+'Suggestions');box.hidden=true;box.textContent='';}
+function showBusSuggest(input,items){
+ var box=byId(input.id+'Suggestions');box.textContent='';
+ items.forEach(function(item){
+  var b=el('button','',item.label,box);b.type='button';
+  b.onclick=function(){
+   input.value=item.value;
+   if(input===bFrom){busCoords='';busFromChoice=item.id||'';}else busToChoice=item.id||'';
+   hideBusSuggest(input);input.focus();
+  };
+  b.onkeydown=function(e){
+   if(e.key==='ArrowDown'&&b.nextSibling){e.preventDefault();b.nextSibling.focus();}
+   else if(e.key==='ArrowUp'){e.preventDefault();(b.previousSibling||input).focus();}
+   else if(e.key==='Escape'){hideBusSuggest(input);input.focus();}
+  };
+ });
+ box.hidden=!items.length;
+}
+function busSuggest(input){
+ var q=input.value.trim(),key=input.id,serial=(busSuggestSerial[key]=(busSuggestSerial[key]||0)+1);
+ clearTimeout(busSuggestTimer[key]);
+ if(q.length<2||q==='Current location'||/^(get|take) /i.test(q)||bRegion.value==='gb'||plannerMode!=='bus'){hideBusSuggest(input);return;}
+ busSuggestTimer[key]=setTimeout(function(){
+  var postcode=/^[A-Za-z]{1,2}[0-9]/.test(q)&&q.replace(/\s+/g,'').length<=7;
+  var url=postcode?'https://api.postcodes.io/postcodes/'+encodeURIComponent(q.replace(/\s+/g,''))+'/autocomplete?limit=6'
+   :'https://api.tfl.gov.uk/StopPoint/Search?maxResults=8&modes='+(bRegion.value==='london'?'bus':'bus,tube,dlr,overground,elizabeth-line,national-rail,tram')+'&query='+encodeURIComponent(q);
+  request(url,function(err,data){
+   if(serial!==busSuggestSerial[key]||err||input.value.trim()!==q){return;}
+   var items=postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,value:pc};})
+    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){return {label:m.name+((m.modes||[]).length?' · '+m.modes.slice(0,2).join(', '):''),value:m.name,id:String(m.id)};});
+   showBusSuggest(input,items);
+  });
+ },300);
+}
+[bFrom,bTo].forEach(function(input){
+ input.addEventListener('input',function(){busSuggest(input);});
+ input.addEventListener('keydown',function(e){var box=byId(input.id+'Suggestions');if(e.key==='ArrowDown'&&!box.hidden&&box.firstChild){e.preventDefault();box.firstChild.focus();}else if(e.key==='Escape'){hideBusSuggest(input);}});
+});
+document.addEventListener('click',function(e){[bFrom,bTo].forEach(function(input){if(e.target!==input&&!byId(input.id+'Suggestions').contains(e.target))hideBusSuggest(input);});});
 function locateBus(then){stopHomeTrip();var id=++homeTripId;homeBusy=true;takeHome.disabled=true;byId('busLocate').disabled=true;homeMessage('Finding your location…');function finish(ok){if(id!==homeTripId){byId('busLocate').disabled=false;return;}stopHomeTrip();byId('busLocate').disabled=false;homeMessage(ok?'Starting from your current location.':'Location unavailable. Enter a starting stop, place or postcode.');if(ok&&then)then();}
 if(!navigator.geolocation){finish(false);return;}try{navigator.geolocation.getCurrentPosition(function(p){if(id!==homeTripId){byId('busLocate').disabled=false;return;}var c=p.coords;if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)||c.accuracy>1500){finish(false);return;}busCoords=c.latitude.toFixed(5)+','+c.longitude.toFixed(5);busFromChoice='';bFrom.value='Current location';finish(true);},function(){finish(false);},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});}catch(e){finish(false);}}
 byId('busLocate').onclick=function(){locateBus(null);};
@@ -113,7 +154,7 @@ function renderBusJourney(j){
   if(typeof l.duration==='number')el('p','small',minutes(l.duration),n);
  });
 }
-function searchBus(){if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.forEach(renderBusJourney);return;}}
+function searchBus(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.forEach(renderBusJourney);return;}}
 if(data&&choosePlaces(data,a,b)){status.textContent='Choose the matching place.';return;}status.textContent='No matching TfL journeys found. Try a national planner.';nationalLinks(a,b);});}
 byId('worldMode').onclick=function(){switchMode('world');};
 byId('worldPlanner').onsubmit=function(e){e.preventDefault();var a=byId('worldFrom').value.trim(),b=byId('worldTo').value.trim();if(b)window.location.href='https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(b)+(a?'&origin='+encodeURIComponent(a):'');};

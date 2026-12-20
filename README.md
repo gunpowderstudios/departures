@@ -1,4 +1,4 @@
-# TIMS-timetable
+# Tim’s Timetable
 
 A free, open-source live departure board that works out where you are and shows the transport nearby. It is built to run on a spare tablet in the kitchen or hallway, and it also works on a phone.
 
@@ -38,6 +38,7 @@ Your position is only used in your browser, but finding nearby stops means askin
 
 - **Great Britain:** TfL (London buses) and Trainiac (trains). Postcode lookups go to Postcodes.io, or GetTheData if that fails.
 - **Outside London:** OpenStreetMap's Overpass service.
+- **Trip planner:** as you type in the bus and all-transport boxes, stop names go to TfL and postcodes go to Postcodes.io.
 - **Other networks:** the network's own open API (BVG, Entur, Swiss Transport API, KMB).
 
 Only the stations and stops you choose are saved in your browser. Coordinates and postcodes are not stored. Importing a GTFS ZIP keeps the file on your device.

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "TIMS-timetable",
-  "short_name": "TIMS-timetable",
+  "name": "Tim’s Timetable",
+  "short_name": "Tim’s Timetable",
   "description": "Use any old tablet with a compatible web browser as a live train and bus departure board.",
   "start_url": "./",
   "scope": "./",
