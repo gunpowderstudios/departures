@@ -145,6 +145,7 @@ function renderBusJourney(j,idx,total){
  var head=el('div','summary',undefined,c);
  el('div','times',busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime),head);
  el('div','tripmeta',minutes(j.duration)+' · '+(!rides.length?'Walk only':changes?changes+' change'+(changes===1?'':'s'):'Direct'),head);
+ var sb=el('button','guide-start','Start journey',c);sb.type='button';sb.onclick=function(){startGuide(j);};
  el('div','route-line',legs.map(function(l){var m=(l.mode||{}).id,w=m==='walking';var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';return w?'Walk '+minutes(l.duration):((l.mode&&l.mode.name||'Ride')+(line&&line.length<14?' '+line:''));}).join(' › '),c);
  var boarded=false;
  legs.forEach(function(l){
@@ -209,6 +210,82 @@ function homeRoute(){
   });
  },fail,{enableHighAccuracy:false,timeout:12000,maximumAge:60000});}catch(e){fail();}
 }
+/* Start journey: follows your location and shows one step at a time. Needs the screen on; GPS does not work underground, so every step also has a manual Next button. */
+var guide=null;
+function geoM(a,b,c,d){var R=6371000,r=Math.PI/180,dl=(c-a)*r,dg=(d-b)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dg/2)*Math.sin(dg/2);return 2*R*Math.asin(Math.sqrt(x));}
+function legSteps(j){
+ var out=[];
+ (j.legs||[]).forEach(function(l){
+  var walk=(l.mode||{}).id==='walking',dp=l.departurePoint||{},ap=l.arrivalPoint||{};
+  var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'',stops=l.path&&Array.isArray(l.path.stopPoints)?Math.max(1,l.path.stopPoints.length-1):0;
+  if(walk){out.push({kind:'walk',title:'Walk to '+name(ap),sub:minutes(l.duration)+' walk',target:ap,thr:70});return;}
+  var vehicle=((l.mode&&l.mode.name)||'Ride')+(line&&line.length<14?' '+line:'');
+  out.push({kind:'wait',title:'Board '+vehicle,sub:'At '+name(dp)+(dp.platformName?' · '+dp.platformName:'')+' · departs '+busTime(l.departureTime),target:dp,thr:120,naptan:dp.naptanId||'',line:line});
+  out.push({kind:'ride',title:'Stay on '+vehicle,sub:'Get off at '+name(ap)+(stops?' · '+stops+(stops===1?' stop':' stops'):'')+' · arrives '+busTime(l.arrivalTime),target:ap,thr:150,alertAt:500});
+ });
+ return out;
+}
+function guideBeep(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;guide.audio=guide.audio||new C();var o=guide.audio.createOscillator(),g=guide.audio.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(guide.audio.destination);o.start();o.stop(guide.audio.currentTime+.25);}catch(e){}}
+function guideAlert(){try{if(navigator.vibrate)navigator.vibrate([250,120,250]);}catch(e){}guideBeep();}
+function guideLock(){try{if(navigator.wakeLock&&navigator.wakeLock.request)navigator.wakeLock.request('screen').then(function(l){if(guide)guide.lock=l;else l.release();}).catch(function(){});}catch(e){}}
+function guideRender(){
+ if(!guide)return;var c=guide.card;c.textContent='';
+ var st=guide.steps[guide.i];
+ el('div','guide-count',st?'Step '+(guide.i+1)+' of '+guide.steps.length:'Journey complete',c);
+ if(!st){el('div','guide-title','You have arrived.',c);var done=el('button','guide-btn','Close',c);done.type='button';done.onclick=guideStop;return;}
+ el('div','guide-title',st.title,c);
+ el('div','guide-sub',st.sub,c);
+ var info=[];
+ if(guide.d!=null&&isFinite(guide.d)&&st.target&&st.target.lat)info.push(guide.d<1000?Math.round(guide.d/10)*10+' m away':(guide.d/1000).toFixed(1)+' km away');
+ if(guide.due)info.push(guide.due);
+ if(guide.gpsLost)info.push('Location unavailable — tap Next when you are there');
+ if(info.length)el('div','guide-info',info.join(' · '),c);
+ if(guide.alertNow)el('div','guide-alert',st.kind==='ride'?'Get ready to get off':'Nearly there',c);
+ var nx=guide.steps[guide.i+1];if(nx)el('div','guide-next','Then: '+nx.title,c);
+ var row=el('div','guide-row',undefined,c);
+ var n=el('button','guide-btn',st.kind==='wait'?'I’ve boarded':st.kind==='ride'?'I’ve got off':'Next step',row);n.type='button';n.onclick=function(){guideAdvance();};
+ var s=el('button','guide-btn guide-stop','Stop',row);s.type='button';s.onclick=guideStop;
+}
+function guideAdvance(){if(!guide)return;guide.i++;guide.near=false;guide.alerted=false;guide.alertNow=false;guide.due='';guide.d=null;guideRender();guideLive();if(guide.pos)guideUpdate(guide.pos);}
+function guideLive(){
+ if(!guide)return;clearTimeout(guide.liveTimer);var st=guide.steps[guide.i];
+ if(!st||st.kind!=='wait'||!st.naptan||!st.line)return;
+ var i=guide.i;
+ request('https://api.tfl.gov.uk/StopPoint/'+encodeURIComponent(st.naptan)+'/Arrivals',function(err,data){
+  if(!guide||guide.i!==i)return;
+  if(!err&&Array.isArray(data)){var m=data.filter(function(a){return String(a.lineName||'').toLowerCase()===st.line.toLowerCase();}).sort(function(a,b){return a.timeToStation-b.timeToStation;})[0];
+   guide.due=m?(m.timeToStation<60?'Due now':'Due in '+Math.round(m.timeToStation/60)+' min'):'';guideRender();}
+  guide.liveTimer=setTimeout(guideLive,30000);
+ });
+}
+function guideUpdate(p){
+ if(!guide)return;var st=guide.steps[guide.i];if(!st)return;
+ var c=p.coords;if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)||c.accuracy>250){return;}
+ guide.pos=p;guide.gpsLost=false;
+ var t=st.target;if(!t||typeof t.lat!=='number'||typeof t.lon!=='number'){guideRender();return;}
+ var d=geoM(c.latitude,c.longitude,t.lat,t.lon);guide.d=d;
+ if(st.kind==='walk'||st.kind==='ride'){
+  if(st.alertAt&&d<st.alertAt&&!guide.alerted){guide.alerted=true;guide.alertNow=true;guideAlert();}
+  if(d<st.thr){guideAlert();guideAdvance();return;}
+ }else{
+  if(d<200)guide.near=true;
+  if(guide.near&&d>st.thr+40){guideAdvance();return;}
+ }
+ guideRender();
+}
+function guideStop(){
+ if(!guide)return;clearTimeout(guide.liveTimer);try{if(guide.watch!=null)navigator.geolocation.clearWatch(guide.watch);}catch(e){}try{if(guide.lock)guide.lock.release();}catch(e){}try{if(guide.audio)guide.audio.close();}catch(e){}
+ if(guide.card&&guide.card.parentNode)guide.card.parentNode.removeChild(guide.card);results.classList.remove('guiding');guide=null;
+}
+function startGuide(j){
+ guideStop();var steps=legSteps(j);if(!steps.length)return;
+ var card=document.createElement('section');card.className='guide-card';card.setAttribute('aria-live','polite');results.insertBefore(card,results.firstChild);results.classList.add('guiding');
+ guide={steps:steps,i:0,card:card,near:false,alerted:false,alertNow:false,due:'',d:null,pos:null,watch:null,lock:null,audio:null,gpsLost:false};
+ guideBeep();guideLock();guideRender();guideLive();
+ if(navigator.geolocation){try{guide.watch=navigator.geolocation.watchPosition(guideUpdate,function(){if(guide){guide.gpsLost=true;guideRender();}},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});}catch(e){guide.gpsLost=true;guideRender();}}else guide.gpsLost=true,guideRender();
+ try{card.scrollIntoView({block:'start'});}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(guide&&document.visibilityState==='visible')guideLock();});
 byId('worldMode').onclick=function(){switchMode('world');};
 byId('worldPlanner').onsubmit=function(e){e.preventDefault();var a=byId('worldFrom').value.trim(),b=byId('worldTo').value.trim();if(b)window.location.href='https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(b)+(a?'&origin='+encodeURIComponent(a):'');};
 if(query('mode')==='world'){switchMode('world');byId('worldFrom').value=query('from');}
