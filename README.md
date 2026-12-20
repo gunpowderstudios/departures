@@ -30,7 +30,7 @@ Open the site in Safari on an iPad and use Share → Add to Home Screen. The cog
 
 The cog also has **Check for updates**, which fetches the newest version from the server, clears the cached copy and reloads. It is handy on older tablets that hold on to an old version.
 
-The look is fixed: the 1980s dot-matrix board, with station chimes and board clicks.
+The look is fixed: the 1980s dot-matrix board, with station chimes and board clicks. The number of departures shown (4, 6, 8 or 10) is in Settings, and defaults to 8.
 
 ## Privacy: what leaves your device
 
