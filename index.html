@@ -283,6 +283,7 @@ body.retro{--bg:#030905;--panel:#08160c;--ink:#81ff49;--muted:#8cac8b;--line:#20
 body.retro h1,body.retro .clock,body.retro #nextTime,body.retro #nextDest,body.retro #board .service-row td{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.035em;text-shadow:0 0 5px rgba(100,255,70,.25);font-synthesis:none}
 body.retro #board .service-row td .train-toggle{font-weight:400;font-family:inherit;letter-spacing:inherit}
 body.retro .clock small{font-family:inherit;font-weight:400;color:var(--muted)}
+body.retro .clock .one{font-style:normal;margin:0 -.14em 0 -.02em}
 body.retro #board{background-color:var(--panel)}
 body.retro #board .service-row td .operator,body.retro #board .service-row td .calling,body.retro #board .service-row td .arr-note,body.retro #board .service-row td .planned{font-family:Arial,Helvetica,sans-serif;letter-spacing:0;text-shadow:none}
 body.retro #nextDest{font-size:clamp(17px,2vw,26px)}
@@ -780,7 +781,7 @@ $('col1').innerHTML=train?'<span class="full-platform">Departs</span><span class
  if(network==='ch'){put('trainTab','Departures');$('provider').href='https://transport.opendata.ch/';put('provider','Swiss Transport API');put('nextLabel','Next service');$('arrHead').style.display='none';$('widths').innerHTML='<col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%">';}
 }drawTabs();document.title='Trainspotting · '+(train?stationName:busName||config.busRoute);}
 function hasFresh(){return goodFeed&&lastUpdate&&Date.now()-lastUpdate<(mode==='train'?150000:90000);}
-function tick(){var now=new Date(),p=ukParts(now);put('clock',p[0]+':'+p[1]);put('seconds',p[2]||pad(now.getSeconds()));try{put('date',new Intl.DateTimeFormat('en-GB',{timeZone:networks[network].zone,weekday:'long',day:'numeric',month:'long'}).format(now));}catch(e){put('date',now.toDateString());}
+function tick(){var now=new Date(),p=ukParts(now);$('clock').innerHTML=(p[0]+':'+p[1]).replace(/1/g,'<i class="one">1</i>');put('seconds',p[2]||pad(now.getSeconds()));try{put('date',new Intl.DateTimeFormat('en-GB',{timeZone:networks[network].zone,weekday:'long',day:'numeric',month:'long'}).format(now));}catch(e){put('date',now.toDateString());}
 var hour=Number(p[0]);document.body.classList.toggle('dim',!!(config.dim&&(hour>=21||hour<6)));
 var next=null,best=Infinity;if(hasFresh()){rows.forEach(function(d){if(d.scheduled)return;var date=mode==='bus'?d.arrival:(d.departs&&d.departs.estimate&&d.departs.estimate.type==='forecast'?Date.parse(d.departs.estimate.at):NaN);var ms=date-now.getTime();if(ms>=0&&ms<best){best=ms;next=d;}});}
 put('nextTime',next?countdown(best):'—');put('nextDest',next?(mode==='bus'?busHeading(next.destination):next.destination.name):(lastUpdate?'No confirmed forecast':'Waiting for data'));
@@ -1011,7 +1012,6 @@ function predictionsForStops(id,anchor,sequence){
    var msg=[];
    if(errors)msg.push(errors===activeStops.length?'Live predictions unavailable.':'Some live predictions unavailable.');
    if(missing)msg.push('Some timetables unavailable.');
-   if(entries.length)msg.push('Scheduled times may vary on holidays.');
    return msg.join(' ');
   }
   success(merged(),errors<activeStops.length,detail());
