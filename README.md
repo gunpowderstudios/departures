@@ -4,7 +4,7 @@ Live at **https://timstimetable.com**
 
 A free, open-source live departure board that works out where you are and shows the transport nearby. It is built to run on a spare tablet in the kitchen or hallway, and it also works on a phone.
 
-It is a static website: no build step, no dependencies, no accounts, no API keys. Version 1.13.21.
+It is a static website: no build step, no dependencies, no accounts, no API keys. Version 1.13.22.
 
 ## How it works
 
