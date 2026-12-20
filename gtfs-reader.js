@@ -61,7 +61,7 @@ async function init(file){
  await csv('calendar',function(r){dates.forEach(function(d){if(r.start_date<=d.date&&r.end_date>=d.date&&r[d.key]==='1')d.active.add(r.service_id);});},true);
  await csv('calendar_dates',function(r){dates.forEach(function(d){if(d.date===r.date){if(r.exception_type==='1')d.active.add(r.service_id);else if(r.exception_type==='2')d.active.delete(r.service_id);}});},true);
  if(!dates.some(function(d){return d.active.size;}))throw Error('No active services for these dates. Check the feed dates.');
- await csv('routes',function(r){routes.set(r.route_id,[r.route_short_name||r.route_long_name||r.route_id,r.route_type==='3'?'bus':'']);});
+ await csv('routes',function(r){routes.set(r.route_id,[r.route_short_name||r.route_long_name||r.route_id,({0:'tram',1:'metro',2:'rail',3:'bus',4:'ferry',5:'cablecar',6:'gondola',7:'funicular',11:'bus',12:'rail'})[r.route_type]||'']);});
  await csv('frequencies',function(r){frequency.add(r.trip_id);},true);
  await csv('trips',function(r){if(!frequency.has(r.trip_id)&&dates.some(function(d){return d.active.has(r.service_id);}))trips.set(r.trip_id,[r.service_id,r.trip_headsign,...(routes.get(r.route_id)||[r.route_id,""])]);});
  await csv('stops',function(r){if(!r.location_type||r.location_type==='0'||r.location_type==='1')stops.set(r.stop_id,[r.stop_name,r.parent_station,r.platform_code||r.stop_code,r.stop_lat,r.stop_lon]);});

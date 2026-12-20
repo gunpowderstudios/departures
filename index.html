@@ -575,7 +575,21 @@ html.display-mode #displayNearby{padding-right:176px}
 #board .service-row td.bus-destination{white-space:normal;overflow-wrap:break-word}
 @media(max-width:700px){#rows .service-row td.bus-destination{font-size:19px;line-height:1.25}body.bus-mode #nextDest{white-space:normal;overflow-wrap:break-word}}
 </style>
-</head>
+<style>
+.top-tabs.has-extra{min-width:0;overflow-x:auto;scrollbar-width:thin;max-width:100%;-webkit-overflow-scrolling:touch}
+html body main header .top-tabs.has-extra button{flex:0 0 auto!important;white-space:nowrap;min-height:44px;padding:7px 11px!important}
+html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNearby,html.show-extra #board,html.show-extra .board-summary,html.show-extra #warning{display:none!important}
+#modeBoard[hidden]{display:none!important}
+#modeBoard{padding:8px 0 30px;color:var(--ink);overflow:auto;max-height:75vh;-webkit-overflow-scrolling:touch}
+#modeBoard h1{font-size:clamp(26px,4vw,58px);margin:12px 0}
+#modeBoard a{display:block;color:inherit;padding:14px 4px;font-size:18px;border-bottom:1px solid var(--line)}
+#modeBoard p,#modeBoard small{font:16px/1.4 Arial,sans-serif;display:block;margin:5px 0;color:var(--muted)}
+.near-row{display:grid;grid-template-columns:22% 1fr auto;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);font-size:clamp(18px,2.2vw,36px);overflow-wrap:anywhere}
+.retro .near-row{font-family:"Trainspot LED",monospace;text-transform:uppercase;letter-spacing:.05em}
+.near-row span:last-child{white-space:nowrap}
+@media(max-width:850px){html body main header .top-tabs.has-extra{order:10!important;width:100%!important;flex:1 1 100%!important;margin:0;gap:5px;flex-wrap:wrap}html body main header .top-tabs.has-extra button{flex:1 0 auto!important} .near-row{gap:6px}}
+@media(max-width:850px){html:not(.display-mode) body main header.wide-nav{flex-wrap:wrap!important}html:not(.display-mode) body main header.wide-nav .top-tabs{grid-column:1/-1!important;grid-row:2!important}}
+</style></head>
 <body>
 <main>
 <div id="displayTopDock">
@@ -591,10 +605,10 @@ html.display-mode #displayNearby{padding-right:176px}
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.12.0</div><p id="displayHint" role="status" hidden></p></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.0</div><p id="displayHint" role="status" hidden></p></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
-<section class="board-summary" aria-label="Station and next departure">
+<section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
 <div class="station-strip"><h1 id="stationName">Norwood Junction</h1><div class="sub" id="subtitle">Departures · NWD</div></div>
 <div class="next"><div class="next-label"><span id="nextLabel">Next train</span></div><div id="nextTime">—</div><div id="nextDest">Waiting for data</div></div>
 <div class="clock-block"><div class="clock"><span id="clock">--:--</span><small id="seconds">--</small></div><div class="date" id="date"></div></div>
@@ -602,7 +616,7 @@ html.display-mode #displayNearby{padding-right:176px}
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
-<div class="version-stamp" aria-label="App version">v1.12.0</div>
+<div class="version-stamp" aria-label="App version">v1.13.0</div>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -630,16 +644,16 @@ html.display-mode #displayNearby{padding-right:176px}
 <p>Find stops within 1 km. This shares rounded coordinates with OpenStreetMap’s Overpass service. Select a stop to open Google Maps. Times depend on local coverage.</p>
 <button type="button" id="mapFind">Find all nearby stops</button>
 <p id="mapStatus" role="status"></p><div id="mapList"></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></details>
-<div id="world"><div id="globalTools"><button id="worldNearby" type="button">Find nearby stops</button><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
+<div id="world"><div id="globalTools"><button type="button" id="worldFollow">Follow nearby transport</button><button id="worldNearby" type="button">Find nearby stops</button><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
 <div id="localUK"><p id="locIntro">Choose how Trainspotting finds your local transport.</p>
 <div class="location-modes" role="group" aria-label="Location mode">
-<button type="button" id="followLocation" aria-pressed="false"><strong>You are here</strong><span>Automatically update nearby transport as you move.</span></button>
+<button type="button" id="followLocation" aria-pressed="false"><strong>You are here</strong><span>Update nearby tabs as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass.</span></button>
 <button type="button" id="fixedLocation" aria-pressed="true"><strong>Fixed location</strong><span>Keep a chosen station, stop or postcode.</span></button>
 </div><p id="travelState" role="status"></p>
 <details class="privacy"><summary>How location search works</summary><p>Name searches go to TfL for London bus stops. Postcode suggestions and lookups use Postcodes.io, or GetTheData Open Postcode Geo if the first lookup fails. If you choose device location, your browser will ask permission. For nearby stops, rounded coordinates go to TfL in London or the Swiss Transport API in the Swiss region. Only selected stations and bus stops are stored in your browser, not your postcode or coordinates.</p></details>
 <div id="fixedLocationFields"><p id="fixedCurrent"></p><label for="postcode">Station, stop or postcode</label><input id="postcode" type="search" placeholder="Norwood Junction, Cypress Road or SW1A 1AA" autocomplete="off" maxlength="90" aria-controls="ukChoices"><div id="ukChoices" aria-live="polite"></div><div class="loc-buttons"><button id="postcodeFind" class="primary" type="button">Search</button></div>
-<div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London bus routes</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locReset" type="button">Restore defaults</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions"><button id="locCancel" type="button">Done</button></div></div></div></div>
-<script src="global-board.js?v=1.12.0"></script>
+<div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London transport</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locReset" type="button">Restore defaults</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions"><button id="locCancel" type="button">Done</button></div></div></div></div>
+<script src="global-board.js?v=1.13.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.2"></script>
 <script>
@@ -654,7 +668,7 @@ function globalMode(){return !!GlobalBoard.providers[network];}
 try{var pref=localStorage.getItem('trainspot-network');if(pref!=='localfeed'&&networks.hasOwnProperty(pref))network=pref;}catch(ignore){}
 var storageKey=network==='gb'?'trainspot-v11':'trainspot-v11-'+network;
 var defaultStations=[{code:'NWD',name:'Norwood Junction'},{code:'CYP',name:'Crystal Palace'},{code:'GIP',name:'Gipsy Hill'},{code:'ANZ',name:'Anerley'},{code:'SRS',name:'Selhurst'}],defaultRoutes=['410','468','196'];
-var config={station:'NWD',destination:'',theme:'retro',count:8,calling:true,callingTicker:true,dim:true,busRoute:'410',busStops:{},busStopIds:{},railFavourites:defaultStations,busRoutes:defaultRoutes,locationConfigured:false};
+var config={transit:{},station:'NWD',destination:'',theme:'retro',count:8,calling:true,callingTicker:true,dim:true,busRoute:'410',busStops:{},busStopIds:{},railFavourites:defaultStations,busRoutes:defaultRoutes,locationConfigured:false};
 var returningUser=false,misplacedPostcode='';function postcodeLike(v){return /^(?:GIR0AA|[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2})$/i.test(String(v||'').replace(/\s+/g,''));}
 try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object'){returningUser=true;Object.keys(config).forEach(function(k){if(saved[k]!==undefined)config[k]=saved[k];});}}catch(e){}
 var migrateCalling=!!(saved&&!saved.callingTicker);if(migrateCalling)config.calling=true;
@@ -669,7 +683,7 @@ var travelActive=false,travelHome=null,travelTimer=null,travelGeneration=0,trave
 var travelPrefKey=storageKey+'-travel',travelDefault=network==='gb';
 try{var storedTravel=localStorage.getItem(travelPrefKey);if(storedTravel==='on'||storedTravel==='off')travelDefault=storedTravel==='on';}catch(e){}
 function rememberTravel(on){try{localStorage.setItem(travelPrefKey,on?'on':'off');}catch(e){}}
-var travelFields=['station','destination','busRoute','busStops','busStopIds','railFavourites','busRoutes','locationConfigured'];
+var travelFields=['transit','station','destination','busRoute','busStops','busStopIds','railFavourites','busRoutes','locationConfigured'];
 function save(){if(network==='localfeed')return;try{var fixed={};Object.keys(config).forEach(function(k){fixed[k]=travelActive&&travelHome&&travelFields.indexOf(k)>=0?travelHome.values[k]:config[k];});localStorage.setItem(storageKey,JSON.stringify(fixed));}catch(e){}}
 function put(id,v){$(id).textContent=v;}
 function pad(n){return n<10?'0'+n:String(n);}
@@ -750,7 +764,7 @@ function header(){
  var hasTram=network==='gb'&&config.busRoutes.indexOf('tram')>=0;
  $('tramTab').style.display=hasTram?'':'none';$('tramTab').hidden=!hasTram;
  $('tramTab').className=tramMode()?'active':'';
-syncLocationIcon();var tripURL=network!=="gb"?"trip.html?mode=world&from="+encodeURIComponent(stationName):"trip.html?from="+encodeURIComponent(network==="gb"?config.station:"NWD")+(mode==="bus"?"&mode=bus&busFrom="+encodeURIComponent(busName||""):"");["tripBtn","displayTripLink"].forEach(function(id){if($(id))$(id).href=tripURL;});["homeBtn","displayHomeBtn"].forEach(function(id){if($(id))$(id).href=tripURL+"&home=1";});var train=mode==='train';document.body.classList.toggle('bus-mode',!train);$('trainTab').className=train?'active':'';$('busTab').className=train||tramMode()?'':'active';$('trainQuick').className='quick'+(train?'':' hide');$('busQuick').className='quick'+(train?' hide':'');
+syncLocationIcon();var tripURL=network!=="gb"?"trip.html?mode=world&from="+encodeURIComponent(stationName):"trip.html?from="+encodeURIComponent(network==="gb"?config.station:"NWD")+"&origin="+encodeURIComponent(mode==="bus"?busName||"":stationName);["tripBtn","displayTripLink"].forEach(function(id){if($(id))$(id).href=tripURL;});["homeBtn","displayHomeBtn"].forEach(function(id){if($(id))$(id).href=tripURL+"&home=1";});var train=mode==='train';document.body.classList.toggle('bus-mode',!train);$('trainTab').className=train?'active':'';$('busTab').className=train||tramMode()?'':'active';$('trainQuick').className='quick'+(train?'':' hide');$('busQuick').className='quick'+(train?' hide':'');
 Array.prototype.forEach.call(document.querySelectorAll('[data-station]'),function(b){var active=train&&b.getAttribute('data-station')===(network==='gb'?config.station.toUpperCase():config.station);b.className=active?'active':'';b.setAttribute('aria-pressed',String(active));});
 Array.prototype.forEach.call(document.querySelectorAll('[data-route]'),function(b){var active=!train&&b.getAttribute('data-route')===(busFilter||'all');b.className=active?'active':'';b.setAttribute('aria-pressed',String(active));});
 $('displayStopGroup').className=!train&&config.busRoutes.length?'':'hide';
@@ -764,7 +778,7 @@ $('col1').innerHTML=train?'<span class="full-platform">Departs</span><span class
   $('provider').href=networks[network].url;put('provider',networks[network].credit);
  }
  if(network==='ch'){put('trainTab','Departures');$('provider').href='https://transport.opendata.ch/';put('provider','Swiss Transport API');put('nextLabel','Next service');$('arrHead').style.display='none';$('widths').innerHTML='<col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%">';}
-}document.title='Trainspotting · '+(train?stationName:busName||config.busRoute);}
+}drawTabs();document.title='Trainspotting · '+(train?stationName:busName||config.busRoute);}
 function hasFresh(){return goodFeed&&lastUpdate&&Date.now()-lastUpdate<(mode==='train'?150000:90000);}
 function tick(){var now=new Date(),p=ukParts(now);put('clock',p[0]+':'+p[1]);put('seconds',p[2]||pad(now.getSeconds()));try{put('date',new Intl.DateTimeFormat('en-GB',{timeZone:networks[network].zone,weekday:'long',day:'numeric',month:'long'}).format(now));}catch(e){put('date',now.toDateString());}
 var hour=Number(p[0]);document.body.classList.toggle('dim',!!(config.dim&&(hour>=21||hour<6)));
@@ -898,7 +912,8 @@ function swissLoad(id){
  if(err||!data||!Array.isArray(data.stationboard)){fail(err||'Swiss board unavailable',retry);return;}
  stationName=(data.station||{}).name||stationName;
  var list=swissRows(data.stationboard);
- success(list,true,'');connection(list.some(function(d){return d.departs.estimate.type==='forecast';})?'Swiss departures · forecasts available':'Swiss timetable','');
+ allServices=list;if(!serviceKinds[serviceFilter])serviceFilter='';if(serviceFilter)list=list.filter(function(d){return d.transport===serviceFilter;});
+  success(list,true,'');connection(list.some(function(d){return d.departs.estimate.type==='forecast';})?'Swiss departures · forecasts available':'Swiss timetable','');
  });
 }
 function trainLoad(id){if(globalMode()){globalLoad(id);return;}if(network==='ch'){swissLoad(id);return;}var url='https://api.traini.ac/v1/departures/'+encodeURIComponent(config.station)+'?limit=40'+(network==='bay_area'?'&network=bay_area':'')+(config.destination?'&calling_at='+encodeURIComponent(config.destination):'');request(url,function(err,body,retry){if(id!==token)return;if(err||!body||body.type!=='ok'||!Array.isArray(body.data)){fail(err||(body&&body.error&&body.error.message)||'Train data unavailable',retry);return;}var r=body.request||{};arrivalFilter=r.calling_at&&r.calling_at.resolution;if(r.station&&r.station.resolution)stationName=r.station.resolution.name||stationName;if(r.calling_at&&r.calling_at.resolution)destinationName=r.calling_at.resolution.name||destinationName;var generated=Date.parse(body.generated_at);var feed=!!(body.live_data&&body.live_data.type==='arriving'&&generated&&Math.abs(Date.now()-generated)<150000);var list=body.data.filter(function(d){return d.advertised!==false&&d.departs&&(!d.departs.estimate||d.departs.estimate.type!=='actual');});success(list,feed,feed?'':'Live updates may be incomplete or out of date.');});}
@@ -1006,11 +1021,13 @@ function busLoad(id){var route=config.busRoute;
 function chooseDirections(sequences){if(id!==token)return;var all=stopCache[route]||[],anchor=activeStops[0],chosen=[],covered=0;['inbound','outbound'].forEach(function(dir){var ids=sequences[dir];if(!ids||!ids.length)return;var same=activeStops.filter(function(s){return ids.indexOf(s.naptanId||s.id)>=0;});var options=same.length?same:all.filter(function(s){return !/StopPair/.test(s.stopType||'')&&ids.indexOf(s.naptanId||s.id)>=0&&stopDistance(anchor,s)<=500;});options.sort(function(a,b){return stopDistance(anchor,a)-stopDistance(anchor,b);});if(options.length){covered++;var candidate=options[0],cid=candidate.naptanId||candidate.id;if(!chosen.some(function(s){return (s.naptanId||s.id)===cid;}))chosen.push(candidate);}});if(covered===2){bothDirections=true;}if(chosen.length){chosen.forEach(function(s){if(!activeStops.some(function(p){return (p.naptanId||p.id)===(s.naptanId||s.id);}))activeStops.push(s);});}predictionsForStops(id,route,sequences);}
 function loadDirections(){if(directionCache[route]){chooseDirections(directionCache[route]);return;}var seq={branches:[]},pending=2;['inbound','outbound'].forEach(function(dir){request('https://api.tfl.gov.uk/Line/'+encodeURIComponent(route)+'/Route/Sequence/'+dir,function(err,data){if(id!==token)return;seq[dir]=[];if(!err&&data&&Array.isArray(data.stopPointSequences)){data.stopPointSequences.forEach(function(branch){var path=[];(branch.stopPoint||[]).forEach(function(p){var sid=p.id||p.naptanId;if(sid&&seq[dir].indexOf(sid)<0)seq[dir].push(sid);if(sid)path.push({id:String(sid),name:p.name||p.commonName||''});});if(path.length)seq.branches.push({direction:dir,stops:path});});}if(--pending===0){if(seq.inbound.length&&seq.outbound.length)directionCache[route]=seq;chooseDirections(seq);}});});}
 if(stopCache[route]){if(!fillStops(stopCache[route])){fail('No stops found for this route');return;}loadDirections();return;}request('https://api.tfl.gov.uk/Line/'+route+'/StopPoints',function(err,data,retry){if(id!==token)return;if(err||!Array.isArray(data)){fail(err||'Unable to find bus stops',retry);return;}if(route==="tram")data=data.filter(function(t){return t.stopType==="NaptanMetroPlatform";});stopCache[route]=data;if(!fillStops(route==='tram'?data.filter(function(t){return t.stopType==='NaptanMetroPlatform';}):data)){fail('No bus stops found');return;}loadDirections();});}
-function load(force){if(busy)return;clearTimeout(timer);if(!force&&document.hidden){schedule(30);return;}if(mode==='bus'&&!config.busRoute){connection('No local TfL routes','');notice('No London bus routes found for this location. Choose another location to find London buses.');return;}if(Date.now()<retryUntil){schedule(Math.ceil((retryUntil-Date.now())/1000));return;}busy=true;lastAttempt=Date.now();$('refreshBtn').disabled=true;var id=++token;if(!lastUpdate)connection('Connecting','');if(mode==='train')trainLoad(id);else busLoad(id);}
+function load(force){if(picked)return;if(busy)return;clearTimeout(timer);if(!force&&document.hidden){schedule(30);return;}if(mode==='bus'&&!config.busRoute){connection('No local TfL routes','');notice('No London bus routes found for this location. Choose another location to find London buses.');return;}if(Date.now()<retryUntil){schedule(Math.ceil((retryUntil-Date.now())/1000));return;}busy=true;lastAttempt=Date.now();$('refreshBtn').disabled=true;var id=++token;if(!lastUpdate)connection('Connecting','');if(mode==='train')trainLoad(id);else busLoad(id);}
 function reset(){
+ if(network+':'+config.station!==allStation){allStation=network+':'+config.station;serviceKinds={};serviceFilter='';allServices=[];}
+
  var context=[config.busRoute,config.busStops[config.busRoute],(config.busStopIds[config.busRoute]||[]).join(',')].join('|');
  if(context!==busContext){if(busContext&&busFilter!==config.busRoute)busFilter='';busContext=context;stopLines=[];makeQuick();}
- stopRetroTyping();if(window.TrainspotSounds)window.TrainspotSounds.reset();expandedTrain='';arrivalFilter=null;cancel();rows=[];page=0;lastUpdate=0;goodFeed=false;retryUntil=0;backoff=30;stationName=(config.railFavourites.filter(function(x){return x.code===(network==='gb'?config.station.toUpperCase():config.station);})[0]||{}).name||stations[config.station.toUpperCase()]||config.station;destinationName=config.destination;busName=config.busStops[config.busRoute]||defaultStops[config.busRoute]|| (config.busRoute?'Route '+config.busRoute:'London buses');activeStops=[];bothDirections=false;header();warning('');put('updated','');notice('Connecting to live '+(mode==='train'?'railway data':'bus data')+'…');paging();tick();load(true);}
+ stopRetroTyping();if(window.TrainspotSounds)window.TrainspotSounds.reset();expandedTrain='';arrivalFilter=null;cancel();rows=[];page=0;lastUpdate=0;goodFeed=false;retryUntil=0;backoff=30;stationName=(config.railFavourites.filter(function(x){return x.code===(network==='gb'?config.station.toUpperCase():config.station);})[0]||{}).name||stations[config.station.toUpperCase()]||config.station;destinationName=config.destination;busName=config.busStops[config.busRoute]||defaultStops[config.busRoute]|| (config.busRoute?'Route '+config.busRoute:'London buses');activeStops=[];bothDirections=false;header();warning('');put('updated','');notice('Connecting to live '+(mode==='train'?'railway data':tramMode()?'tram data':'bus data')+'…');paging();tick();load(true);}
 function showSettings(){if(network!=='gb')$('settingsTitle').nextElementSibling.textContent='Use Location to change stations.';$('station').value=stationLabel(config.station);$('destination').value=stationLabel(config.destination);$('theme').value=config.theme;$('count').value=String(config.count);$('calling').checked=config.calling;$('dim').checked=config.dim;put('formError','');$('overlay').className='overlay open';$(network==='gb'?'station':'theme').focus();}
 function closeSettings(){hideSuggestions('station');hideSuggestions('destination');$('overlay').className='overlay';$(document.documentElement.classList.contains('display-mode')?'displayMenuBtn':'settingsBtn').focus();}
 $('menuSettings').onclick=showSettings;$('cancelBtn').onclick=closeSettings;$('refreshBtn').onclick=function(){if(Date.now()-lastAttempt>=30000)load(true);};$('prevPage').onclick=function(){if(page>0){page--;render();}};$('nextPage').onclick=function(){if((page+1)*pageSize()<rows.length){page++;render();}};
@@ -1035,7 +1052,7 @@ $('liveBtn').onclick=function(){page=0;if(lastUpdate)render();else paging();if(D
 $('busStop').onchange=function(){if(!$('busStop').value)return;busFilter='';config.busStops[config.busRoute]=$('busStop').value;delete config.busStopIds[config.busRoute];save();reset();};
 $('settingsForm').onsubmit=function(e){e.preventDefault();var station=$('station').value.trim(),dest=$('destination').value.trim();if(postcodeLike(station)){closeSettings();showLocation(false,station);return;}if(!station){put('formError','Enter a departure station.');return;}station=network==='gb'?resolveStation(station):config.station;dest=network==='gb'?resolveStation(dest):'';var changed=station!==config.station||dest!==config.destination;if(changed&&travelActive)stopTravel(true,false);config.station=station;config.destination=dest;config.theme=$('theme').value;config.count=Number($('count').value);config.calling=$('calling').checked;config.dim=$('dim').checked;save();closeSettings();theme();if(changed&&mode==='train')reset();else{page=0;if(lastUpdate)render();}};
 document.addEventListener('keydown',function(e){var key=e.key||'',code=e.keyCode||0;if(key==='Escape'||code===27){if($('locationOverlay').className==='overlay open')closeLocation();else if($('overlay').className==='overlay open')closeSettings();return;}if($('locationOverlay').className==='overlay open'||$('overlay').className==='overlay open'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;var target=e.target||e.srcElement;if(target&&(/^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)||target.isContentEditable))return;if(key==='ArrowLeft'||code===37){e.preventDefault();$('prevPage').click();}else if(key==='ArrowRight'||code===39){e.preventDefault();$('nextPage').click();}else if(key.toLowerCase()==='l'||code===76){e.preventDefault();$('liveBtn').click();}});document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-lastAttempt>(mode==='train'?60000:30000))load(false);});window.addEventListener('online',function(){retryUntil=0;load(true);});
-var locToken=0,locRail=[],locBus=[],locBusOK=false,stationData=null,firstSetup=false,locApprox=false;
+var locTransit={},locGeo=null,locToken=0,locRail=[],locBus=[],locBusOK=false,stationData=null,firstSetup=false,locApprox=false;
 function closeLocation(){clearUK();++worldSerial;clearTimeout(worldTimer);++locToken;if(firstSetup){returningUser=true;save();firstSetup=false;}$('locationOverlay').className='overlay';$('postcode').value='';$(document.documentElement.classList.contains('display-mode')?'displayLocationBtn':'locationBtn').focus();}
 function locState(msg,working){put('locStatus',msg);$('postcodeFind').disabled=working;$('locApply').disabled=working||!locRail.length;}
 function showLocation(welcome,prefill){$('region').value=network;regionUI();++locToken;firstSetup=welcome===true;locApprox=false;locRail=[];locBus=[];locBusOK=false;$('postcode').value=prefill||'';put('locTitle',firstSetup?'Welcome to Trainspotting':'Find local transport');put('locIntro','Choose how Trainspotting finds your local transport.');put('locCancel',firstSetup&&!travelActive?'Use default station':'Done');if(prefill&&travelActive)stopTravel(true);syncLocationChoices();$('locReset').style.display=firstSetup?'none':'';$('locResults').className='loc-results hide';locState(prefill?'This is a postcode, not a station name. Select Search to look up your local stations.':'',false);$('locationOverlay').className='overlay open';$('locationOverlay').scrollTop=0;if(network!=='gb'&&network!=='localfeed')$('worldQuery').focus();}
@@ -1054,7 +1071,7 @@ bindAutocomplete('station');bindAutocomplete('destination');
 function dist(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2),z=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 12742000*Math.asin(Math.sqrt(Math.min(1,z)));}
 function distLabel(m){return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';}
 function li(el,txt){var l=document.createElement('li');l.textContent=txt;el.appendChild(l);}
-function previewLocation(railErr,busErr){$('locResults').className='loc-results';var sel=$('locRail'),list=$('locStations'),bl=$('locBuses');sel.textContent='';list.textContent='';bl.textContent='';locRail.forEach(function(r){var o=document.createElement('option');o.value=r.code;o.textContent=r.name+' · '+distLabel(r.distance);sel.appendChild(o);li(list,r.name+' · '+distLabel(r.distance));});if(!locRail.length)li(list,'No railway stations found.');locBus.forEach(function(b){li(bl,b.route+' · '+b.name+' · '+distLabel(b.distance));});if(!locBus.length)li(bl,busErr?'TfL lookup unavailable — existing bus choices will be retained.':'No TfL bus routes found within 800 m.');locState(railErr?'Rail station lookup unavailable. Please try again.':busErr?'Stations found. TfL lookup failed; retaining existing bus choices if you apply.':(locApprox?'Using the approximate postcode district centre. ':'' )+'Choose your starting station and apply the nearby favourites.',false);}
+function previewLocation(railErr,busErr){$('locResults').className='loc-results';var sel=$('locRail'),list=$('locStations'),bl=$('locBuses');sel.textContent='';list.textContent='';bl.textContent='';locRail.forEach(function(r){var o=document.createElement('option');o.value=r.code;o.textContent=r.name+' · '+distLabel(r.distance);sel.appendChild(o);li(list,r.name+' · '+distLabel(r.distance));});if(!locRail.length)li(list,'No railway stations found.');Object.keys(locTransit).forEach(function(k){var t=locTransit[k][0];li(bl,k+' · '+t.name+' · '+distLabel(t.d));});locBus.forEach(function(b){li(bl,b.route+' · '+b.name+' · '+distLabel(b.distance));});if(!locBus.length)li(bl,busErr?'TfL lookup unavailable — existing bus choices will be retained.':'No TfL bus routes found within 800 m.');locState(railErr?'Rail station lookup unavailable. Please try again.':busErr?'Stations found. TfL lookup failed; retaining existing bus choices if you apply.':(locApprox?'Using the approximate postcode district centre. ':'' )+'Choose your starting station and apply the nearby favourites.',false);}
 function nearbyGB(lat,lon,callback){
  var pending=2,result={rail:[],bus:[],busOK:false,railErr:'',busErr:''};
  function done(){if(--pending===0){if(result.tram){result.bus.push(result.tram);result.busOK=true;}callback(result);}}
@@ -1064,6 +1081,7 @@ function nearbyGB(lat,lon,callback){
  }
  if(stationData)rails(null,stationData);else locRequest('stations.json',rails);
  if(lat<51.15||lat>51.85||lon< -0.65||lon>0.4){result.busOK=true;done();return;}
+ pending++;londonModes(lat,lon,function(groups){result.transit=groups;done();});
  var a=lat.toFixed(3),b=lon.toFixed(3);
  if(lat>51.31&&lat<51.46&&lon>-.24&&lon<.05){
   pending++;
@@ -1091,7 +1109,7 @@ function discover(lat,lon,id){
  if(lat>=36.9&&lat<=38.4&&lon>=-123&&lon<=-121.4){$('region').value='bay_area';regionUI();put('worldMessage','Bay Area detected. Search for a BART or Caltrain station.');return;}
  if(!inGreatBritain(lat,lon)){locState('Please choose a location in Great Britain.',false);return;}
  locState('Finding nearby railway stations and London buses…',true);locRail=[];locBus=[];locBusOK=false;
- nearbyGB(lat,lon,function(r){if(id!==locToken)return;locRail=r.rail;locBus=r.bus;locBusOK=r.busOK;previewLocation(r.railErr,r.busErr);});
+ nearbyGB(lat,lon,function(r){if(id!==locToken)return;locGeo={lat:lat,lon:lon};locTransit=r.transit||{};locRail=r.rail;locBus=r.bus;locBusOK=r.busOK;previewLocation(r.railErr,r.busErr);});
 }
 function syncLocationChoices(){
  $('followLocation').setAttribute('aria-pressed',String(travelActive));
@@ -1108,14 +1126,16 @@ function travelState(message){
 function travelDialogOpen(){return $('overlay').className.indexOf('open')>=0||$('locationOverlay').className.indexOf('open')>=0;}
 function scheduleTravel(delay){clearTimeout(travelTimer);if(travelActive&&!document.hidden)travelTimer=setTimeout(travelPoll,delay||60000);}
 function stopTravel(restore,refresh){
+ ++mapSerial;mapped={};foreign=false;clearExtra();
  rememberTravel(false);
- if(!travelActive)return;
+ if(!travelActive){drawTabs();if(refresh!==false)reset();return;}
  ++travelGeneration;clearTimeout(travelTimer);travelTimer=null;travelBusy=false;travelLast=null;travelActive=false;
  if(restore&&travelHome){travelFields.forEach(function(k){config[k]=travelHome.values[k];});mode=travelHome.mode;}
  var applied=travelApplied;travelHome=null;travelApplied=false;travelState('');
  if(refresh!==false&&applied){makeQuick();reset();}
 }
 function applyTravel(result){
+ config.transit=result.transit||{};
  var oldStation=config.station,oldRoute=config.busRoute,oldBusStop=config.busStops[oldRoute],oldIds=JSON.stringify(config.busStopIds[oldRoute]||[]),oldMode=mode;
  var first=!travelApplied;
  config.railFavourites=result.rail.map(function(r){return {code:r.code,name:r.name};});
@@ -1140,10 +1160,25 @@ function travelPoll(){
  navigator.geolocation.getCurrentPosition(function(p){
   if(!current())return;
   var lat=Number(p.coords.latitude),lon=Number(p.coords.longitude),acc=Number(p.coords.accuracy)||0;
-  if(!inGreatBritain(lat,lon)||detectNetwork(lat,lon)){stopTravel(true,false);abroad(lat,lon);return;}
+
   if(acc>1500){travelState('Location · Waiting for a more accurate location.');finish();return;}
   if(travelLast&&dist(lat,lon,travelLast.lat,travelLast.lon)<Math.max(500,acc)){finish();return;}
   travelState('Location · Finding nearby transport…');
+  var geo={lat:lat,lon:lon};
+  if(network!=='gb'||!inGreatBritain(lat,lon)||detectNetwork(lat,lon)){
+   travelLast=geo;travelApplied=true;
+   if(globalMode()&&detectNetwork(lat,lon)===network){
+    GlobalBoard.search(network,'',geo,function(err,list){
+     if(!current()||travelLast!==geo||err||!list||!list.length)return;
+     list.sort(function(a,b){return dist(lat,lon,a.lat,a.lon)-dist(lat,lon,b.lat,b.lon);});
+     config.railFavourites=list.slice(0,5);config.station=list[0].code;makeQuick();reset();
+    });
+   }
+   findMapStops(geo,network==='gb');
+   travelState('You are here · Nearby stops. Select a network for local departures.');finish();return;
+  }
+  ++mapSerial;if(foreign){clearExtra();travelApplied=false;}foreign=false;mapped={};
+  if(lat<51.15||lat>51.85||lon<-.65||lon>.4)findMapStops(geo);
   nearbyGB(lat,lon,function(result){
    if(!current())return;
    if(travelDialogOpen()){finish();return;}
@@ -1157,7 +1192,7 @@ function travelPoll(){
  },{enableHighAccuracy:false,timeout:15000,maximumAge:15000});
 }
 function toggleTravel(){
- if(network!=='gb'||!navigator.geolocation){travelState('Following your location requires a location-enabled browser in Great Britain.');return;}
+ if(!navigator.geolocation){travelState('Location unavailable in this browser.');return;}
  if(travelActive){if($('locationOverlay').className.indexOf('open')>=0)closeLocation();return;}
  var values={};travelFields.forEach(function(k){values[k]=config[k];});travelHome={values:JSON.parse(JSON.stringify(values)),mode:mode};
  travelActive=true;rememberTravel(true);travelApplied=false;travelLast=null;++travelGeneration;travelBusy=false;
@@ -1165,6 +1200,7 @@ function toggleTravel(){
  travelState('Location · Waiting for device location…');travelPoll();
 }
 $('followLocation').onclick=toggleTravel;
+$('worldFollow').onclick=function(){if(travelActive){stopTravel(true);closeLocation();}else toggleTravel();};
 $('fixedLocation').onclick=function(){stopTravel(true);syncLocationChoices();put('locCancel','Done');$('postcode').focus();};
 document.addEventListener('visibilitychange',function(){
  if(!travelActive)return;
@@ -1251,8 +1287,8 @@ $('postcode').onkeydown=function(e){
  if(e.key==='Enter'||e.keyCode===13){e.preventDefault();if(ukIndex>=0&&buttons[ukIndex])buttons[ukIndex].click();else if(!$('postcodeFind').disabled)ukSearch(true);}
 };
 
-$('locApply').onclick=function(){if(!locRail.length)return;stopTravel(true,false);config.railFavourites=locRail.map(function(r){return {code:r.code,name:r.name};});config.station=$('locRail').value||locRail[0].code;config.destination='';if(locBusOK){config.busRoutes=locBus.map(function(b){return b.route;});config.busRoute=config.busRoutes[0]||'';config.busStops={};config.busStopIds={};locBus.forEach(function(b){config.busStops[b.route]=b.name;config.busStopIds[b.route]=b.ids;});}config.locationConfigured=true;mode='train';save();closeLocation();makeQuick();reset();};
-$('locReset').onclick=function(){stopTravel(true,false);config.railFavourites=defaultStations;config.busRoutes=defaultRoutes;config.station='NWD';config.destination='';config.busRoute='410';config.busStops={};config.busStopIds={};config.locationConfigured=false;mode='train';save();closeLocation();makeQuick();reset();};
+$('locApply').onclick=function(){if(!locRail.length)return;stopTravel(true,false);config.transit=locTransit;config.railFavourites=locRail.map(function(r){return {code:r.code,name:r.name};});config.station=$('locRail').value||locRail[0].code;config.destination='';if(locBusOK){config.busRoutes=locBus.map(function(b){return b.route;});config.busRoute=config.busRoutes[0]||'';config.busStops={};config.busStopIds={};locBus.forEach(function(b){config.busStops[b.route]=b.name;config.busStopIds[b.route]=b.ids;});}config.locationConfigured=true;mode='train';save();closeLocation();makeQuick();reset();};
+$('locReset').onclick=function(){stopTravel(true,false);config.transit={};config.railFavourites=defaultStations;config.busRoutes=defaultRoutes;config.station='NWD';config.destination='';config.busRoute='410';config.busStops={};config.busStopIds={};config.locationConfigured=false;mode='train';save();closeLocation();makeQuick();reset();};
 var worldSerial=0,worldTimer;
 
 function globalClock(ms,zone){
@@ -1264,10 +1300,11 @@ function globalLoad(id){
  var x=GlobalBoard.board(key,config.station,function(err,services){
   if(id!==token)return;
   if(err){fail(err,120);return;}
-  var zone=provider.zone;
+  var zone=provider.zone;serviceKinds={};
   var list=services.map(function(d){
    var expected=d.forecast!=null,when=expected?d.forecast:d.scheduled;
-   return {train:{uid:d.uid,operator:{name:d.agency||d.kind}},destination:{name:/^(bus|coach|public-bus)$/i.test(d.kind)?busHeading(d.dest):d.dest},
+   var kind=transportKind(d.kind);if(kind)serviceKinds[kind]=true;
+   return {transport:kind,train:{uid:d.uid,operator:{name:d.agency||d.kind}},destination:{name:/^(Buses|Trams|Ferries|Metro)$/.test(kind)?busHeading(d.dest):d.dest},
     line:d.line,global:true,localTime:globalClock(d.scheduled,zone),estimatedTime:globalClock(when,zone),
     departs:{scheduled:new Date(d.scheduled).toISOString(),estimate:d.cancelled?{type:'cancelled'}:expected?{type:'forecast',at:new Date(when).toISOString()}:{type:'no_information'},delay_minutes:Math.round((when-d.scheduled)/60000)},
     platform:d.track?{type:'known',number:d.track}:{type:'unknown'},
@@ -1300,23 +1337,24 @@ function detectNetwork(lat,lon){
  return '';
 }
 var mapSerial=0;
-function findMapStops(geo){
- var n=++mapSerial,box=$('mapList');box.textContent='';put('mapStatus','Looking for nearby transport…');
+function findMapStops(geo,away){
+ if(away){foreign=true;clearExtra();mapped={};}else if(travelActive){mapped={};drawTabs();}
+ var n=++mapSerial,box=$('mapList');box.textContent='';put('mapStatus','Looking for nearby transport…');if(away)drawTabs();
  var area='(around:1100,'+geo.lat.toFixed(3)+','+geo.lon.toFixed(3)+')';
  var q='[out:json][timeout:12];('+['[railway~"^(station|halt|tram_stop|subway_entrance)$"]','[highway=bus_stop]','[amenity~"^(bus_station|ferry_terminal)$"]','[public_transport~"^(platform|station|stop_position)$"]','[aerialway=station]'].map(function(f){return 'nwr'+f+area+';';}).join('')+');out center 800;';
  locRequest('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),function(err,data){
   if(n!==mapSerial)return;
-  if(err||!data||!Array.isArray(data.elements)){put('mapStatus','Nearby lookup unavailable. Try again later or select a network.');return;}
-  var seen=Object.create(null),count=0;
+  if(err||!data||!Array.isArray(data.elements)){put('mapStatus','Nearby lookup unavailable. Try again later or select a network.');if(away){travelLast=null;drawTabs();}return;}
+  var groups={},seen=Object.create(null),count=0;
   data.elements.map(function(e){
    var t=e.tags||{},p=e.center||e;
-   var type=t.tram==='yes'||t.railway==='tram_stop'?'Tram':t.bus==='yes'||t.highway==='bus_stop'||t.amenity==='bus_station'?'Bus':t.ferry==='yes'||t.amenity==='ferry_terminal'?'Ferry':t.subway==='yes'||t.station==='subway'||t.railway==='subway_entrance'?'Metro':t.aerialway?'Cable car':t.train==='yes'||t.railway?'Rail':'Transit';
+   var type=t.tram==='yes'||t.railway==='tram_stop'||t.railway==='light_rail'?'Tram':t.bus==='yes'||t.highway==='bus_stop'||t.amenity==='bus_station'?'Bus':t.ferry==='yes'||t.amenity==='ferry_terminal'?'Ferry':t.subway==='yes'||t.station==='subway'||t.railway==='subway_entrance'?'Metro':t.aerialway?'Cable car':t.train==='yes'||t.railway?'Rail':'Transit';
    return {type:type,name:t.name||t['name:en']||t.ref||t.network||'Stop',p:p,d:dist(geo.lat,geo.lon,p.lat,p.lon)};
   }).sort(function(a,b){return a.d-b.d;}).forEach(function(r){
-   var k=r.type+' '+r.name;if(!(r.d<=1000)||seen[k]||count>=50)return;
+   var k=r.type+' '+r.name;if(!(r.d<=1000)||seen[k])return;
    seen[k]=true;count++;
-   var link=document.createElement('a');link.style.cssText='display:block;padding:12px 0;color:inherit';link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.p.lat+','+r.p.lon);link.target='_blank';link.rel='noopener';link.textContent=r.type+' · '+r.name+' · '+distLabel(r.d)+' ↗';box.appendChild(link);
-  });put('mapStatus',count?'Nearby stops · Map only':'No mapped stops found within 1 km.');
+   var link=document.createElement('a');link.style.cssText='display:block;padding:12px 0;color:inherit';link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.p.lat+','+r.p.lon);link.target='_blank';link.rel='noopener';var tab=transportKind(r.type)||'Transit';(groups[tab]||(groups[tab]=[])).push({name:r.name,d:r.d,href:link.href});link.textContent=r.type+' · '+r.name+' · '+distLabel(r.d)+' ↗';box.appendChild(link);
+  });put('mapStatus',count?'Nearby stops · Map only':'No mapped stops found within 1 km.');mapped=groups;drawTabs();if(!picked&&!busy&&!rows.length)load(true);
  });
 }
 $('mapFind').onclick=function(){
@@ -1390,9 +1428,10 @@ function regionUI(){clearUK();
  $('worldQuery').value='';$('worldChoices').textContent='';put('worldMessage','');
  $('globalTools').style.display=key==='gb'?'none':'block';
  $('localImport').hidden=key!=='localfeed'&&key!=='world';
+ $('worldFollow').hidden=network==='gb'||key!==network||key==='localfeed';put('worldFollow',travelActive?'Stop following nearby transport':'Follow nearby transport');
  $('worldNearby').hidden=key==='bay_area';
  $('worldDefault').style.display=key==='world'||key==='localfeed'||key==='hongkong'?'none':'';
- put('globalPrivacy',key==='localfeed'?'Stop searches and location matching stay on this device.':key==='world'?'Find your region or choose a network above. For nearby searches, rounded coordinates may be shared with the local provider or OpenStreetMap Overpass.':key==='hongkong'?'Stop searches are matched locally using the KMB and Long Win stop list.':'Nearby search uses rounded coordinates. Typed searches are sent to the selected network.');
+ put('globalPrivacy',key==='localfeed'?'Stop searches and location matching stay on this device.':key==='world'?'Find your region or choose a network above. For nearby searches, rounded coordinates may be shared with the local provider or OpenStreetMap Overpass.':key==='hongkong'?'Stop searches are matched locally using the KMB and Long Win stop list.':'Following shares rounded coordinates with OpenStreetMap Overpass. Nearby search uses rounded coordinates. Typed searches are sent to the selected network.');
  $('worldQuery').style.display=key==='gb'||key==='world'?'none':'block';
  $('worldQuery').placeholder=GlobalBoard.providers[key]?networks[key].example:key==='ch'?'Station or town, e.g. Basel':'BART or Caltrain station';
  put('worldDefault',GlobalBoard.providers[key]?'Open '+networks[key].label:key==='gb'?'Open Great Britain':key==='ch'?'Open Zürich HB':'Open San Francisco Caltrain');
@@ -1413,7 +1452,130 @@ $('region').onchange=regionUI;
 $('worldCancel').onclick=closeLocation;
 $('worldDefault').onclick=function(){var k=$('region').value;if(GlobalBoard.providers[k]){switchNetwork(k,{code:networks[k].home,name:networks[k].label});return;}switchNetwork(k,k==='gb'?null:{code:networks[k].home,name:k==='ch'?'Zürich HB':'San Francisco'});};
 $('worldQuery').oninput=function(){++worldSerial;clearTimeout(worldTimer);$('worldChoices').textContent='';put('worldMessage','');var q=this.value.trim(),k=$('region').value;if(q.length>=2)worldTimer=setTimeout(function(){if(GlobalBoard.providers[k]){globalResults(k,q,null);return;}worldSearch(k,(k==='ch'?'query=':'q=')+encodeURIComponent(q));},400);};
-if(migrateCalling)save();makeQuick();theme();setInterval(tick,1000);reset();if(misplacedPostcode){save();showLocation(false,misplacedPostcode);}else if(network==='gb'&&travelDefault&&navigator.geolocation){toggleTravel();}else if(!returningUser){showLocation(true);}
+
+// A single transport strip shared by normal and display mode.
+var strip=document.querySelector('.top-tabs'),extra=$('modeBoard'),picked='',pickedStop='',extraTimer,extraGeneration=0;
+var mapped={},foreign=false,serviceKinds={},serviceFilter='',allServices=[],allStation='';
+function el(tag,txt,host){
+ var node=document.createElement(tag);node.textContent=txt||'';host.appendChild(node);return node;
+}
+function transportKind(k){
+ k=String(k||'').toLowerCase();
+ if(/^(bus|coach|public-bus|trolleybus)$/.test(k))return 'Buses';
+ if(/^(tram|light_rail|lightrail)$/.test(k))return 'Trams';
+ if(/^(metro|subway|underground)$/.test(k))return 'Metro';
+ if(/^(water|ferry|ship)$/.test(k))return 'Ferries';
+ if(/^(rail|train|suburban|regional|regionalexpress|express|national|nationalexpress|longdistancetrain|localtrain)$/.test(k))return 'Trains';
+ if(/^(cablecar|cable car|gondola|funicular|lift)$/.test(k))return 'Cable cars';
+ return '';
+}
+function clearExtra(){
+ ++extraGeneration;clearTimeout(extraTimer);picked='';pickedStop='';
+ document.documentElement.classList.remove('show-extra');extra.hidden=true;extra.textContent='';
+}
+function mainBoard(){
+ clearExtra();foreign=false;mapped={};serviceFilter='';
+ if(travelActive)stopTravel(true,false);
+ drawTabs();reset();
+}
+function makeTab(label,fn,active){
+ var b=el('button',label,strip);b.type='button';b.className='autoTab'+(active?' active':'');b.setAttribute('aria-pressed',String(!!active));b.onclick=fn;
+}
+function drawTabs(){
+ Array.prototype.slice.call(strip.querySelectorAll('.autoTab')).forEach(function(b){strip.removeChild(b);});
+ var nativeBus=network==='gb'&&config.busRoutes.some(function(r){return r!=='tram';});
+ var nativeTram=network==='gb'&&config.busRoutes.indexOf('tram')>=0;
+ $('trainTab').style.display=foreign?'none':'';
+ $('busTab').style.display=foreign||!nativeBus?'none':'';
+ $('tramTab').style.display=foreign||!nativeTram?'none':'';
+ var available=Object.create(null);
+ if(!foreign&&network==='gb')Object.keys(config.transit||{}).forEach(function(k){available[k]=config.transit[k];});
+ Object.keys(mapped).forEach(function(k){
+  if(!foreign&&network==='gb'&&(k==='Trains'||k==='Buses'&&nativeBus||k==='Trams'&&nativeTram||k==='Metro'&&available.Tube||k==='Ferries'&&available.River))return;
+  if(!available[k])available[k]=mapped[k];
+ });
+ if(!foreign)Object.keys(serviceKinds).forEach(function(k){available[k]='services';});
+ if(picked&&(!available[picked]||available[picked]==='services')){
+  clearExtra();if(!foreign)schedule(1);
+ }
+ if(foreign&&!picked)picked=Object.keys(available)[0]||'Nearby';
+ ['Trains','Buses','Trams','Tube','Metro','DLR','River','Ferries','Cable cars','Transit'].forEach(function(k){
+  var list=available[k];if(!list)return;
+  if(list==='services'){
+   makeTab(k,function(){clearExtra();serviceFilter=k;showServices();},!picked&&serviceFilter===k);return;
+  }
+  makeTab(k,function(){picked=k;pickedStop='';drawTabs();},picked===k);
+ });
+ if(foreign)makeTab('Saved board',mainBoard,false);
+ strip.parentNode.classList.toggle('wide-nav',!!strip.querySelector('.autoTab')||nativeTram);
+ strip.classList.toggle('has-extra',!!strip.querySelector('.autoTab')||nativeTram);
+ ['trainTab','busTab','tramTab'].forEach(function(id,i){
+  var active=!picked&&!serviceFilter&&(i===0?mode==='train':i===1?mode==='bus'&&!tramMode():tramMode());
+  $(id).classList.toggle('active',active);$(id).setAttribute('aria-pressed',String(active));
+ });
+ if(picked)openMode(picked,available[picked]||[]);
+}
+function openMode(k,list){
+ if(busy||timer)cancel();var gen=++extraGeneration;clearTimeout(extraTimer);
+ document.documentElement.classList.add('show-extra');extra.hidden=false;extra.textContent='';
+ if(!list.length){el('h1','Nearby transport',extra);el('p',$('mapStatus').textContent||'Looking for stops…',extra);return;}
+ if(!list[0].sid){
+  ['tripBtn','displayTripLink','homeBtn','displayHomeBtn'].forEach(function(id){if($(id))$(id).href='trip.html?mode=world'+(id.toLowerCase().indexOf('home')>=0?'&home=1':'');});
+  el('h1',k+' nearby',extra);
+  el('p','Map only · Select a stop to open Google Maps',extra);
+  list.forEach(function(r){var a=el('a',r.name+' · '+distLabel(r.d)+' ↗',extra);a.href=r.href;a.target='_blank';a.rel='noopener';});
+  var credit=el('a','© OpenStreetMap contributors',extra);credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener';return;
+ }
+ var choice=list.filter(function(r){return r.sid===pickedStop;})[0]||list[0];pickedStop=choice.sid;
+ ['tripBtn','displayTripLink','homeBtn','displayHomeBtn'].forEach(function(id){if($(id))$(id).href='trip.html?origin='+encodeURIComponent(choice.name)+(id.toLowerCase().indexOf('home')>=0?'&home=1':'');});
+ var nav=el('nav','',extra);nav.className='quick';nav.setAttribute('aria-label',k+' stops');
+ list.forEach(function(r){var b=el('button',r.name,nav);b.type='button';b.className=r===choice?'active':'';b.onclick=function(){pickedStop=r.sid;openMode(k,list);};});
+ el('h1',choice.name,extra);var note=el('p','Checking TfL…',extra),body=el('div','',extra);
+ var link=el('a','TfL · '+distLabel(choice.d)+' ↗',extra);link.href='https://tfl.gov.uk/stop/'+encodeURIComponent(choice.sid)+'/';link.target='_blank';link.rel='noopener';
+ function poll(){
+  if(gen!==extraGeneration)return;
+  if(document.hidden){extraTimer=setTimeout(poll,30000);return;}
+  locRequest('https://api.tfl.gov.uk/StopPoint/'+encodeURIComponent(choice.sid)+'/Arrivals',function(err,data){
+   if(gen!==extraGeneration)return;
+   var items=(Array.isArray(data)?data:[]).filter(function(x){return (!x.modeName||x.modeName===choice.mode)&&Date.parse(x.expectedArrival)>Date.now()-30000;}).sort(function(a,b){return Date.parse(a.expectedArrival)-Date.parse(b.expectedArrival);});
+   body.textContent='';
+   note.textContent=err?'TfL unavailable · Retrying shortly':items.length?'TfL predictions · Updated '+ukTime(Date.now()):'No predictions available · Check TfL';
+   items.slice(0,config.count).forEach(function(x){
+    var line=el('div','',body);line.className='near-row';
+    el('span',x.lineName||x.lineId||k,line);
+    var dest=el('span',busHeading(String(x.destinationName||x.towards||'').replace(/ Underground Station$/i,'')),line);
+    if(x.platformName&&x.platformName!=='null')el('small',x.platformName,dest);
+    var mins=Math.floor((Date.parse(x.expectedArrival)-Date.now())/60000);el('span',mins<1?'Due':mins+' min',line);
+   });
+   extraTimer=setTimeout(poll,30000);
+  });
+ }
+ poll();
+}
+function showServices(){
+ var filtered=allServices.filter(function(r){return !serviceFilter||r.transport===serviceFilter;});
+ page=0;rows=filtered;header();render({},0);
+}
+strip.addEventListener('click',function(e){
+ if(!/^(trainTab|busTab|tramTab)$/.test(e.target.id))return;
+ var resume=!!picked;clearExtra();if(resume)reset();if(serviceFilter){serviceFilter='';showServices();}else drawTabs();
+},true);
+function londonModes(lat,lon,done){
+ var url='https://api.tfl.gov.uk/StopPoint?lat='+lat.toFixed(3)+'&lon='+lon.toFixed(3)+'&stopTypes=NaptanMetroStation,NaptanFerryPort&radius=1200&modes=tube,dlr,river-bus';
+ locRequest(url,function(err,data){
+  var groups={};
+  if(!err&&data&&Array.isArray(data.stopPoints))data.stopPoints.forEach(function(t){
+   (t.modes||[]).forEach(function(m){
+    var k={tube:'Tube',dlr:'DLR','river-bus':'River'}[m],sid=t.naptanId||t.id,d=dist(lat,lon,t.lat,t.lon);
+    if(!k||!sid||!t.commonName||!(d<=1200))return;
+    var arr=groups[k]||(groups[k]=[]);if(arr.some(function(r){return r.sid===sid;}))return;
+    arr.push({sid:sid,name:t.commonName.replace(/ Underground Station$/i,''),d:d,mode:m});arr.sort(function(a,b){return a.d-b.d;});
+   });
+  });done(groups);
+ });
+}
+
+if(migrateCalling)save();makeQuick();theme();setInterval(tick,1000);reset();if(misplacedPostcode){save();showLocation(false,misplacedPostcode);}else if(network!=='localfeed'&&travelDefault&&navigator.geolocation){toggleTravel();}else if(!returningUser){showLocation(true);}
 })();
 
 </script>
