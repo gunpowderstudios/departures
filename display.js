@@ -116,26 +116,6 @@ document.addEventListener('keydown',function(e){
  if(key==='f'||e.keyCode===70){e.preventDefault();if(display)stopDisplay();else startDisplay();}
  else if(key==='escape'||e.keyCode===27){if(dockVisible)hideDock();else if(display&&!full())stopDisplay();}
 });
-// Check for updates: asks the server for the newest page, clears cached copies and reloads from the server.
-function updateMsg(t){var n=el('updateStatus');if(n)n.textContent=t;}
-el('menuUpdate').onclick=function(){
- var current=((document.querySelector('.version-stamp')||{}).textContent||'').replace(/\s/g,'');
- updateMsg('Checking for updates…');
- var x=new XMLHttpRequest();x.open('GET','index.html?check='+Date.now(),true);x.timeout=15000;
- try{x.setRequestHeader('Cache-Control','no-cache');}catch(e){}
- x.onload=function(){
-  var m=x.status===200&&/aria-label="App version">(v[0-9.]+)</.exec(x.responseText),latest=m&&m[1];
-  if(!latest){updateMsg('Could not check just now. Try again soon.');return;}
-  updateMsg(latest===current?'Up to date ('+latest+'). Reloading from the server…':'Update '+latest+' found. Installing…');
-  function go(){location.href=location.pathname+'?updated='+Date.now();}
-  try{
-   if(window.caches&&caches.keys)caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}).then(go,go);
-   else setTimeout(go,600);
-  }catch(e){setTimeout(go,600);}
- };
- x.onerror=x.ontimeout=function(){updateMsg('Could not reach the server. Check your connection.');};
- try{x.send();}catch(e){updateMsg('Could not check just now. Try again soon.');}
-};
 if(location.search.indexOf('updated=')>=0&&window.history&&history.replaceState){try{history.replaceState(null,'',location.pathname);}catch(e){}}
 awake=read('awake');el('keepAwake').checked=awake;applyDisplay(read('mode'));updateInstall();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
