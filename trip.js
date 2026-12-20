@@ -177,16 +177,29 @@ function resolvePlace(text,cb){
   });
  })(0);
 }
+function hubCoords(id,cb){
+ if(!/^HUB/i.test(id||'')){cb(id);return;}
+ request('https://api.tfl.gov.uk/StopPoint/'+encodeURIComponent(id),function(err,data){
+  if(!err&&data&&isFinite(data.lat)&&isFinite(data.lon))cb(Number(data.lat).toFixed(5)+','+Number(data.lon).toFixed(5));else cb('');
+ });
+}
 function searchBus(){
  var from=bFrom.value.trim(),to=bTo.value.trim();
- if(bRegion.value!=='mixed'||/^(get|take) me home$/i.test(to)||(busCoords&&busFromChoice)){searchBusNow();return;}
+ if(bRegion.value!=='mixed'||/^(get|take) me home$/i.test(to)){searchBusNow();return;}
  var needFrom=!busCoords&&!busFromChoice,needTo=!busToChoice,left=(needFrom?1:0)+(needTo?1:0);
- if(!left){searchBusNow();return;}
+ function convert(){
+  var n=0;function fin(){if(--n>0)return;find.disabled=false;if(bFrom.value.trim()!==from||bTo.value.trim()!==to)return;searchBusNow();}
+  var fh=!busCoords&&/^HUB/i.test(busFromChoice),th=/^HUB/i.test(busToChoice);
+  if(!fh&&!th){find.disabled=false;searchBusNow();return;}
+  n=(fh?1:0)+(th?1:0);
+  if(fh)hubCoords(busFromChoice,function(c){busFromChoice=c;fin();});
+  if(th)hubCoords(busToChoice,function(c){busToChoice=c;fin();});
+ }
  status.textContent='Finding places…';find.disabled=true;
- var f=from,t=to;
- function done(){if(--left>0)return;find.disabled=false;if(bFrom.value.trim()!==f||bTo.value.trim()!==t)return;searchBusNow();}
- if(needFrom)resolvePlace(f,function(id){if(id&&bFrom.value.trim()===f)busFromChoice=id;done();});
- if(needTo)resolvePlace(t,function(id){if(id&&bTo.value.trim()===t)busToChoice=id;done();});
+ if(!left){convert();return;}
+ function done(){if(--left>0)return;if(bFrom.value.trim()!==from||bTo.value.trim()!==to){find.disabled=false;return;}convert();}
+ if(needFrom)resolvePlace(from,function(id){if(id&&bFrom.value.trim()===from)busFromChoice=id;done();});
+ if(needTo)resolvePlace(to,function(id){if(id&&bTo.value.trim()===to)busToChoice=id;done();});
 }
 /* Get me home is independent of the Trains / Buses / All transport tabs: your location to your home postcode, best route of any kind first. */
 function homeRoute(){
