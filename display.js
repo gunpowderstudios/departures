@@ -1,4 +1,4 @@
-/* Trainspotting installation & always-on display. No native install needed. */
+/* TIMS-timetable installation & always-on display. No native install needed. */
 (function(){
 'use strict';
 var root=document.documentElement,display=false,awake=false,lock=null,requesting=false,prompt=null,wasFull=false,awakeError=false,dockTimer=null,dockVisible=false;

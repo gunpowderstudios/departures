@@ -1,4 +1,4 @@
-# TrainSpot
+# TIMS-timetable
 
 A lightweight kitchen departure board for a spare iPad. Default: Norwood Junction (NWD).
 
@@ -12,4 +12,4 @@ To publish: repository Settings → Pages → Deploy from a branch → main → 
 
 The **Plan a trip** page uses the Trainiac journey endpoint for GB rail journeys within the next 24 hours, including changes and platform information where available. It does not provide fares or bookings.
 
-Version 1.13.3.
+Version 1.13.4.

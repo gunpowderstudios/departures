@@ -1,4 +1,4 @@
-/* Trainspotting journey planner — no journey data is cached. */
+/* TIMS-timetable journey planner — no journey data is cached. */
 (function(){
 'use strict';
 var stations=[],sequence=0,from=document.getElementById('from'),to=document.getElementById('to'),status=document.getElementById('status'),results=document.getElementById('results'),find=document.getElementById('find');
