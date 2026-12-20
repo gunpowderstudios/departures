@@ -6,11 +6,9 @@ var ctx=null,baseline=null,failed=false,pending=false,mediaReady=false,forceFile
 function el(id){return document.getElementById(id);}
 function styleOK(v){return v==='off'||v==='chime'||v==='click'||v==='both';}
 try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object'){
- if(styleOK(saved.style))pref.style=saved.style;
- if(styleOK(saved.lastStyle)&&saved.lastStyle!=='off')pref.lastStyle=saved.lastStyle;
+ if(styleOK(saved.style))pref.style=saved.style==='off'?'off':'both';
  if(isFinite(Number(saved.volume)))pref.volume=Math.max(0,Math.min(100,Number(saved.volume)));
  if(typeof saved.quiet==='boolean')pref.quiet=saved.quiet;
- if(['auto','file','synth'].indexOf(saved.engine)>=0)pref.engine=saved.engine;
 }}catch(e){}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(pref));}catch(e){}}
 var media=el('stationAudio');

@@ -2,7 +2,7 @@
 
 A free, open-source live departure board that works out where you are and shows the transport nearby. It is built to run on a spare tablet in the kitchen or hallway, and it also works on a phone.
 
-It is a static website: no build step, no dependencies, no accounts, no API keys. Version 1.13.5.
+It is a static website: no build step, no dependencies, no accounts, no API keys. Version 1.13.6.
 
 ## How it works
 
@@ -27,6 +27,10 @@ The board marks timetable-only platforms as "Plan", does not label unknown forec
 ## Use it as a display
 
 Open the site in Safari on an iPad and use Share → Add to Home Screen. The cog opens display mode (full screen, keeps the screen awake, dims at night). On an iPad, set Auto-Lock to Never in Settings → Display & Brightness if available. Press `F` on a keyboard to toggle full screen.
+
+The cog also has **Check for updates**, which fetches the newest version from the server, clears the cached copy and reloads. It is handy on older tablets that hold on to an old version.
+
+The look is fixed: the 1980s dot-matrix board, with station chimes and board clicks.
 
 ## Privacy: what leaves your device
 
