@@ -64,7 +64,7 @@ function board(key,id,done){
 }
 function importFile(file,cb){
  if(!root.Worker||!root.DecompressionStream)return cb('Use a current browser to read a local ZIP.');
- var w=new Worker('gtfs-reader.js?v=1.13.12'),ready=false;
+ var w=new Worker('gtfs-reader.js?v=1.13.13'),ready=false;
  w.onerror=function(){if(!ready)cb('Could not load the timetable reader.');else if(onBoard)onBoard('Could not read this timetable.');w.terminate();};
  w.onmessage=function(e){var d=e.data;
   if(d.type==='error'){if(!ready){w.terminate();cb(d.message);}else if(onBoard)onBoard(d.message);return;}

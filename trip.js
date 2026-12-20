@@ -154,8 +154,36 @@ function renderBusJourney(j){
   if(typeof l.duration==='number')el('p','small',minutes(l.duration),n);
  });
 }
-function searchBus(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.forEach(renderBusJourney);return;}}
+function searchBusNow(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.forEach(renderBusJourney);return;}}
 if(data&&choosePlaces(data,a,b)){status.textContent='Choose the matching place.';return;}status.textContent='No matching TfL journeys found. Try a national planner.';nationalLinks(a,b);});}
+
+/* Typed names (for example copied over from the Trains tab) are turned into a TfL place id before the journey search, so TfL never has to guess and offer a list of unrelated places. */
+function resolvePlace(text,cb){
+ var q=String(text||'').trim();
+ if(!q||q==='Current location'||/^(get|take) /i.test(q)||/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(q)||(/^[A-Za-z]{1,2}[0-9]/.test(q)&&q.replace(/\s+/g,'').length<=7)){cb('');return;}
+ var tries=[q],short=q.replace(/&.*$/,'').replace(/\b(rail\s+)?station\b|\binternational\b/ig,'').replace(/\s+/g,' ').trim();
+ if(short&&short!==q)tries.push(short);
+ (function next(i){
+  if(i>=tries.length){cb('');return;}
+  request('https://api.tfl.gov.uk/StopPoint/Search?maxResults=5&modes=national-rail,tube,dlr,overground,elizabeth-line,tram,bus&query='+encodeURIComponent(tries[i]),function(err,data){
+   var m=!err&&data&&Array.isArray(data.matches)?data.matches.filter(function(x){return x.id&&x.name;}):[];
+   var rail=m.filter(function(x){return (x.modes||[]).some(function(k){return k!=='bus';});});
+   var pick=(rail[0]||m[0]);
+   if(pick)cb(String(pick.id));else next(i+1);
+  });
+ })(0);
+}
+function searchBus(){
+ var from=bFrom.value.trim(),to=bTo.value.trim();
+ if(bRegion.value!=='mixed'||/^(get|take) me home$/i.test(to)||(busCoords&&busFromChoice)){searchBusNow();return;}
+ var needFrom=!busCoords&&!busFromChoice,needTo=!busToChoice,left=(needFrom?1:0)+(needTo?1:0);
+ if(!left){searchBusNow();return;}
+ status.textContent='Finding places…';find.disabled=true;
+ var f=from,t=to;
+ function done(){if(--left>0)return;find.disabled=false;if(bFrom.value.trim()!==f||bTo.value.trim()!==t)return;searchBusNow();}
+ if(needFrom)resolvePlace(f,function(id){if(id&&bFrom.value.trim()===f)busFromChoice=id;done();});
+ if(needTo)resolvePlace(t,function(id){if(id&&bTo.value.trim()===t)busToChoice=id;done();});
+}
 byId('worldMode').onclick=function(){switchMode('world');};
 byId('worldPlanner').onsubmit=function(e){e.preventDefault();var a=byId('worldFrom').value.trim(),b=byId('worldTo').value.trim();if(b)window.location.href='https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(b)+(a?'&origin='+encodeURIComponent(a):'');};
 if(query('mode')==='world'){switchMode('world');byId('worldFrom').value=query('from');}
