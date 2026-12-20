@@ -1,15 +1,55 @@
 # TIMS-timetable
 
-A lightweight kitchen departure board for a spare iPad. Default: Norwood Junction (NWD).
+A free, open-source live departure board that works out where you are and shows the transport nearby. It is built to run on a spare tablet in the kitchen or hallway, and it also works on a phone.
 
-Open the GitHub Pages site in Safari and use Share → Add to Home Screen. In iPad Settings → Display & Brightness, choose Auto-Lock → Never if available. Use the settings cog to choose a station, optional calling-at filter, colour theme, row count, calling points and night dimming.
+It is a static website: no build step, no dependencies, no accounts, no API keys. Version 1.13.5.
 
-The app is a static website with no build or dependencies. It uses the Trainiac v1 departures endpoint directly in the browser, for personal non-commercial use only. It refreshes every 60 seconds while visible and backs off after errors. No API key or server is required. Timetable-only platforms are marked Plan, unknown forecasts are not labelled on time, and stale or impaired data is flagged. The countdown only uses confirmed forecasts. Always check National Rail before travelling.
+## How it works
 
-Data: https://traini.ac/developers
+1. Open the site and allow location access when the browser asks.
+2. The app finds the transport network that covers you and switches to it automatically. No settings needed.
+3. It shows the nearest stations and stops, refreshes every 60 seconds while visible, and follows you as you move.
 
-To publish: repository Settings → Pages → Deploy from a branch → main → / (root). 
+If location is blocked or unavailable, it says so and lets you search by station, stop or postcode instead.
 
-The **Plan a trip** page uses the Trainiac journey endpoint for GB rail journeys within the next 24 hours, including changes and platform information where available. It does not provide fares or bookings.
+| Where you are | What you get |
+| --- | --- |
+| Great Britain | Live train departures and, in London, live bus arrivals, plus a journey planner (next 24 hours) |
+| Switzerland | Public transport departures |
+| Berlin and Brandenburg | BVG departures |
+| Norway | Entur departures |
+| Hong Kong | KMB and Long Win bus arrivals |
+| San Francisco Bay Area | BART and Caltrain (search for your station) |
+| Anywhere else | No live board yet. Nearby stops are listed from OpenStreetMap, and you can load a GTFS timetable ZIP from your transport operator for scheduled times |
 
-Version 1.13.4.
+The board marks timetable-only platforms as "Plan", does not label unknown forecasts as on time, and flags stale or impaired data. The countdown only uses confirmed forecasts. Always check National Rail or your operator before travelling.
+
+## Use it as a display
+
+Open the site in Safari on an iPad and use Share → Add to Home Screen. The cog opens display mode (full screen, keeps the screen awake, dims at night). On an iPad, set Auto-Lock to Never in Settings → Display & Brightness if available. Press `F` on a keyboard to toggle full screen.
+
+## Privacy: what leaves your device
+
+Your position is only used in your browser, but finding nearby stops means asking a public service, which receives rounded coordinates:
+
+- **Great Britain:** TfL (London buses) and Trainiac (trains). Postcode lookups go to Postcodes.io, or GetTheData if that fails.
+- **Outside London:** OpenStreetMap's Overpass service.
+- **Other networks:** the network's own open API (BVG, Entur, Swiss Transport API, KMB).
+
+Only the stations and stops you choose are saved in your browser. Coordinates and postcodes are not stored. Importing a GTFS ZIP keeps the file on your device.
+
+## Data sources and credits
+
+- Trains (GB): [Trainiac](https://traini.ac/developers), used directly from the browser, for personal non-commercial use. Check their terms if you use this in a product.
+- Buses and journeys in London: TfL Open Data. Journeys elsewhere in Great Britain link out to Traveline and Maps.
+- Berlin: BVG via [transport.rest](https://v6.bvg.transport.rest/). Norway: [Entur](https://entur.no/). Switzerland: [transport.opendata.ch](https://transport.opendata.ch/). Hong Kong: [KMB / DATA.GOV.HK](https://data.gov.hk/en-data/dataset/hk-td-tis_21-etakmb).
+- Nearby stops worldwide: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), via Overpass.
+- Station list: see `STATIONS-LICENSE.txt` (ODbL).
+
+## Publishing your own copy
+
+Repository Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The station data is under the ODbL (`STATIONS-LICENSE.txt`). Third-party data keeps its own terms, listed above.

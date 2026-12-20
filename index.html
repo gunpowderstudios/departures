@@ -606,7 +606,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.4</div><p id="displayHint" role="status" hidden></p></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.5</div><p id="displayHint" role="status" hidden></p></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -617,7 +617,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
-<div class="version-stamp" aria-label="App version">v1.13.4</div>
+<div class="version-stamp" aria-label="App version">v1.13.5</div>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -654,7 +654,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
 <details class="privacy"><summary>How location search works</summary><p>Name searches go to TfL for London bus stops. Postcode suggestions and lookups use Postcodes.io, or GetTheData Open Postcode Geo if the first lookup fails. If you choose device location, your browser will ask permission. For nearby stops, rounded coordinates go to TfL in London or the Swiss Transport API in the Swiss region. Only selected stations and bus stops are stored in your browser, not your postcode or coordinates.</p></details>
 <div id="fixedLocationFields"><p id="fixedCurrent"></p><label for="postcode">Station, stop or postcode</label><input id="postcode" type="search" placeholder="Norwood Junction, Cypress Road or SW1A 1AA" autocomplete="off" maxlength="90" aria-controls="ukChoices"><div id="ukChoices" aria-live="polite"></div><div class="loc-buttons"><button id="postcodeFind" class="primary" type="button">Search</button></div>
 <div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London transport</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locReset" type="button">Restore defaults</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions"><button id="locCancel" type="button">Done</button></div></div></div></div>
-<script src="global-board.js?v=1.13.4"></script>
+<script src="global-board.js?v=1.13.5"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.2"></script>
 <script>
@@ -674,7 +674,7 @@ var returningUser=false,misplacedPostcode='';function postcodeLike(v){return /^(
 try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object'){returningUser=true;Object.keys(config).forEach(function(k){if(saved[k]!==undefined)config[k]=saved[k];});}}catch(e){}
 var migrateCalling=!!(saved&&!saved.callingTicker);if(migrateCalling)config.calling=true;
 if(!config.busStops||typeof config.busStops!=='object')config.busStops={};
-if(network!=='gb'){returningUser=true;document.documentElement.classList.add('international');config.locationConfigured=true;config.destination='';config.busRoutes=[];if(!saved){config.station=networks[network].home;config.railFavourites=[{name:network==='ch'?'Zürich HB':'San Francisco',code:config.station}];}}if(!config.locationConfigured){if(config.station==='ANE')config.station='ANZ';if(config.station==='SEL')config.station='SRS';config.railFavourites=defaultStations;}if(network==='gb'&&postcodeLike(config.station)){misplacedPostcode=config.station;config.station=(config.railFavourites&&config.railFavourites[0]&&config.railFavourites[0].code)||'NWD';config.destination='';}
+if(network!=='gb'){returningUser=true;document.documentElement.classList.add('international');config.locationConfigured=true;config.destination='';config.busRoutes=[];if(!saved){config.station=networks[network].home;config.railFavourites=[{name:network==='ch'?'Zürich HB':(networks[network].label||'San Francisco'),code:config.station}];}}if(!config.locationConfigured){if(config.station==='ANE')config.station='ANZ';if(config.station==='SEL')config.station='SRS';config.railFavourites=defaultStations;}if(network==='gb'&&postcodeLike(config.station)){misplacedPostcode=config.station;config.station=(config.railFavourites&&config.railFavourites[0]&&config.railFavourites[0].code)||'NWD';config.destination='';}
 if(!Array.isArray(config.railFavourites)||!config.railFavourites.length)config.railFavourites=defaultStations;if(!Array.isArray(config.busRoutes))config.busRoutes=defaultRoutes;if(!config.busStopIds||typeof config.busStopIds!=='object')config.busStopIds={};if(config.busRoutes.indexOf(config.busRoute)<0)config.busRoute=config.busRoutes[0]||'';
 if(['green','retro','amber','modern','light'].indexOf(config.theme)<0)config.theme='retro';
 if([4,6,8,10].indexOf(Number(config.count))<0)config.count=8;config.count=Number(config.count);
@@ -917,7 +917,9 @@ function swissLoad(id){
   success(list,true,'');connection(list.some(function(d){return d.departs.estimate.type==='forecast';})?'Swiss departures · forecasts available':'Swiss timetable','');
  });
 }
-function trainLoad(id){if(globalMode()){globalLoad(id);return;}if(network==='ch'){swissLoad(id);return;}var url='https://api.traini.ac/v1/departures/'+encodeURIComponent(config.station)+'?limit=40'+(network==='bay_area'?'&network=bay_area':'')+(config.destination?'&calling_at='+encodeURIComponent(config.destination):'');request(url,function(err,body,retry){if(id!==token)return;if(err||!body||body.type!=='ok'||!Array.isArray(body.data)){fail(err||(body&&body.error&&body.error.message)||'Train data unavailable',retry);return;}var r=body.request||{};arrivalFilter=r.calling_at&&r.calling_at.resolution;if(r.station&&r.station.resolution)stationName=r.station.resolution.name||stationName;if(r.calling_at&&r.calling_at.resolution)destinationName=r.calling_at.resolution.name||destinationName;var generated=Date.parse(body.generated_at);var feed=!!(body.live_data&&body.live_data.type==='arriving'&&generated&&Math.abs(Date.now()-generated)<150000);var list=body.data.filter(function(d){return d.advertised!==false&&d.departs&&(!d.departs.estimate||d.departs.estimate.type!=='actual');});success(list,feed,feed?'':'Live updates may be incomplete or out of date.');});}
+function trainLoad(id){if(globalMode()){globalLoad(id);return;}if(network==='ch'){swissLoad(id);return;}var url='https://api.traini.ac/v1/departures/'+encodeURIComponent(config.station)+'?limit=40'+(network==='bay_area'?'&network=bay_area':'')+(config.destination?'&calling_at='+encodeURIComponent(config.destination):'');request(url,function(err,body,retry){if(id!==token)return;if(err||!body||body.type!=='ok'||!Array.isArray(body.data)){fail(err||(body&&body.error&&body.error.message)||'Train data unavailable',retry);return;}var r=body.request||{};arrivalFilter=r.calling_at&&r.calling_at.resolution;if(r.station&&r.station.resolution)stationName=r.station.resolution.name||stationName;if(r.calling_at&&r.calling_at.resolution)destinationName=r.calling_at.resolution.name||destinationName;var generated=Date.parse(body.generated_at);var ld=body.live_data||{},minor=ld.type==='impaired'&&Array.isArray(ld.feeds)&&ld.feeds.length>0&&ld.feeds.every(function(f){return f&&f.id==='vstp';});
+   // 'impaired' with only the short-notice feed down still has live forecasts, so keep the countdown and skip the red banner.
+   var feed=!!((ld.type==='arriving'||minor)&&generated&&Math.abs(Date.now()-generated)<150000);var list=body.data.filter(function(d){return d.advertised!==false&&d.departs&&(!d.departs.estimate||d.departs.estimate.type!=='actual');});success(list,feed,feed?'':'Live updates may be incomplete or out of date.');});}
 function validStopLabel(value){if(value===null||value===undefined)return '';var t=String(value).trim();return /^(null|undefined|n\/a|none|unknown|\-)$/i.test(t)?'':t;}
 function stopLabel(stop,arrival){var v=validStopLabel(stop.stopLetter)||validStopLabel(stop.indicator)||validStopLabel(arrival.platformName);return v.replace(/^stop\s+/i,'')||'—';}
 function stopName(s){return s.commonName||s.name||'';}
@@ -1124,6 +1126,9 @@ function nearbyGB(lat,lon,callback){
  });
 }
 function inGreatBritain(lat,lon){return isFinite(lat)&&isFinite(lon)&&lat>=49&&lat<=61&&lon>=-9&&lon<=3;}
+// Tighter than the box above: leaves out Ireland, Northern Ireland and the French and Belgian coast.
+function inGBStrict(lat,lon){return inGreatBritain(lat,lon)&&!(lon<-5.45&&lat>51.2&&lat<55.4)&&!(lon>1.5&&lat<51.4);}
+function hereNetwork(lat,lon){return inGBStrict(lat,lon)?'gb':detectNetwork(lat,lon);}
 function discover(lat,lon,id){
  if(id!==locToken)return;
  if(lat>=45.8&&lat<=47.85&&lon>=5.95&&lon<=10.5){$('region').value='ch';regionUI();worldSearch('ch','x='+lat.toFixed(3)+'&y='+lon.toFixed(3));return;}
@@ -1172,6 +1177,28 @@ function applyTravel(result){
  else header();
  travelState(result.busErr?'Location · Bus lookup unavailable; retaining previous routes.':'You are here · Nearby transport updated '+ukTime(Date.now()));
 }
+// Switch to the transport network that covers where the person is, with no settings needed.
+function autoNetwork(key,geo,current,finish){
+ var name=key==='gb'?'Great Britain':(networks[key]&&networks[key].name)||key;
+ travelState('Location · '+name+' found. Loading local departures…');
+ function go(station,list){if(current())switchNetwork(key,station,list,true);}
+ function fail(){if(!current())return;travelLast=null;travelState('Location · '+name+' found, but its departures are unavailable. Retrying shortly.');finish();}
+ if(key==='gb'){go(null,null);return;}
+ if(key==='bay_area'){go({name:'San Francisco',code:networks.bay_area.home},null);return;}
+ if(key==='ch'){
+  locRequest('https://transport.opendata.ch/v1/locations?type=station&x='+geo.lat.toFixed(3)+'&y='+geo.lon.toFixed(3),function(err,data){
+   var list=((data&&data.stations)||[]).filter(function(x){return x.id&&x.name;}).slice(0,5).map(function(x){return {name:x.name,code:String(x.id)};});
+   if(err||!list.length){fail();return;}
+   go(list[0],list);
+  });
+  return;
+ }
+ GlobalBoard.search(key,'',geo,function(err,list){
+  if(err||!list||!list.length){fail();return;}
+  list.sort(function(a,b){return dist(geo.lat,geo.lon,a.lat,a.lon)-dist(geo.lat,geo.lon,b.lat,b.lon);});
+  go(list[0],list.slice(0,5));
+ });
+}
 function travelPoll(){
  if(!travelActive||document.hidden||travelBusy)return;
  if(travelDialogOpen()){scheduleTravel(15000);return;}
@@ -1184,9 +1211,11 @@ function travelPoll(){
 
   if(acc>1500){travelState('Location · Waiting for a more accurate location.');finish();return;}
   if(travelLast&&dist(lat,lon,travelLast.lat,travelLast.lon)<Math.max(500,acc)){finish();return;}
+  var here=hereNetwork(lat,lon);
+  if(here&&here!==network&&network!=='localfeed'&&!travelDialogOpen()){autoNetwork(here,{lat:lat,lon:lon},current,finish);return;}
   travelState('Location · Finding nearby transport…');
   var geo={lat:lat,lon:lon};
-  if(network!=='gb'||!inGreatBritain(lat,lon)||detectNetwork(lat,lon)){
+  if(network!=='gb'||!inGBStrict(lat,lon)||detectNetwork(lat,lon)){
    travelLast=geo;travelApplied=true;
    if(globalMode()&&detectNetwork(lat,lon)===network){
     GlobalBoard.search(network,'',geo,function(err,list){
@@ -1196,7 +1225,7 @@ function travelPoll(){
     });
    }
    findMapStops(geo,network==='gb');
-   travelState('You are here · Nearby stops. Select a network for local departures.');finish();return;
+   travelState(here?'You are here · Nearby transport updated '+ukTime(Date.now()):'You are here · No live departures for this area yet. Showing nearby stops from OpenStreetMap.');finish();return;
   }
   ++mapSerial;if(foreign){clearExtra();travelApplied=false;}foreign=false;mapped={};
   if(lat<51.15||lat>51.85||lon<-.65||lon>.4)findMapStops(geo);
@@ -1421,7 +1450,7 @@ $('worldNearby').onclick=function(){
    if(!key){$('mapFinder').open=true;findMapStops(geo);put('worldMessage','See nearby stops above or import a timetable.');return;}
    $('region').value=key;regionUI();
   }
-  if(key==='ch'){worldSearch('ch','x='+geo.lon.toFixed(3)+'&y='+geo.lat.toFixed(3));return;}
+  if(key==='ch'){worldSearch('ch','x='+geo.lat.toFixed(3)+'&y='+geo.lon.toFixed(3));return;}
   if(key==='bay_area'){put('worldMessage','Search for your BART or Caltrain station.');return;}
   globalResults(key,'',geo);
  },function(){put('worldMessage','Location unavailable. Search by name.');},{timeout:12000,maximumAge:60000});
@@ -1445,7 +1474,7 @@ function useLocal(station,list){
  makeQuick();reset();
 }
 
-function switchNetwork(key,station,list){
+function switchNetwork(key,station,list,follow){
  if(key==='localfeed'){useLocal(station,list);return;}
  try{
  var targetKey='trainspot-v11-'+key;
@@ -1455,6 +1484,7 @@ function switchNetwork(key,station,list){
  profile.railFavourites=[station].concat((list||profile.railFavourites||[]).filter(function(r){return r.code!==station.code;})).slice(0,5);
  localStorage.setItem(targetKey,JSON.stringify(profile));
  }
+ if(follow)localStorage.setItem((key==='gb'?'trainspot-v11':targetKey)+'-travel','on');
  localStorage.setItem('trainspot-network',key);
  }catch(e){put('worldMessage','Allow browser storage to remember this network.');return;}
  window.location.reload();
