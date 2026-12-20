@@ -44,7 +44,6 @@ header{padding:0 0 8px;min-height:46px;align-items:center}.brand{margin:0;letter
 @media(max-width:650px){main{padding:10px 9px}.brand{font-size:10px;letter-spacing:1px}.top-tabs{margin-left:7px;gap:2px}.quick button,.top-tabs button{font-size:12px;padding:5px 7px}.quick select{max-width:55%}.station-strip{display:block}h1{font-size:25px}.sub{margin-top:4px}.clock{font-size:11vw}#nextTime{font-size:27px}td{font-size:17px;padding:9px 5px}td:last-child{font-size:15px}th{padding:7px 5px;font-size:9px}footer{flex-wrap:wrap}.operator,.calling{font-size:10px}.next-label{font-size:9px}#nextDest{font-size:12px}}
 #liveBtn{font-weight:bold;color:var(--bg);background:var(--ink);border-color:var(--ink);padding:7px 17px;min-height:37px;margin:0 8px 0 10px;white-space:nowrap}#liveBtn.browsing{box-shadow:0 0 0 2px var(--ink);background:var(--panel);color:var(--ink)}#locationBtn{min-height:35px;padding:6px 12px;color:var(--ink);margin-left:6px;white-space:nowrap}.loc-results{margin-top:16px}.loc-results h3{margin:14px 0 5px;font-size:15px}.loc-results select{margin-top:5px}.loc-results ul{padding-left:18px;color:var(--muted);line-height:1.6;font-size:14px;margin:8px 0}.loc-status{font-size:14px;color:var(--muted);margin:12px 0}.loc-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.loc-buttons button{flex:1}.loc-credit{font-size:11px!important}#locationOverlay .settings{margin:1vh auto}@media(max-width:650px){#locationBtn{padding:5px 6px;font-size:11px}#liveBtn{margin:0 5px;padding:6px 8px;font-size:12px}.top-tabs{margin-left:4px}.brand{letter-spacing:0}.brand-mark{display:none}} 
  .station-autocomplete{position:relative}.station-options{display:none;max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-top:4px}.station-options.open{display:block}.station-options button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;border:0;border-radius:0;background:transparent;color:var(--white);width:100%;padding:12px;min-height:44px;border-bottom:1px solid var(--line)}.station-options button.active,.station-options button:hover{background:var(--panel);color:var(--ink);outline:1px solid var(--ink);outline-offset:-1px}.station-options button small{color:var(--muted);font-size:12px;flex-shrink:0}.station-options .station-no-match{font-size:13px;color:var(--muted);padding:10px}.station-autocomplete input{margin:0}
-body.bus-mode{--ink:#ff555c;--ok:#ff747a;--white:#ffd8d9}body.bus-mode.light{--ink:#a31520;--ok:#a31520;--white:#a31520}body.green.bus-mode table,body.green.bus-mode .clock,body.green.bus-mode h1,body.green.bus-mode #nextTime{text-shadow:0 0 6px rgba(255,62,75,.24)}body.green.bus-mode table{background-image:radial-gradient(rgba(255,65,80,.05) 1px,transparent 1px)}
 
 /* Mobile and installed iOS web-app layout: keep controls inside the safe area. */
 html{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
@@ -281,7 +280,6 @@ html.display-mode #soundBtn{display:none!important}
 /* Original 5 × 7 LED glyphs, visibly low resolution. */
 @font-face{font-family:"Trainspot LED";src:url("retro-led.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 body.retro{--bg:#030905;--panel:#08160c;--ink:#81ff49;--muted:#8cac8b;--line:#203b23;--ok:#81ff49;--bad:#ff866d;--white:#a3ff72}
-body.retro.bus-mode{--ink:#ff6250;--ok:#ff7b61;--white:#ffc4a9}
 body.retro h1,body.retro .clock,body.retro #nextTime,body.retro #nextDest,body.retro #board .service-row td{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.035em;text-shadow:0 0 5px rgba(100,255,70,.25);font-synthesis:none}
 body.retro #board .service-row td .train-toggle{font-weight:400;font-family:inherit;letter-spacing:inherit}
 body.retro .clock small{font-family:inherit;font-weight:400;color:var(--muted)}
@@ -330,11 +328,7 @@ html.display-mode #displayNearby{display:flex;position:fixed;left:0;right:0;top:
 #displayNearby .nearby-group:last-child{flex:0 1 auto}
 #displayNearby .nearby-label{color:var(--muted);font-size:12px;font-weight:bold;margin-right:2px}
 #displayNearby button{font-size:14px;min-height:42px;padding:7px 10px;flex:none;color:var(--muted);background:transparent}
-#displayNearby #nearbyRail button.active{color:#81ff49;border-color:#81ff49;background:#08160c}
-#displayNearby #nearbyBus button{color:#ff6250}
-#displayNearby #nearbyBus button.active{border-color:#ff6250;background:#28110d;color:#ff6250}
-body.light #displayNearby #nearbyBus button{color:#a02a22}
-body.light #displayNearby #nearbyBus button.active{color:#ff998b}
+#displayNearby #nearbyRail button.active,#displayNearby #nearbyBus button.active{color:#81ff49;border-color:#81ff49;background:#08160c}
 #displayNearby .nearby-group.hide{display:none!important}
 html.display-mode #displayMenuBtn{display:block;position:fixed;right:24px;top:10px;z-index:4;width:44px;height:44px;padding:0;font-size:26px;line-height:1;color:var(--ink);background:var(--panel)}
 html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:24px;top:72px;top:calc(var(--nearby-height) + 8px);z-index:4;width:292px;max-width:calc(100% - 32px);max-height:calc(100vh - 150px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.55)}
@@ -559,7 +553,7 @@ html.display-mode #displayNearby{padding-right:176px}
  }
 }
 @media(max-width:440px){.trip-link{font-size:14px;padding:6px 9px}}
-.home-shortcut{width:44px;min-width:44px;padding:0;color:var(--ink)}.home-shortcut svg{display:block}.trip-actions .mobile-thanks{flex-basis:100%}@media(max-width:850px){html:not(.display-mode) .trip-actions .mobile-thanks{flex-basis:100%}html:not(.display-mode) .trip-actions{flex-wrap:wrap;gap:5px}}body.retro.bus-mode #board .service-row td,body.retro.bus-mode h1,body.retro.bus-mode .clock,body.retro.bus-mode #nextTime,body.retro.bus-mode #nextDest{text-shadow:0 0 5px rgba(255,98,80,.25)}
+.home-shortcut{width:44px;min-width:44px;padding:0;color:var(--ink)}.home-shortcut svg{display:block}.trip-actions .mobile-thanks{flex-basis:100%}@media(max-width:850px){html:not(.display-mode) .trip-actions .mobile-thanks{flex-basis:100%}html:not(.display-mode) .trip-actions{flex-wrap:wrap;gap:5px}}
 
 /* A continuous, compact calling-point ticker. Only overflowing text moves. */
 #board .calling-ticker{display:block;max-width:100%;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.2}
@@ -572,7 +566,6 @@ html.display-mode #displayNearby{padding-right:176px}
 #board .calling-ticker:hover .calling-track,#board .calling-ticker:focus .calling-track{-webkit-animation-play-state:paused;animation-play-state:paused}
 @-webkit-keyframes calling-ticker{from{-webkit-transform:translateX(0)}to{-webkit-transform:translateX(-50%)}}
 @keyframes calling-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-body.retro.bus-mode #board .calling-ticker{color:var(--ink);text-shadow:0 0 4px rgba(255,98,80,.2)}
 @media(prefers-reduced-motion:reduce){#board .calling-ticker{white-space:normal!important;overflow:visible!important}#board .calling-ticker .calling-track,#board .calling-ticker.scrolling .calling-track{display:inline;white-space:normal;-webkit-animation:none;animation:none;transform:none}#board .calling-ticker .calling-segment{white-space:normal;padding:0!important}#board .calling-ticker .calling-copy{display:none!important}}
 </style>
 </head>
@@ -591,7 +584,7 @@ body.retro.bus-mode #board .calling-ticker{color:var(--ink);text-shadow:0 0 4px 
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.10.1</div><p id="displayHint" role="status" hidden></p></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.10.2</div><p id="displayHint" role="status" hidden></p></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section class="board-summary" aria-label="Station and next departure">
@@ -602,7 +595,7 @@ body.retro.bus-mode #board .calling-ticker{color:var(--ink);text-shadow:0 0 4px 
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
-<div class="version-stamp" aria-label="App version">v1.10.1</div>
+<div class="version-stamp" aria-label="App version">v1.10.2</div>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
