@@ -54,7 +54,7 @@ function timeText(t,live){if(!t)return '—';var e=t.estimate||{},scheduled=ukTi
 function platform(p,live){if(!p||p.type!=='known'||p.number===null||p.number===undefined)return '';if(!live&&p.source!=='timetable')return '';return ' · Platform '+p.number+(p.source==='timetable'?' (planned)':'');}
 function name(p){return p&&(p.name||p.commonName||p.crs)||'Station';}
 function same(a,b){return a&&b&&((a.crs&&b.crs&&a.crs===b.crs)||name(a)===name(b));}
-function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=legs.filter(function(x){return !!x;});if(!legs.length)return false;var card=el('article','journey',undefined,results),summary=el('div','summary',undefined,card);var bad=legs.some(function(l){return cancelled(l.departs)||cancelled(l.arrives);});el('div','times',ukTime(estimate(j.departs,live))+' → '+ukTime(estimate(j.arrives,live)),summary);var count=legs.length-1;el('div','tripmeta'+(bad?' cancel':''),(bad?(live?'Cancelled · ':'Cancellation reported · '):'')+minutes(j.duration_minutes)+' scheduled · '+(count===0?'Direct':count+' change'+(count===1?'':'s')),summary);
+function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=legs.filter(function(x){return !!x;});if(!legs.length)return false;var card=el('article','journey',undefined,results),summary=el('div','summary',undefined,card);var bad=legs.some(function(l){return cancelled(l.departs)||cancelled(l.arrives);});el('div','times',ukTime(estimate(j.departs,live))+' → '+ukTime(estimate(j.arrives,live)),summary);var count=legs.length-1;el('div','tripmeta'+(bad?' cancel':''),(bad?(live?'Cancelled · ':'Cancellation reported · '):'')+minutes(j.duration_minutes)+' scheduled · '+(count===0?'Direct':count+' change'+(count===1?'':'s')),summary);if(!bad){var sb=el('button','guide-start','Start journey',card);sb.type='button';sb.onclick=function(){startGuide({railSteps:railSteps(j)});};}
 legs.forEach(function(l,i){var leg=el('div','leg',undefined,card);el('h3','',name(l.from)+' → '+name(l.to),leg);el('p',cancelled(l.departs)?'cancel':'','Departs '+timeText(l.departs,live)+platform(l.departure_platform,live),leg);el('p',cancelled(l.arrives)?'cancel':'','Arrives '+timeText(l.arrives,live)+platform(l.arrival_platform,live),leg);var op=l.train&&l.train.operator;if(op)el('p','small',op.name||op.code||'',leg);if(i<legs.length-1){var conn=(j.connections||[])[i]||{},next=legs[i+1],out=conn.outlook,walk=!same(l.to,next.from),msg=(walk?'Transfer from '+name(l.to)+' to '+name(next.from):'Change at '+name(conn.at||l.to));if(typeof conn.minutes==='number')msg+=' · '+minutes(conn.minutes)+' scheduled to change';if(!live)msg+=' · check connection';else if(out==='at_risk')msg+=' · tight connection / at risk';else if(out==='unknown'||!out)msg+=' · check connection';el('div','connection'+((!live||out!=='safe'||walk)?' warn':''),msg,card);}});return true;}
 function search(){if(/^(get|take) me home$/i.test((plannerMode==='bus'?bTo:to).value.trim())){takeHome.onclick();return;}if(plannerMode==='bus'){searchBus();return;}if(homeBusy){stopHomeTrip();homeMessage('Using the selected From station.');}var a=selected(from),b=selected(to),time=document.getElementById('time').value,changes=document.getElementById('changes').value;if(!a||!b){status.textContent='Enter both stations.';return;}if(a.toLowerCase()===b.toLowerCase()){status.textContent='Choose two different stations.';return;}hide(from);hide(to);var id=++sequence;results.textContent='';status.textContent='Finding journeys…';find.disabled=true;
 var url='https://api.traini.ac/v1/journey/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+'?limit=8&max_changes='+encodeURIComponent(changes)+'&min_interchange_min=5';if(time){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){status.textContent='Enter a time in HH:MM format.';find.disabled=false;return;}url+='&from_time='+encodeURIComponent(time);}
@@ -290,8 +290,20 @@ function guideStop(){
  if(!guide)return;clearTimeout(guide.liveTimer);try{if(guide.watch!=null)navigator.geolocation.clearWatch(guide.watch);}catch(e){}try{if(guide.lock)guide.lock.release();}catch(e){}try{if(guide.audio)guide.audio.close();}catch(e){}
  if(guide.card&&guide.card.parentNode)guide.card.parentNode.removeChild(guide.card);results.classList.remove('guiding');guide=null;
 }
+function railSteps(j){
+ var legs=(j.type==='direct'?[j.leg]:(j.legs||[])).filter(Boolean),out=[];
+ function pt(p){var r=(p&&p.crs&&findStation(p.crs))||findStation(name(p));return r&&typeof r.lat==='number'&&typeof r.long==='number'?{lat:r.lat,lon:r.long,name:name(p)}:{name:name(p)};}
+ if(!legs.length)return out;
+ out.push({kind:'walk',title:'Go to '+name(legs[0].from)+' station',sub:'Your train departs '+ukTime(estimate(legs[0].departs,true))+platform(legs[0].departure_platform,true),target:pt(legs[0].from),thr:150});
+ legs.forEach(function(l,i){
+  var op=l.train&&l.train.operator&&(l.train.operator.name||l.train.operator.code)||'';
+  out.push({kind:'wait',title:'Board the '+ukTime(estimate(l.departs,true))+' to '+name(l.to),sub:'At '+name(l.from)+platform(l.departure_platform,true)+(op?' · '+op:''),target:pt(l.from),thr:150,naptan:'',line:''});
+  out.push({kind:'ride',title:'Stay on the train',sub:'Get off at '+name(l.to)+' · arrives '+ukTime(estimate(l.arrives,true))+(i<legs.length-1?' · change here':''),target:pt(l.to),thr:300,alertAt:2000});
+ });
+ return out;
+}
 function startGuide(j){
- guideStop();var steps=legSteps(j);if(!steps.length)return;
+ guideStop();var steps=j.railSteps||legSteps(j);if(!steps.length)return;
  var card=document.createElement('section');card.className='guide-card';card.setAttribute('aria-live','polite');results.insertBefore(card,results.firstChild);results.classList.add('guiding');
  guide={steps:steps,i:0,card:card,near:false,alerted:false,alertNow:false,due:'',d:null,pos:null,watch:null,lock:null,audio:null,gpsLost:false};
  guideBeep();guideLock();guideRender();guideLive();
@@ -313,6 +325,7 @@ if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){ta
 (function(){
  var key='trainspot-thermos-v1';
  function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
+ function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button'),function(b){b.textContent='✓ In My Thermos';});}
  function saveTrip(msg){
   var a=selected(from),b=selected(to);
   if(!a||!b){msg.textContent='Choose both stations first.';return;}
@@ -320,16 +333,17 @@ if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){ta
   var fa=findStation(a),fb=findStation(b);
   if(!fa||!fb){msg.textContent='Pick both stations from the suggestions first.';return;}
   var list=read();
-  if(list.some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;})){msg.textContent='Already in My Thermos.';return;}
+  if(list.some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;})){msg.textContent='Already in My Thermos.';mark();return;}
   if(list.length>=12){msg.textContent='My Thermos is full (12 trips). Remove one on the main board first.';return;}
   list.push({id:String(Date.now()),from:fa.crsCode,to:fb.crsCode,fromName:fa.stationName,toName:fb.stationName});
-  try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Saved to My Thermos. Find it with the flask icon on the live board.';}catch(e){msg.textContent='Could not save on this device.';}
+  try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Added. Find it with the flask icon on the live board.';mark();}catch(e){msg.textContent='Could not save on this device.';}
  }
  byId('saveTrip').onclick=function(){saveTrip(byId('saveMsg'));};
  window.__thermosRow=function(){
   if(results.querySelector('.thermos-row'))return;
-  var row=el('div','thermos-row'),b=el('button','','☆ Save to My Thermos'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
+  var row=el('div','thermos-row'),b=el('button','','☆ Add to My Thermos'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
   b.onclick=function(){saveTrip(m);};results.insertBefore(row,results.firstChild);
+  try{var fa=findStation(selected(from)),fb=findStation(selected(to));if(fa&&fb&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;}))b.textContent='✓ In My Thermos';}catch(e){}
  };
 })();
 })();
