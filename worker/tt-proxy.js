@@ -1,6 +1,6 @@
 /* Tim's Timetable feed proxy (Cloudflare Worker "tt-proxy").
  * Passes GET requests for a fixed list of public feeds, caches good answers for a short time,
- * adds the TfL key (a Worker secret called TFL_KEY, never in this repo) and allows only timstimetable.com.
+ * adds the TfL key (secret TFL_KEY) and the Bus Open Data key (secret BODS_KEY, or BOD_KEY) - never in this repo - and allows only timstimetable.com.
  * No logging, no cookies, no accounts. */
 const ROUTES = {
   trainiac: { base: 'https://api.traini.ac/', ttl: 20 },
@@ -21,6 +21,29 @@ function cors(req) {
   }
   return h;
 }
+const json = (o, c, ttl) => new Response(JSON.stringify(o), { headers: { ...c, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + ttl } });
+const tag = (seg, t) => { const m = seg.match(new RegExp('<(?:\\w+:)?' + t + '>([^<]*)</(?:\\w+:)?' + t + '>')); return m ? m[1] : ''; };
+/* Live bus positions (England) from the Bus Open Data Service, SIRI-VM, as small JSON. Positions only, not stop times. */
+async function buses(u, req, env, c) {
+  const key = env.BODS_KEY || env.BOD_KEY;
+  if (!key) return json({ error: 'not configured' }, c, 0);
+  const b = (u.searchParams.get('bbox') || '').split(',').map(Number);
+  if (b.length !== 4 || b.some(isNaN)) return json({ error: 'bad bbox' }, c, 0);
+  const [x0, y0, x1, y1] = b;
+  if (x0 < -8.7 || x1 > 2 || y0 < 49.8 || y1 > 60.9 || x1 - x0 > 0.08 || y1 - y0 > 0.06 || x1 <= x0 || y1 <= y0) return json({ error: 'bbox out of range' }, c, 0);
+  const url = 'https://data.bus-data.dft.gov.uk/api/v1/datafeed/?boundingBox=' + [x0, y0, x1, y1].join(',') + '&api_key=' + encodeURIComponent(key);
+  const up = await fetch(url, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 15, '300-599': 0 } } });
+  if (!up.ok) return json({ error: 'upstream ' + up.status }, c, 0);
+  const xml = await up.text();
+  const out = [];
+  (xml.match(/<VehicleActivity>[\s\S]*?<\/VehicleActivity>/g) || []).forEach(seg => {
+    const lat = parseFloat(tag(seg, 'Latitude')), lon = parseFloat(tag(seg, 'Longitude'));
+    if (isNaN(lat) || isNaN(lon)) return;
+    const br = parseFloat(tag(seg, 'Bearing'));
+    out.push({ id: tag(seg, 'VehicleRef'), line: tag(seg, 'PublishedLineName') || tag(seg, 'LineRef'), dest: tag(seg, 'DestinationName'), from: tag(seg, 'OriginName'), op: tag(seg, 'OperatorRef'), dir: tag(seg, 'DirectionRef'), lat, lon, bearing: isNaN(br) ? null : br, at: tag(seg, 'RecordedAtTime') });
+  });
+  return json({ generated: new Date().toISOString(), buses: out.slice(0, 150) }, c, 15);
+}
 export default {
   async fetch(req, env) {
     const c = cors(req);
@@ -29,6 +52,7 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === '/') return new Response('tt-proxy ok', { headers: c });
     const parts = u.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'buses') { const o0 = req.headers.get('Origin'); if (o0 && !c['Access-Control-Allow-Origin']) return new Response('Forbidden', { status: 403, headers: c }); return buses(u, req, env, c); }
     const r = ROUTES[parts[0]];
     if (!r) return new Response('Not found', { status: 404, headers: c });
     const o = req.headers.get('Origin');

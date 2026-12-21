@@ -50,6 +50,7 @@ Your position is only used in your browser, but finding nearby stops means askin
 - **Great Britain:** TfL (London buses) and Trainiac (trains). Postcode lookups go to Postcodes.io, or GetTheData if that fails.
 - **Outside London:** OpenStreetMap's Overpass service.
 - **Place names:** as you type in the trip planner, the text goes to Photon (OpenStreetMap place search).
+- **Live buses nearby (England):** the Buses view shows real buses near you, whether they are getting closer, and a rough minutes estimate.
 - **Caching proxy:** train, TfL, postcode, place and map lookups pass through a small Cloudflare Worker (`worker/tt-proxy.js`) that caches answers for a few seconds and keeps the TfL key out of the site. It does not log or store anything about you. If it is unavailable, the app calls the feeds directly.
 - **Trip planner:** as you type in the bus and all-transport boxes, stop names go to TfL and postcodes go to Postcodes.io.
 - **Other networks:** the network's own open API (BVG, Entur, Swiss Transport API, KMB).
@@ -58,6 +59,7 @@ Only the stations and stops you choose are saved in your browser. Coordinates an
 
 ## Data sources and credits
 
+- Live buses (England, outside and inside London): positions from the [Bus Open Data Service](https://data.bus-data.dft.gov.uk/) (Department for Transport, Open Government Licence), shown under Buses as "Live buses nearby" with a rough straight-line estimate. These are vehicle positions, not timetable arrivals.
 - Trains (GB): [Trainiac](https://traini.ac/developers), for personal non-commercial use, fetched through the caching proxy. Check their terms if you use this in a product.
 - Buses and journeys in London: TfL Open Data. Journeys elsewhere in Great Britain link out to Traveline and Maps.
 - Berlin: BVG via [transport.rest](https://v6.bvg.transport.rest/). Norway: [Entur](https://entur.no/). Switzerland: [transport.opendata.ch](https://transport.opendata.ch/). Hong Kong: [KMB / DATA.GOV.HK](https://data.gov.hk/en-data/dataset/hk-td-tis_21-etakmb).

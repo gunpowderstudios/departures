@@ -610,7 +610,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
 @media(max-width:850px){html body main header .top-tabs.has-extra{order:10!important;width:100%!important;flex:1 1 100%!important;margin:0;gap:5px;flex-wrap:wrap}html body main header .top-tabs.has-extra button{flex:1 0 auto!important} .near-row{gap:6px}}
 @media(max-width:850px){html:not(.display-mode) body main header.wide-nav{flex-wrap:wrap!important}html:not(.display-mode) body main header.wide-nav .top-tabs{grid-column:1/-1!important;grid-row:2!important}}
 
-/* Phone header: one clear layout (v1.13.64). Row 1 brand, LIVE, cog. Row 2 Trains/Buses. Row 3 trip, home, location, sound. */
+/* Phone header: one clear layout (v1.13.65). Row 1 brand, LIVE, cog. Row 2 Trains/Buses. Row 3 trip, home, location, sound. */
 @media(max-width:700px){
  html:not(.display-mode) header>*{grid-area:auto!important;justify-self:auto!important;position:static!important;transform:none!important}
  html:not(.display-mode) header{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;padding:0 0 10px;min-height:0}
@@ -640,7 +640,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
  html:not(.display-mode) header .train-icon{flex-basis:30px;width:30px;height:30px}
 }
 
-/* Phones (v1.13.64): departures as a compact list, and a two-row display-mode bar. */
+/* Phones (v1.13.65): departures as a compact list, and a two-row display-mode bar. */
 @media(max-width:700px){
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row{grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 12px;margin-bottom:6px;align-items:baseline}
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row td{font-size:19px}
@@ -735,7 +735,7 @@ html body.light .top-tabs button:not(.active):not([aria-pressed=true]),html body
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh times ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.64</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.65</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -746,7 +746,7 @@ html body.light .top-tabs button:not(.active):not([aria-pressed=true]),html body
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.64</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.65</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -786,7 +786,7 @@ html body.light .top-tabs button:not(.active):not([aria-pressed=true]),html body
 <div id="fixedLocationFields"><p id="fixedCurrent"></p><label for="postcode">Station, stop or postcode</label><input id="postcode" type="search" placeholder="Norwood Junction, Cypress Road or SW1A 1AA" autocomplete="off" maxlength="90" aria-controls="ukChoices"><div id="ukChoices" aria-live="polite"></div><div class="loc-buttons"><button id="postcodeFind" class="primary" type="button">Search</button></div>
 <div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London transport</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locReset" type="button">Restore defaults</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions"><button id="locCancel" type="button">Done</button></div></div></div></div>
 <div class="overlay" id="thermosOverlay" role="dialog" aria-modal="true" aria-labelledby="thermosTitle"><div class="settings"><h2 id="thermosTitle">MY THERMOS</h2><p>Your saved trips, with the next journeys live. Saved on this device only.</p><div id="thermosBody"></div><div class="actions"><button id="thermosClose" type="button">Done</button></div></div></div>
-<script src="feeds.js?v=1.0.0"></script>
+<script src="feeds.js?v=1.1.0"></script>
 <script src="global-board.js?v=1.13.27"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.8"></script>
@@ -1635,10 +1635,10 @@ function detectNetwork(lat,lon){
  if(lat>=36.9&&lat<=38.4&&lon>=-123&&lon<=-121.4)return 'bay_area';
  return '';
 }
-var mapSerial=0;
+var mapSerial=0,lastGeo=null,liveSeen={};
 function mapRadii(){var r=Number(config.searchRadius);return r>0?[r+100]:[1100,3000,8000,16000];}
 function findMapStops(geo,away,level){
- level=level||0;var MAP_RADII=mapRadii(),R=MAP_RADII[level],reach=R-100;
+ level=level||0;lastGeo=geo;var MAP_RADII=mapRadii(),R=MAP_RADII[level],reach=R-100;
  if(level===0){if(away){foreign=true;clearExtra();mapped={};}else if(travelActive){mapped={};drawTabs();}}
  var n=level?mapSerial:++mapSerial,box=$('mapList');box.textContent='';put('mapStatus',level?'Nothing close by. Looking further out…':'Looking for nearby transport…');if(away&&level===0)drawTabs();
  var area='(around:'+R+','+geo.lat.toFixed(3)+','+geo.lon.toFixed(3)+')';
@@ -1654,7 +1654,7 @@ function findMapStops(geo,away,level){
   }).sort(function(a,b){return a.d-b.d;}).forEach(function(r){
    var k=r.type+' '+r.name;if(!(r.d<=reach)||seen[k])return;
    seen[k]=true;count++;
-   var link=document.createElement('a');link.style.cssText='display:block;padding:12px 0;color:inherit';link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.p.lat+','+r.p.lon);link.target='_blank';link.rel='noopener';var tab=transportKind(r.type)||'Transit';(groups[tab]||(groups[tab]=[])).push({name:r.name,d:r.d,href:link.href});link.textContent=r.type+' · '+r.name+' · '+distLabel(r.d)+' ↗';box.appendChild(link);
+   var link=document.createElement('a');link.style.cssText='display:block;padding:12px 0;color:inherit';link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.p.lat+','+r.p.lon);link.target='_blank';link.rel='noopener';var tab=transportKind(r.type)||'Transit';(groups[tab]||(groups[tab]=[])).push({name:r.name,d:r.d,href:link.href,lat:r.p.lat,lon:r.p.lon});link.textContent=r.type+' · '+r.name+' · '+distLabel(r.d)+' ↗';box.appendChild(link);
   });if(!count&&level<MAP_RADII.length-1){findMapStops(geo,away,level+1);return;}
   put('mapStatus',count?'Nearby stops · Map only'+(level?' · widened to '+distLabel(reach):''):'No mapped stops found within '+distLabel(reach)+'.');mapped=groups;drawTabs();if(!picked&&!busy&&!rows.length)load(true);
  });
@@ -1819,6 +1819,47 @@ function drawTabs(){
  });
  if(picked)openMode(picked,available[picked]||[]);
 }
+function cleanBusName(s){return String(s||'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();}
+// Live bus positions near the nearest mapped stops (England, Bus Open Data Service). Positions, not timetables: shows which buses are close and whether they are getting closer.
+function liveBusPanel(parent,list,gen){
+ var g=lastGeo,stops=list.filter(function(r){return isFinite(r.lat)&&isFinite(r.lon);}).slice(0,6);
+ if(!stops.length||!window.__ttBuses)return;
+ var box=el('div','',parent);box.style.cssText='margin:10px 0 16px';box.setAttribute('aria-live','polite');
+ el('h2','Live buses nearby',box);var body=el('div','',box);el('p','Looking for live buses…',body);
+ var cr=el('p','Bus positions: Bus Open Data Service (DfT), England. Estimates are rough and use straight-line distance.',box);cr.style.cssText='font-size:13px;opacity:.7';
+ function tick(){
+  if(gen!==extraGeneration)return;
+  var bbox=[g.lon-.035,g.lat-.02,g.lon+.035,g.lat+.02].map(function(x){return x.toFixed(4);}).join(',');
+  request(window.__ttBuses(bbox),function(err,data){
+   if(gen!==extraGeneration)return;body.textContent='';
+   if(err||!data||!Array.isArray(data.buses)){el('p','Live bus positions are unavailable just now.',body);}
+   else{
+    var now=Date.now(),items=[];
+    Object.keys(liveSeen).forEach(function(k){if(now-liveSeen[k].t>600000)delete liveSeen[k];});
+    data.buses.forEach(function(b){
+     var t=Date.parse(b.at);if(!isFinite(t)||now-t>180000)return;
+     var best=null;stops.forEach(function(s){var d=dist(b.lat,b.lon,s.lat,s.lon);if(!best||d<best.d)best={d:d,s:s};});
+     if(!best||best.d>1200)return;
+     var key=b.id+'|'+b.line,prev=liveSeen[key],cur;
+     if(prev&&t>prev.t+10000){var sp=(prev.d-best.d)/((t-prev.t)/1000);cur={d:best.d,t:t,trend:sp>1.5?'closer':sp<-1.5?'away':'still',eta:sp>1.5&&best.d/sp<=900?Math.max(1,Math.round(best.d/sp/60)):0};}
+     else if(prev){cur={d:prev.d,t:prev.t,trend:prev.trend,eta:prev.eta};}
+     else cur={d:best.d,t:t,trend:'',eta:0};
+     liveSeen[key]=cur;
+     items.push({line:b.line,dest:cleanBusName(b.dest),d:best.d,stop:best.s.name,trend:cur.trend,eta:cur.eta});
+    });
+    items.sort(function(x,y){return x.d-y.d;});
+    if(!items.length)el('p','No live buses reported within about 1 km right now. Live bus data covers England only.',body);
+    items.slice(0,8).forEach(function(i){
+     var row=el('div','',body);row.style.cssText='padding:8px 0;border-top:1px solid rgba(135,255,85,.18)';
+     var t=el('div',i.line+(i.dest?' \u2192 '+i.dest:''),row);t.style.cssText='font-weight:700;font-size:18px';
+     var m=el('div',distLabel(i.d)+' from '+i.stop+(i.trend==='closer'?' \u00b7 getting closer'+(i.eta?' \u00b7 about '+i.eta+' min':''):i.trend==='away'?' \u00b7 moving away':i.trend==='still'?' \u00b7 not moving':' \u00b7 checking direction\u2026'),row);m.style.cssText='font-size:15px;opacity:.8';
+    });
+   }
+   extraTimer=setTimeout(tick,20000);
+  });
+ }
+ tick();
+}
 function openMode(k,list){
  if(busy||timer)cancel();var gen=++extraGeneration;clearTimeout(extraTimer);
  document.documentElement.classList.add('show-extra');extra.hidden=false;extra.textContent='';
@@ -1827,6 +1868,7 @@ function openMode(k,list){
   ['tripBtn','displayTripLink','homeBtn','displayHomeBtn'].forEach(function(id){if($(id))$(id).href='trip.html?mode=world'+(id.toLowerCase().indexOf('home')>=0?'&home=1':'');});
   el('h1',k+' nearby',extra);
   el('p','Map only · Select a stop to open Google Maps',extra);
+  if(k==='Buses'&&lastGeo)liveBusPanel(extra,list,gen);
   list.forEach(function(r){var a=el('a',r.name+' · '+distLabel(r.d)+' ↗',extra);a.href=r.href;a.target='_blank';a.rel='noopener';});
   var credit=el('a','© OpenStreetMap contributors',extra);credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener';return;
  }
