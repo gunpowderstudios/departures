@@ -3,7 +3,20 @@
 'use strict';
 var lastBus=null,stations=[],sequence=0,from=document.getElementById('from'),to=document.getElementById('to'),status=document.getElementById('status'),results=document.getElementById('results'),find=document.getElementById('find');
 function el(tag,cls,value,parent){var n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;if(parent)parent.appendChild(n);return n;}
-function request(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=25000;x.onload=function(){var data;try{data=JSON.parse(x.responseText);}catch(e){cb(new Error('Invalid response from the rail service.'));return;}if((x.status<200||x.status>=300)&&!(x.status===300&&url.indexOf('https://api.tfl.gov.uk/Journey/')===0)){cb(new Error((data.error&&typeof data.error.message==='string')?data.error.message:(typeof data.message==='string'?data.message:'Rail service unavailable ('+x.status+').')));return;}cb(null,data);};x.onerror=x.ontimeout=function(){cb(new Error('Could not reach the rail service. Please try again.'));};x.send();}
+/* Offline memory: the last planned journeys are kept on this device. If there is no signal, the same search shows them again, marked as saved. */
+var PLAN_KEY='tt-plan-offline-v1';
+function planCacheable(url){return /^https:\/\/api\.traini\.ac\/v1\/journey\//.test(url)||/^https:\/\/api\.tfl\.gov\.uk\/Journey\/JourneyResults\//.test(url);}
+function planRead(){try{var o=JSON.parse(localStorage.getItem(PLAN_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function planSave(url,text){if(!planCacheable(url)||!text||text.length>250000)return;try{var o=planRead();o[url]={t:Date.now(),d:text};Object.keys(o).sort(function(a,b){return o[b].t-o[a].t;}).slice(8).forEach(function(k){delete o[k];});localStorage.setItem(PLAN_KEY,JSON.stringify(o));}catch(e){}}
+function planServe(url,cb){
+ if(!planCacheable(url))return false;var hit=planRead()[url];if(!hit||Date.now()-hit.t>24*3600000)return false;
+ var data;try{data=JSON.parse(hit.d);}catch(e){return false;}
+ cb(null,data);
+ var d=new Date(hit.t),hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+ setTimeout(function(){status.textContent='Offline. Showing journeys saved at '+hm+'. Times may have changed.';},0);
+ return true;
+}
+function request(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=25000;x.onload=function(){var data;try{data=JSON.parse(x.responseText);}catch(e){cb(new Error('Invalid response from the rail service.'));return;}if((x.status<200||x.status>=300)&&!(x.status===300&&url.indexOf('https://api.tfl.gov.uk/Journey/')===0)){cb(new Error((data.error&&typeof data.error.message==='string')?data.error.message:(typeof data.message==='string'?data.message:'Rail service unavailable ('+x.status+').')));return;}planSave(url,x.responseText);cb(null,data);};x.onerror=x.ontimeout=function(){if(planServe(url,cb))return;cb(new Error('Could not reach the rail service. Please try again.'));};x.send();}
 function query(key){var q=location.search.slice(1).split('&');for(var i=0;i<q.length;i++){var p=q[i].split('=');if(p[0]===key){try{return decodeURIComponent((p[1]||'').replace(/\+/g,' '));}catch(e){return '';}}}return '';}
 function findStation(v){v=v.trim().toLowerCase();for(var i=0;i<stations.length;i++){var r=stations[i];if(r.crsCode.toLowerCase()===v||r.stationName.toLowerCase()===v)return r;}return null;}
 function setStation(input,v){var r=findStation(v);input.value=r?r.stationName:v;input.setAttribute('data-code',r?r.crsCode:'');}
@@ -162,16 +175,25 @@ function nearestStation(a){
  stations.forEach(function(r){var la=Number(r.lat),lo=Number(r.long);if(!isFinite(la)||!isFinite(lo))return;var d=km(lat,lon,la,lo);if(d<bd){bd=d;best=r;}});
  return best?{st:best,km:bd}:null;
 }
-/* The start is too remote for the journey planner: say so kindly, and help with getting to the nearest station. */
-function startNote(v){
- var m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(v.from)||[],lat=Number(m[1]),lon=Number(m[2]),st=v.st;
- var box=el('div','long-walk');
- el('span','',(v.fromName||'Your start point')+' is about '+(v.km<10?v.km.toFixed(1):Math.round(v.km))+' km from the nearest station, '+st.stationName+', so these journeys start there. You will need a lift or a taxi for that first part: ',box);
- function link(text,href){var a=el('a','',text,box);a.href=href;a.target='_blank';a.rel='noopener';box.appendChild(document.createTextNode(' '));}
- link('Driving directions','https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(v.from)+'&destination='+encodeURIComponent(st.lat+','+st.long));
- link('Find a taxi nearby','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('taxi near '+v.from));
- if(isFinite(lat)&&isFinite(lon))localCabs(lat,lon,box);
- results.insertBefore(box,results.firstChild);
+/* A start or an end that is too remote for the journey planner: use the nearest station instead and say so kindly. */
+function remoteFallback(a,b){
+ var sa=nearestStation(a),sb=nearestStation(b),start=sa&&sa.km>1.5?{from:a,fromName:bFrom.value.trim(),st:sa.st,km:sa.km}:null,end=sb&&sb.km>1.5?{to:b,toName:bTo.value.trim(),st:sb.st,km:sb.km}:null;
+ if(!start&&!end)return null;
+ return {a:start?start.st.lat+','+start.st.long:a,b:end?end.st.lat+','+end.st.long:b,start:start,end:end};
+}
+function remoteNotes(v){
+ var first=null;
+ [['end',v.end],['start',v.start]].forEach(function(p){
+  var which=p[0],x=p[1];if(!x)return;
+  var place=which==='start'?(x.fromName||'Your start point'):(x.toName||'Your destination'),pt=which==='start'?x.from:x.to,m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(pt)||[],lat=Number(m[1]),lon=Number(m[2]),st=x.st,stPt=st.lat+','+st.long;
+  var box=el('div','long-walk');
+  el('span','',place+' is about '+(x.km<10?x.km.toFixed(1):Math.round(x.km))+' km from the nearest station, '+st.stationName+', so '+(which==='start'?'these journeys start there. You will need a lift or a taxi for that first part: ':'these journeys end there. You will need a lift or a taxi for the last part: '),box);
+  function link(text,href){var a=el('a','',text,box);a.href=href;a.target='_blank';a.rel='noopener';box.appendChild(document.createTextNode(' '));}
+  link('Driving directions','https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(which==='start'?pt:stPt)+'&destination='+encodeURIComponent(which==='start'?stPt:pt));
+  link('Find a taxi nearby','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('taxi near '+pt));
+  if(isFinite(lat)&&isFinite(lon))localCabs(lat,lon,box);
+  results.insertBefore(box,results.firstChild);
+ });
 }
 function longWalkNote(l,n){
  var dp=l.departurePoint||{},ap=l.arrivalPoint||{},to=(isFinite(ap.lat)&&isFinite(ap.lon))?ap.lat+','+ap.lon:name(ap),from=(isFinite(dp.lat)&&isFinite(dp.lon))?dp.lat+','+dp.lon:name(dp);
@@ -232,7 +254,7 @@ function renderBusJourney(j,idx,total){
   if(walk&&typeof l.duration==='number'&&l.duration>=30)longWalkNote(l,n);
  });
 }
-function searchBusNow(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var viaNow=viaRun;viaRun=false;if(!viaNow)viaOverride=null;if(viaNow&&viaOverride)a=viaOverride.a;var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');lastBus={a:a,b:b,mixed:mixed,fromName:bFrom.value.trim(),toName:bTo.value.trim(),gps:!!busCoords};request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){if(!viaNow&&mixed){var ns=nearestStation(a);if(ns&&ns.km>1.5){viaOverride={a:ns.st.lat+','+ns.st.long,from:a,fromName:bFrom.value.trim(),st:ns.st,km:ns.km};viaRun=true;status.textContent='Nothing near the start point, so looking for trains from the nearest station…';searchBusNow();return;}}status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.sort(function(a,b){return new Date(a.arrivalDateTime)-new Date(b.arrivalDateTime)||(a.duration||0)-(b.duration||0);});valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});if(viaNow&&viaOverride)startNote(viaOverride);if(window.__thermosRow)window.__thermosRow('any');return;}}
+function searchBusNow(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var viaNow=viaRun;viaRun=false;if(!viaNow)viaOverride=null;if(viaNow&&viaOverride){a=viaOverride.a;b=viaOverride.b;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');lastBus={a:a,b:b,mixed:mixed,fromName:bFrom.value.trim(),toName:bTo.value.trim(),gps:!!busCoords};request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){if(!viaNow&&mixed){var fb=remoteFallback(a,b);if(fb){viaOverride=fb;viaRun=true;status.textContent='Nothing right next to '+(fb.start&&fb.end?'the start or the end':fb.start?'the start point':'the destination')+', so planning to and from the nearest stations…';searchBusNow();return;}}status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.sort(function(a,b){return new Date(a.arrivalDateTime)-new Date(b.arrivalDateTime)||(a.duration||0)-(b.duration||0);});valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});if(viaNow&&viaOverride)remoteNotes(viaOverride);if(window.__thermosRow)window.__thermosRow('any');return;}}
 if(data&&choosePlaces(data,a,b)){status.textContent='Choose the matching place.';return;}status.textContent='No matching TfL journeys found. Try a national planner.';nationalLinks(a,b);});}
 
 /* Typed names (for example copied over from the Trains tab) are turned into a TfL place id before the journey search, so TfL never has to guess and offer a list of unrelated places. */
