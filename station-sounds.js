@@ -105,7 +105,7 @@ document.addEventListener('click',function(e){
  }
  unlock(false);
 },true);
-// First visit: the first tap plays the welcome chimes once, so new visitors hear what the board sounds like.
+// First visit: the first tap plays the ding and two key taps once, so new visitors hear what the board sounds like.
 // Browsers only allow sound after a tap, so it cannot play on load. Quiet hours are respected.
 (function(){
  var flag='trainspot-welcome-sound-v1';
@@ -116,7 +116,10 @@ document.addEventListener('click',function(e){
   var hour=new Date().getHours();
   if(pref.style==='off'||pref.volume<=0||(pref.quiet&&(hour>=21||hour<6)))return;
   var t=e&&e.target;while(t&&t!==document){if(['headerSound','displaySoundIcon','soundBtn','displaySound','soundTest','soundStyle'].indexOf(t.id)>=0)return;t=t.parentNode;}
-  setTimeout(function(){unlock(true);},60);
+  // The ding, then a key tap and a space-bar tap.
+  [['station-chime.mp3',0],['retro-key.wav',650],['retro-space.wav',900]].forEach(function(x){
+   setTimeout(function(){try{var a=new Audio(x[0]);a.volume=Math.max(0,Math.min(1,pref.volume/100*(x[1]?1.4:1)));var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(err){}},x[1]);
+  });
  }
  document.addEventListener('click',first,true);document.addEventListener('keydown',first,true);
 })();
