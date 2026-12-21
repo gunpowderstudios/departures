@@ -145,7 +145,35 @@ function longWalkNote(l,n){
  function link(text,href){var a=el('a','',text,box);a.href=href;a.target='_blank';a.rel='noopener';box.appendChild(document.createTextNode(' '));}
  link('Driving directions','https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to));
  link('Find a taxi nearby','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('taxi near '+from));
+ if(isFinite(dp.lat)&&isFinite(dp.lon))localCabs(Number(dp.lat),Number(dp.lon),box);
 }
+/* Local cab firms with a phone number, from OpenStreetMap. Looks within 8 km, then 16 km (about 10 miles). Rounded coordinates are shared with Overpass. */
+var cabCache={};
+function localCabs(lat,lon,box){
+ var line=el('div','cab-line','Looking for local cab firms…',box),key=lat.toFixed(2)+','+lon.toFixed(2);
+ function show(list){
+  line.textContent='';
+  if(!list.length){line.textContent='No cab firm with a phone number is mapped near here, so the taxi search above is your best bet.';return;}
+  el('div','','Local cab firms (phone numbers come from OpenStreetMap, so check before relying on them):',line);
+  list.forEach(function(c){var d=el('div','cab',undefined,line);d.appendChild(document.createTextNode(c.name+' · '+(c.km<10?c.km.toFixed(1):Math.round(c.km))+' km · '));var a=el('a','',c.phone,d);a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');});
+ }
+ if(cabCache[key]){show(cabCache[key]);return;}
+ function go(i){
+  var R=[8000,16000][i],area='(around:'+R+','+lat.toFixed(3)+','+lon.toFixed(3)+')',ph='[~"^(contact:)?(phone|mobile)$"~"."]';
+  var q='[out:json][timeout:15];('+['[amenity=taxi]','[office=taxi]','[shop=taxi]'].map(function(f){return 'nwr'+f+ph+area+';';}).join('')+');out center 40;';
+  var x=new XMLHttpRequest();x.open('GET','https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),true);x.timeout=20000;
+  x.onload=function(){
+   var data;try{data=JSON.parse(x.responseText);}catch(e){line.textContent='Could not look up cab firms just now.';return;}
+   var out=(data.elements||[]).map(function(e){var t=e.tags||{},p=e.center||e,phone=t.phone||t['contact:phone']||t.mobile||t['contact:mobile']||'';return {name:t.name||t.operator||'Taxi',phone:String(phone).split(';')[0].trim(),km:km(lat,lon,p.lat,p.lon)};}).filter(function(c){return c.phone&&isFinite(c.km)&&c.km<=R/1000;}).sort(function(a,b){return a.km-b.km;});
+   var seen={};out=out.filter(function(c){var k=c.phone.replace(/\s/g,'');if(seen[k])return false;seen[k]=1;return true;}).slice(0,3);
+   if(!out.length&&i<1){line.textContent='Nothing close. Looking a bit further…';go(i+1);return;}
+   cabCache[key]=out;show(out);
+  };
+  x.onerror=x.ontimeout=function(){line.textContent='Could not look up cab firms just now.';};x.send();
+ }
+ go(0);
+}
+function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2),z=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 12742*Math.asin(Math.sqrt(Math.min(1,z)));}
 var MODE_LABELS={walking:'Walk',bus:'Bus','public-bus':'Bus',tube:'Tube',tram:'Tram',dlr:'DLR',overground:'Overground','national-rail':'Train','river-bus':'River bus','elizabeth-line':'Elizabeth line','cable-car':'Cable car',coach:'Coach',ferry:'Ferry'};
 function modeLabel(l){var m=l.mode||{};return MODE_LABELS[m.id]||m.name||m.id||'Ride';}
 function renderBusJourney(j,idx,total){
