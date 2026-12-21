@@ -63,7 +63,7 @@ h1,h2,p{margin:0}h1{font:normal 42px LED,monospace;letter-spacing:1px;margin:28p
 <section class="panel home-panel" aria-label="Home journey">
 <div class="home-top"><button class="primary" type="button" id="takeHome">⌂ Get me home</button><div class="home-detail"><strong id="homeStationLabel">Set your home postcode</strong><span class="small" id="homePostcodeLabel">Find your way home from your location.</span></div><button class="home-edit" type="button" id="editHome" aria-expanded="false" aria-controls="homeForm">Set home</button></div>
 <form id="homeForm" class="home-form" hidden><div class="home-fields"><div class="field"><label for="homePostcode">Home postcode</label><input id="homePostcode" type="text" placeholder="e.g. SW1A 1AA" autocapitalize="characters" autocomplete="postal-code" required></div><button type="submit" id="lookupHome">Find home stations</button></div>
-<div class="home-stations" id="homeStations" hidden><label for="homeStation">Choose your preferred home station</label><select id="homeStation"></select><button class="primary" id="saveHome" type="button">Save home</button></div>
+<div class="home-stations" id="homeStations" hidden><label for="homeStation">Choose your preferred home station</label><select id="homeStation"></select><label for="homeRoad">Your road (optional)</label><select id="homeRoad"></select><button class="primary" id="saveHome" type="button">Save home</button></div>
 <p class="hint">Your postcode and chosen station are saved on this device. Postcode lookup and suggestions as you type use Postcodes.io, and London stop suggestions use TfL, and place-name suggestions (towns, villages, lodges) use OpenStreetMap’s Photon search, which sees what you type. For public transport planning, your selected start and destination are shared with the journey provider.</p><button id="clearHome" type="button" hidden>Forget home</button></form>
 <p id="homeStatus" class="hint home-note" role="status" aria-live="polite" hidden></p>
 </section>
@@ -79,6 +79,6 @@ h1,h2,p{margin:0}h1{font:normal 42px LED,monospace;letter-spacing:1px;margin:28p
 <p class="example" id="railSave"><button id="saveTrip" type="button">☆ Add to My Thermos</button> <span class="hint" id="saveMsg" role="status" aria-live="polite"></span></p>
 </form>
 <section aria-label="Journey results"><p id="status" role="status" aria-live="polite"></p><div id="results"></div></section>
-<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/">© 2026 Gunpowder Studios Ltd</a><span class="version">v1.13.61</span></footer>
+<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/">© 2026 Gunpowder Studios Ltd</a><span class="version">v1.13.62</span></footer>
 </main><script src="feeds.js?v=1.0.0"></script><script src="share.js?v=1.0.0"></script>
-<script src="trip.js?v=1.13.61"></script></body></html>
+<script src="trip.js?v=1.13.62"></script></body></html>
