@@ -33,14 +33,14 @@ document.getElementById('example').onclick=function(){setStation(from,'Norwood J
 
 /* Saved home is browser-only. The postcode is sent to Postcodes.io for lookup,
    and only station codes are sent to the journey API. GPS stays on-device. */
-var homeKey='trainspot-home-v1',home=null,homeCandidates=[],lookupId=0,homeTripId=0,homeBusy=false;
+var homeKey='trainspot-home-v1',home=null,homeCandidates=[],lookupId=0,homeTripId=0,homeBusy=false,placeChoice=null;
 function byId(id){return document.getElementById(id);}
 var homeForm=byId('homeForm'),homePc=byId('homePostcode'),homeSelect=byId('homeStation'),homeStatus=byId('homeStatus'),takeHome=byId('takeHome');
 try{var stored=JSON.parse(localStorage.getItem(homeKey)||'null');if(stored&&typeof stored.postcode==='string'&&typeof stored.code==='string'&&typeof stored.name==='string')home=stored;}catch(e){}
 function homeMessage(msg){homeStatus.textContent=msg;homeStatus.hidden=!msg;}
-function homeUI(){byId('homeStationLabel').textContent=home?home.name:'Set your home postcode';byId('homePostcodeLabel').textContent=home?(home.road?home.road+', ':'')+home.postcode:'Find your way home from your location.';byId('editHome').textContent=home?'Change home':'Set home';byId('clearHome').hidden=!home;}
-function showHome(open){homeForm.hidden=!open;byId('editHome').setAttribute('aria-expanded',String(open));invalidateLookup();if(open){homePc.value=home?home.postcode:'';homePc.focus();}}
-function invalidateLookup(){lookupId++;homeCandidates=[];byId('homeStations').hidden=true;byId('lookupHome').disabled=false;homeSelect.textContent='';byId('homeRoad').textContent='';}
+function homeUI(){byId('homeStationLabel').textContent=home?home.name:'Set your home';byId('homePostcodeLabel').textContent=home?(home.label||((home.road?home.road+', ':'')+home.postcode)):'Find your way home from your location.';byId('editHome').textContent=home?'Change home':'Set home';byId('clearHome').hidden=!home;}
+function showHome(open){homeForm.hidden=!open;byId('editHome').setAttribute('aria-expanded',String(open));invalidateLookup();if(open){homePc.value=home?(home.label||home.postcode):'';homePc.focus();}}
+function invalidateLookup(){lookupId++;homeCandidates=[];byId('homeStations').hidden=true;byId('lookupHome').disabled=false;homeSelect.textContent='';byId('homeRoad').textContent='';placeChoice=null;var hp=byId('homePlaces');hp.hidden=true;hp.textContent='';}
 function stopHomeTrip(){homeTripId++;homeBusy=false;takeHome.disabled=false;}
 function distance(lat,lon,a,b){var r=Math.PI/180,x=Math.sin((a-lat)*r/2),y=Math.sin((b-lon)*r/2),h=x*x+Math.cos(lat*r)*Math.cos(a*r)*y*y;return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));}
 function nearest(lat,lon,n){return stations.filter(function(s){return typeof s.lat==='number'&&typeof s.long==='number'&&isFinite(s.lat)&&isFinite(s.long);}).map(function(s){return {code:s.crsCode,name:s.stationName,km:distance(lat,lon,s.lat,s.long)};}).sort(function(a,b){return a.km-b.km;}).slice(0,n);}
@@ -56,12 +56,37 @@ function loadRoads(lat,lon,pc){
   if(roads.length&&home&&home.postcode===pc&&home.road)sel.value=home.road;else if(roads.length)sel.value=roads[0].name;
  });
 }
+function homeStationsFor(lat,lon){
+ homeCandidates=nearest(lat,lon,5);
+ if(!homeCandidates.length||homeCandidates[0].km>40){homeMessage('No nearby Great Britain railway station found.');return false;}
+ homeSelect.textContent='';homeCandidates.forEach(function(s){var o=el('option','',s.name+' \u00b7 '+s.km.toFixed(1)+' km away',homeSelect);o.value=s.code;});
+ byId('homeStations').hidden=false;homeMessage('Choose the station you would normally use. Distances are straight-line.');return true;
+}
+function homePlaceLookup(q){
+ if(q.length<3){homeMessage('Enter a postcode, or a road, village or place name.');return;}
+ var id=lookupId;byId('lookupHome').disabled=true;homeMessage('Looking for that place\u2026');
+ request('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lang=en&bbox=-9,49.8,2.1,61',function(err,data){
+  if(id!==lookupId)return;byId('lookupHome').disabled=false;
+  var out=[];if(!err&&data&&Array.isArray(data.features))data.features.forEach(function(f){
+   var p=f.properties||{},g=(f.geometry||{}).coordinates;if(!p.name||!g||!isFinite(g[0])||!isFinite(g[1]))return;
+   var where=[p.city||p.locality||p.district,p.county||p.state].filter(function(x,i,a){return x&&x!==p.name&&a.indexOf(x)===i;}).slice(0,2).join(', ');
+   var label=p.name+(where?', '+where:'');if(out.some(function(o){return o.label===label;}))return;
+   out.push({label:label,lat:Number(g[1]),lon:Number(g[0])});
+  });
+  if(!out.length){homeMessage('Could not find that place. Try a postcode, or a nearby town or road.');return;}
+  var box=byId('homePlaces');box.textContent='';
+  out.slice(0,5).forEach(function(o){var b=el('button','k-place',undefined,box);b.type='button';el('span','sg-name',o.label,b);
+   b.onclick=function(){box.hidden=true;box.textContent='';homePc.value=o.label;placeChoice={label:o.label,ll:o.lat.toFixed(5)+','+o.lon.toFixed(5)};byId('homeRoad').hidden=true;var rl=document.querySelector('label[for="homeRoad"]');if(rl)rl.hidden=true;if(!homeStationsFor(o.lat,o.lon))placeChoice=null;};
+  });
+  box.hidden=false;homeMessage('Pick your place from the list.');
+ });
+}
 byId('editHome').onclick=function(){stopHomeTrip();if(homeForm.hidden)homeMessage('');showHome(homeForm.hidden);};
 homePc.addEventListener('input',function(){invalidateLookup();homeMessage('');});
-homeForm.onsubmit=function(e){e.preventDefault();invalidateLookup();var pc=normalPostcode(homePc.value);if(!pc){homeMessage('Enter a full UK postcode, including the last three characters.');return;}if(!stations.length){homeMessage('Station list is not available yet. Please try again or reload the page.');return;}homePc.value=pc;var id=lookupId;byId('lookupHome').disabled=true;homeMessage('Finding stations near your home…');request('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc),function(err,data){if(id!==lookupId)return;byId('lookupHome').disabled=false;var r=data&&data.result;if(err||!r||!isFinite(r.latitude)||!isFinite(r.longitude)||r.latitude===null||r.longitude===null){homeMessage('Could not find that postcode. Check it and try again.');return;}homeCandidates=nearest(Number(r.latitude),Number(r.longitude),5);if(!homeCandidates.length||homeCandidates[0].km>40){homeMessage('No nearby Great Britain railway station found.');return;}homeCandidates.forEach(function(s){var o=el('option','',s.name+' · '+s.km.toFixed(1)+' km away',homeSelect);o.value=s.code;});if(home&&home.postcode===pc&&homeCandidates.some(function(s){return s.code===home.code;}))homeSelect.value=home.code;byId('homeStations').hidden=false;loadRoads(Number(r.latitude),Number(r.longitude),pc);homeMessage('Choose the station you would normally use. Distances are straight-line.');});};
-byId('saveHome').onclick=function(){var pc=normalPostcode(homePc.value),s=homeCandidates.filter(function(x){return x.code===homeSelect.value;})[0];if(!pc||!s)return;home={postcode:pc,code:s.code,name:s.name};var rd=byId('homeRoad').value;if(rd)home.road=rd;var saved=true;try{localStorage.setItem(homeKey,JSON.stringify(home));}catch(e){saved=false;}showHome(false);homeUI();homeMessage(saved?'Home saved. Tap Get me home when you’re out.':'Home set for this session only; browser storage is unavailable.');};
+homeForm.onsubmit=function(e){e.preventDefault();invalidateLookup();var pc=normalPostcode(homePc.value);if(!stations.length){homeMessage('Station list is not available yet. Please try again or reload the page.');return;}if(!pc){homePlaceLookup(homePc.value.trim());return;}byId('homeRoad').hidden=false;var rl0=document.querySelector('label[for="homeRoad"]');if(rl0)rl0.hidden=false;homePc.value=pc;var id=lookupId;byId('lookupHome').disabled=true;homeMessage('Finding stations near your home…');request('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc),function(err,data){if(id!==lookupId)return;byId('lookupHome').disabled=false;var r=data&&data.result;if(err||!r||!isFinite(r.latitude)||!isFinite(r.longitude)||r.latitude===null||r.longitude===null){homeMessage('Could not find that postcode. Check it and try again.');return;}homeCandidates=nearest(Number(r.latitude),Number(r.longitude),5);if(!homeCandidates.length||homeCandidates[0].km>40){homeMessage('No nearby Great Britain railway station found.');return;}homeCandidates.forEach(function(s){var o=el('option','',s.name+' · '+s.km.toFixed(1)+' km away',homeSelect);o.value=s.code;});if(home&&home.postcode===pc&&homeCandidates.some(function(s){return s.code===home.code;}))homeSelect.value=home.code;byId('homeStations').hidden=false;loadRoads(Number(r.latitude),Number(r.longitude),pc);homeMessage('Choose the station you would normally use. Distances are straight-line.');});};
+byId('saveHome').onclick=function(){var pc=normalPostcode(homePc.value),s=homeCandidates.filter(function(x){return x.code===homeSelect.value;})[0];if(!s||(!pc&&!placeChoice))return;if(pc){home={postcode:pc,code:s.code,name:s.name};var rd=byId('homeRoad').value;if(rd)home.road=rd;}else{home={postcode:'',label:placeChoice.label,ll:placeChoice.ll,code:s.code,name:s.name};}var saved=true;try{localStorage.setItem(homeKey,JSON.stringify(home));}catch(e){saved=false;}showHome(false);homeUI();homeMessage(saved?'Home saved. Tap Get me home when you’re out.':'Home set for this session only; browser storage is unavailable.');};
 byId('clearHome').onclick=function(){stopHomeTrip();try{localStorage.removeItem(homeKey);}catch(e){}home=null;homeUI();showHome(false);homeMessage('Home cleared.');};
-takeHome.onclick=function(){if(plannerMode==='world'&&home){byId('worldFrom').value='';byId('worldTo').value=home.postcode+', UK';homeMessage('Home destination set. Open transit directions to check available routes.');return;}if(plannerMode!=='world'&&home){homeRoute();return;}if(!home){showHome(true);homeMessage('Enter your postcode to set your home station.');return;}if(homeBusy)return;var id=++homeTripId;homeBusy=true;takeHome.disabled=true;
+takeHome.onclick=function(){if(plannerMode==='world'&&home){byId('worldFrom').value='';byId('worldTo').value=(home.label||home.postcode)+', UK';homeMessage('Home destination set. Open transit directions to check available routes.');return;}if(plannerMode!=='world'&&home){homeRoute();return;}if(!home){showHome(true);homeMessage('Enter your postcode to set your home station.');return;}if(homeBusy)return;var id=++homeTripId;homeBusy=true;takeHome.disabled=true;
 showHome(false);sequence++;find.disabled=false;results.textContent='';status.textContent='';setStation(to,home.code);if(!findStation(home.code)){to.value=home.name;to.setAttribute('data-code',home.code);}hide(to);document.getElementById('time').value='';document.getElementById('changes').value='3';homeMessage('Finding your nearest station…');
 function finish(msg){if(id!==homeTripId)return false;stopHomeTrip();homeMessage(msg);return true;}
 function fallback(){finish('Home destination set to '+home.name+'. Location unavailable — choose your From station, then tap Find journeys.');}
@@ -170,7 +195,7 @@ document.addEventListener('click',function(e){[bFrom,bTo].forEach(function(input
 function locateBus(then){stopHomeTrip();var id=++homeTripId;homeBusy=true;takeHome.disabled=true;byId('busLocate').disabled=true;homeMessage('Finding your location…');function finish(ok){if(id!==homeTripId){byId('busLocate').disabled=false;return;}stopHomeTrip();byId('busLocate').disabled=false;homeMessage(ok?'Starting from your current location.':'Location unavailable. Enter a starting stop, place or postcode.');if(ok&&then)then();}
 if(!navigator.geolocation){finish(false);return;}try{navigator.geolocation.getCurrentPosition(function(p){if(id!==homeTripId){byId('busLocate').disabled=false;return;}var c=p.coords;if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)||c.accuracy>1500){finish(false);return;}busCoords=c.latitude.toFixed(5)+','+c.longitude.toFixed(5);busFromChoice='';bFrom.value='Current location';finish(true);},function(){finish(false);},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});}catch(e){finish(false);}}
 byId('busLocate').onclick=function(){locateBus(null);};
-function getBusHome(){showHome(false);sequence++;find.disabled=false;results.textContent='';status.textContent='';bTo.value=home.postcode;busToChoice='';byId('time').value='';locateBus(searchBus);}
+function getBusHome(){showHome(false);sequence++;find.disabled=false;results.textContent='';status.textContent='';bTo.value=home.label||home.postcode;busToChoice=home.ll||'';byId('time').value='';locateBus(searchBus);}
 function routeLink(parent,label,url){var a=el('a','bus-result-link',label,parent);a.href=url;a.target='_blank';a.rel='noopener noreferrer';}
 function nationalLinks(a,b,caption){var box=el('div','journey',undefined,results);el('h2','',caption||'Public transport across Great Britain',box);el('p','hint','Traveline covers Great Britain. Maps opens your public transport journey with both places filled in.',box);routeLink(box,'Open Traveline','https://www.traveline.info/');routeLink(box,'Open journey in Maps','https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(b)+'&travelmode=transit');}
 function busTime(v){return typeof v==='string'&&/T\d\d:\d\d/.test(v)?v.split('T')[1].slice(0,5):ukTime(v);}
@@ -319,7 +344,7 @@ function homeRoute(){
  try{navigator.geolocation.getCurrentPosition(function(p){
   takeHome.disabled=false;if(id!==sequence)return;
   var c=p.coords;if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)||c.accuracy>1500){fail();return;}
-  var a=c.latitude.toFixed(5)+','+c.longitude.toFixed(5),b=home.postcode;
+  var a=c.latitude.toFixed(5)+','+c.longitude.toFixed(5),b=home.ll||home.postcode;
   status.textContent='Finding the best way home…';
   request('https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing',function(err,data){
    if(id!==sequence)return;
