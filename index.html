@@ -610,7 +610,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
 @media(max-width:850px){html body main header .top-tabs.has-extra{order:10!important;width:100%!important;flex:1 1 100%!important;margin:0;gap:5px;flex-wrap:wrap}html body main header .top-tabs.has-extra button{flex:1 0 auto!important} .near-row{gap:6px}}
 @media(max-width:850px){html:not(.display-mode) body main header.wide-nav{flex-wrap:wrap!important}html:not(.display-mode) body main header.wide-nav .top-tabs{grid-column:1/-1!important;grid-row:2!important}}
 
-/* Phone header: one clear layout (v1.13.29). Row 1 brand, LIVE, cog. Row 2 Trains/Buses. Row 3 trip, home, location, sound. */
+/* Phone header: one clear layout (v1.13.30). Row 1 brand, LIVE, cog. Row 2 Trains/Buses. Row 3 trip, home, location, sound. */
 @media(max-width:700px){
  html:not(.display-mode) header>*{grid-area:auto!important;justify-self:auto!important;position:static!important;transform:none!important}
  html:not(.display-mode) header{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;padding:0 0 10px;min-height:0}
@@ -638,7 +638,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
  html:not(.display-mode) header .train-icon{flex-basis:30px;width:30px;height:30px}
 }
 
-/* Phones (v1.13.29): departures as a compact list, and a two-row display-mode bar. */
+/* Phones (v1.13.30): departures as a compact list, and a two-row display-mode bar. */
 @media(max-width:700px){
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row{grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 12px;margin-bottom:6px;align-items:baseline}
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row td{font-size:19px}
@@ -694,7 +694,7 @@ body.retro #board .service-row td,body.retro #nextTime{font-family:"Trainspot LE
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh times ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.29</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.30</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -706,7 +706,7 @@ body.retro #board .service-row td,body.retro #nextTime{font-family:"Trainspot LE
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="about-link"><a href="about.html">About</a></p>
-<div class="version-stamp" aria-label="App version">v1.13.29</div>
+<div class="version-stamp" aria-label="App version">v1.13.30</div>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -767,7 +767,7 @@ if(network!=='gb'){returningUser=true;document.documentElement.classList.add('in
 if(!Array.isArray(config.railFavourites)||!config.railFavourites.length)config.railFavourites=defaultStations;if(!Array.isArray(config.busRoutes))config.busRoutes=defaultRoutes;if(!config.busStopIds||typeof config.busStopIds!=='object')config.busStopIds={};if(config.busRoutes.indexOf(config.busRoute)<0)config.busRoute=config.busRoutes[0]||'';
 config.theme='retro';
 if([4,6,8,10].indexOf(Number(config.count))<0)config.count=8;config.count=Number(config.count);
-var mode='train',rows=[],page=0,lastUpdate=0,goodFeed=false,busy=false,timer=null,requests=[],token=0,backoff=30,retryUntil=0,lastAttempt=0,stationName='',destinationName='',stopCache={},directionCache={},activeStops=[],bothDirections=false,busName='',defaultStops={'410':'Cypress Road','468':'Wharncliffe Gardens','196':'Wharncliffe Gardens'};
+var degraded=0,mode='train',rows=[],page=0,lastUpdate=0,goodFeed=false,busy=false,timer=null,requests=[],token=0,backoff=30,retryUntil=0,lastAttempt=0,stationName='',destinationName='',stopCache={},directionCache={},activeStops=[],bothDirections=false,busName='',defaultStops={'410':'Cypress Road','468':'Wharncliffe Gardens','196':'Wharncliffe Gardens'};
 var travelActive=false,travelHome=null,travelTimer=null,travelGeneration=0,travelLast=null,travelBusy=false,travelApplied=false,travelMessage='';
 // Follow location on every supported device unless explicitly switched off.
 var travelPrefKey=storageKey+'-travel',travelDefault=network==='gb';
@@ -1063,7 +1063,7 @@ function cancel(){++token;clearTimeout(timer);requests.forEach(function(x){try{x
 function schedule(delay){clearTimeout(timer);timer=setTimeout(function(){if(!document.hidden)load(false);else schedule(30);},delay*1000);}
 function finish(){busy=false;requests=[];$('refreshBtn').disabled=false;}
 function fail(msg,seconds){finish();goodFeed=false;backoff=Math.min(300,Math.max(60,backoff*2));var delay=Math.max(seconds||0,backoff);retryUntil=Date.now()+delay*1000;connection(lastUpdate?'Offline · last known':'Offline','error');warning(msg+' Retrying automatically.');if(!lastUpdate)notice(msg+' — try another station or stop, or check the operator website.');tick();schedule(delay);}
-function success(nextRows,feed,detail){var retroNew=newRetroRows(nextRows,feed),hasTyping=Object.keys(retroNew).length>0,soundEvent='';if(window.TrainspotSounds){try{soundEvent=window.TrainspotSounds.update(mode,mode==='bus'?nextRows.filter(function(d){return !d.scheduled;}):nextRows,{fresh:feed,continuous:!!hasFresh(),hour:Number(ukParts(new Date())[0]),count:pageSize(),now:Date.now(),typing:hasTyping})||'';}catch(e){}}finish();rows=nextRows;lastUpdate=Date.now();goodFeed=feed;backoff=30;retryUntil=0;connection(feed?(tramMode()?'Live tram arrivals':mode==='bus'?'Live bus arrivals':'Live departures'):'Limited live data',feed?'connected':'error');warning(detail||'');header();render(retroNew,soundEvent==='change'&&!hasTyping?950:120);schedule(mode==='train'?60:30);}
+function success(nextRows,feed,detail){var retroNew=newRetroRows(nextRows,feed),hasTyping=Object.keys(retroNew).length>0,soundEvent='';if(window.TrainspotSounds){try{soundEvent=window.TrainspotSounds.update(mode,mode==='bus'?nextRows.filter(function(d){return !d.scheduled;}):nextRows,{fresh:feed,continuous:!!hasFresh(),hour:Number(ukParts(new Date())[0]),count:pageSize(),now:Date.now(),typing:hasTyping})||'';}catch(e){}}finish();rows=nextRows;lastUpdate=Date.now();goodFeed=feed;backoff=30;retryUntil=0;connection(feed?(tramMode()?'Live tram arrivals':mode==='bus'?'Live bus arrivals':'Live departures'):'Limited live data',feed?'connected':'error');degraded=detail?degraded+1:0;warning(degraded>=3?detail:'');header();render(retroNew,soundEvent==='change'&&!hasTyping?950:120);schedule(mode==='train'?60:30);}
 function swissRows(data){
  return data.filter(function(j){return j.stop&&j.stop.departure;}).map(function(j){
  var stop=j.stop,planned=stop.departure,est=(stop.prognosis||{}).departure,p=(stop.prognosis||{}).platform||stop.platform;
