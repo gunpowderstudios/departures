@@ -30,7 +30,26 @@ function line(parent,j,live){
  var late=j.departs&&j.departs.estimate&&j.departs.estimate.type==='forecast'&&j.departs.estimate.at&&j.departs.scheduled&&j.departs.estimate.at!==j.departs.scheduled?' · was '+ukTime(j.departs.scheduled):'';
  el('span','th-meta'+(bad?' th-bad':''),(bad?'Cancelled · ':'')+mins(j.duration_minutes)+(ch===0?' · Direct':' · '+ch+' change'+(ch===1?'':'s'))+plat+late,row);
 }
+function btime(v){return typeof v==='string'&&/T\d\d:\d\d/.test(v)?v.split('T')[1].slice(0,5):'—';}
+function loadAny(trip,box){
+ var a=flip[trip.id]?trip.b:trip.a,b=flip[trip.id]?trip.a:trip.b,id=++reqId;box.dataset.req=String(id);
+ box.textContent='';el('p','th-note','Checking live journeys…',box);
+ var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(trip.mixed?'':'&mode=bus,walking');
+ get(url,function(err,data){
+  if(box.dataset.req!==String(id))return;box.textContent='';
+  var js=!err&&data&&Array.isArray(data.journeys)?data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length;}):[];
+  if(!js.length){el('p','th-note',err?'Could not get journeys just now.':'No journeys found right now.',box);return;}
+  js.sort(function(x,y){return new Date(x.arrivalDateTime)-new Date(y.arrivalDateTime);});
+  js.slice(0,3).forEach(function(j){
+   var row=el('div','th-row',undefined,box);el('span','th-time',btime(j.startDateTime)+' → '+btime(j.arrivalDateTime),row);
+   var rides=j.legs.filter(function(l){return (l.mode||{}).id!=='walking';}),ch=Math.max(0,rides.length-1);
+   var sum=j.legs.map(function(l){var w=(l.mode||{}).id==='walking',line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';return w?'Walk '+(l.duration||0)+'m':((l.mode&&l.mode.name||'Ride')+(line&&line.length<14?' '+line:''));}).join(' › ');
+   el('span','th-meta',mins(j.duration)+(rides.length?(ch?' · '+ch+' change'+(ch===1?'':'s'):' · Direct'):' · Walk only')+' · '+sum,row);
+  });
+ });
+}
 function load(trip,box){
+ if(trip.kind==='any'){loadAny(trip,box);return;}
  var a=flip[trip.id]?trip.to:trip.from,b=flip[trip.id]?trip.from:trip.to,id=++reqId;box.dataset.req=String(id);
  box.textContent='';el('p','th-note','Checking live journeys…',box);
  get('https://api.traini.ac/v1/journey/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+'?limit=3&max_changes=2&min_interchange_min=5',function(err,data){
@@ -53,7 +72,7 @@ function render(){
   var box=el('div','th-live',undefined,card);
   rb.onclick=function(){flip[trip.id]=!flip[trip.id];render();};
   var acts=el('div','th-actions',undefined,card);
-  var plan=el('a','trip-link th-btn','Plan this trip',acts);plan.href='trip.html?from='+encodeURIComponent(flipped?trip.to:trip.from)+'&to='+encodeURIComponent(flipped?trip.from:trip.to);
+  var plan=el('a','trip-link th-btn','Plan this trip',acts);plan.href=trip.kind==='any'?'trip.html?mode=any&origin='+encodeURIComponent(flipped?trip.toName:trip.fromName)+'&dest='+encodeURIComponent(flipped?trip.fromName:trip.toName):'trip.html?from='+encodeURIComponent(flipped?trip.to:trip.from)+'&to='+encodeURIComponent(flipped?trip.from:trip.to);
   var rm=el('button','th-btn','Remove',acts);rm.type='button';rm.onclick=function(){if(!confirm('Remove this trip from My Thermos?'))return;write(read().filter(function(x){return x.id!==trip.id;}));render();};
   load(trip,box);
  });
