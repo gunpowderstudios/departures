@@ -1,7 +1,7 @@
 /* Tim’s Timetable shell cache. Never cache live transport API responses. */
 'use strict';
-var CACHE='trainspotting-shell-v1.13.44';
-var STATIC=['./index.html','./global-board.js?v=1.13.27','./gtfs-reader.js?v=1.13.27','./bus-times.js?v=1.11.0','./trip.html','./trip.js?v=1.13.44','./manifest.webmanifest','./display.js?v=1.8.1','./thermos.js?v=1.1.0','./station-sounds.js?v=1.8.7','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./favicon.ico','./favicon-48.png','./retro-led.ttf','./retro-led-tight.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./station-bell.mp3','./station-click.wav','./station-preview.mp3','./retro-typing.mp3'];
+var CACHE='trainspotting-shell-v1.13.45';
+var STATIC=['./index.html','./global-board.js?v=1.13.27','./gtfs-reader.js?v=1.13.27','./bus-times.js?v=1.11.0','./trip.html','./trip.js?v=1.13.45','./manifest.webmanifest','./display.js?v=1.8.1','./thermos.js?v=1.1.0','./station-sounds.js?v=1.8.8','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./favicon.ico','./favicon-48.png','./retro-led.ttf','./retro-led-tight.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./station-bell.mp3','./station-click.wav','./station-preview.mp3','./retro-typing.mp3'];
 var scope=self.registration.scope;
 self.addEventListener('install',function(event){
  event.waitUntil(caches.open(CACHE).then(function(cache){
@@ -23,6 +23,13 @@ self.addEventListener('fetch',function(event){
  var navKey=new URL(path===tripPath?'./trip.html':'./index.html',scope).href;
  var staticAsset=STATIC.some(function(path){return new URL(path,scope).href===r.url;});
  if(!isNav&&!staticAsset)return;
+ // Sounds, fonts and images are the same for a whole release, so serve them straight from the cache: no waiting on the network.
+ if(staticAsset&&/\.(mp3|wav|ttf|png|ico)$/.test(path)){
+  event.respondWith(caches.match(r).then(function(cached){
+   return cached||fetch(r).then(function(response){if(response.ok){var copy=response.clone();caches.open(CACHE).then(function(c){c.put(r,copy);}).catch(function(){});}return response;});
+  }));
+  return;
+ }
  // Network first for the page, so updates arrive and live APIs always bypass the cache.
  event.respondWith(fetch(r).then(function(response){
   if(!response.ok)throw new Error('Network response '+response.status);

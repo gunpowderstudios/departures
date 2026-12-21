@@ -3,6 +3,12 @@
 'use strict';
 var storageKey='trainspot-sound-v1',pref={style:'both',lastStyle:'both',volume:35,quiet:true,ambient:false,engine:'auto'};
 var ctx=null,baseline=null,failed=false,pending=false,mediaReady=false,forceFile=false,typingActive=false,typingFile=false,typingHour=0,keyBuffers={},keyLoading=false,typingPCM={},pcmLoading=false,typingBlobUrl=null,fileAttempt=0;
+/* Preload the ding and the two key sounds as soon as the page opens, so nothing waits on the network when a train arrives. */
+var raw={},warm={},SOUND_FILES=['station-chime.mp3','retro-key.wav','retro-space.wav'];
+SOUND_FILES.forEach(function(path){
+ try{var x=new XMLHttpRequest();x.open('GET',path,true);x.responseType='arraybuffer';x.onload=function(){if(x.status===200&&x.response&&x.response.byteLength>44){raw[path]=x.response;if(path!=='station-chime.mp3'&&typeof fillPCM==='function')fillPCM();if(typeof decodeRaw==='function')decodeRaw();}};x.send();}catch(e){}
+ try{var a=new Audio();a.preload='auto';a.src=path;warm[path]=a;}catch(e){}
+});
 function el(id){return document.getElementById(id);}
 function styleOK(v){return v==='off'||v==='chime'||v==='click'||v==='both';}
 try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object'){
@@ -137,7 +143,7 @@ setInterval(ambSync,60000);
   if(!pref.ambient){try{var bg=new Audio('station-ambience.mp3'),bv=ambVol(),t0=Date.now();bg.volume=0;var bp=bg.play();if(bp&&bp.catch)bp.catch(function(){});
    var iv=setInterval(function(){var el2=(Date.now()-t0)/1000,f=el2<1?el2:el2>7?Math.max(0,(8.5-el2)/1.5):1;try{bg.volume=Math.max(0,Math.min(1,bv*f));}catch(x){}if(el2>=8.5){clearInterval(iv);try{bg.pause();}catch(x){}}},100);}catch(x){}}
   [['station-chime.mp3',0],['retro-key.wav',650],['retro-space.wav',900]].forEach(function(x){
-   setTimeout(function(){try{var a=new Audio(x[0]);a.volume=Math.max(0,Math.min(1,pref.volume/100*(x[1]?1.4:1)));var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(err){}},x[1]);
+   setTimeout(function(){try{var a=warm[x[0]]||new Audio(x[0]);try{a.currentTime=0;}catch(z){}a.volume=Math.max(0,Math.min(1,pref.volume/100*(x[1]?1.4:1)));var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(err){}},x[1]);
   });
  }
  document.addEventListener('click',first,true);document.addEventListener('keydown',first,true);
@@ -157,18 +163,30 @@ el('soundTest').onclick=function(){unlock(true);};
 el('soundEngine').onchange=function(){typingEnd();pref.engine=this.value;forceFile=false;failed=false;mediaReady=false;try{media.pause();}catch(e){}save();status();};
 document.addEventListener('visibilitychange',function(){status();});
 /* Reuse the actual Ask Reeves samples. Compatible iPads use a short loop of those clicks. */
-function loadKeys(){
- if(keyLoading||!ctx||!ctx.decodeAudioData)return;keyLoading=true;
+function keyPath(name){return name==='alert'?'station-chime.mp3':'retro-'+name+'.wav';}
+function decodeRaw(){
+ if(!ctx||!ctx.decodeAudioData)return;
  ['key','space','alert'].forEach(function(name){
-  try{var x=new XMLHttpRequest();x.open('GET',name==='alert'?'station-chime.mp3':'retro-'+name+'.wav',true);x.responseType='arraybuffer';x.onload=function(){if(x.status===200&&x.response){try{ctx.decodeAudioData(x.response,function(b){keyBuffers[name]=b;},function(){});}catch(e){}}};x.send();}catch(e){}
+  var path=keyPath(name);if(keyBuffers[name]||!raw[path]||decoding[name])return;decoding[name]=true;
+  try{ctx.decodeAudioData(raw[path].slice(0),function(b){keyBuffers[name]=b;},function(){decoding[name]=false;});}catch(e){decoding[name]=false;}
  });
 }
+var decoding={};
+function loadKeys(){
+ if(keyLoading||!ctx||!ctx.decodeAudioData)return;keyLoading=true;decoding={};
+ ['key','space','alert'].forEach(function(name){
+  var path=keyPath(name);
+  if(raw[path]){decodeRaw();return;}
+  try{var x=new XMLHttpRequest();x.open('GET',path,true);x.responseType='arraybuffer';x.onload=function(){if(x.status===200&&x.response){raw[path]=x.response;decodeRaw();}};x.send();}catch(e){}
+ });
+}
+function fillPCM(){['key','space'].forEach(function(name){var r=raw['retro-'+name+'.wav'];if(r&&!typingPCM[name]&&r.byteLength>44)typingPCM[name]=new Uint8Array(r.slice(0));});}
 /* Assemble each destination's compatible audio with the correct actual key sample
    for every character. A timed click loop remains available on older browsers. */
 function loadTypingPCM(){
- if(pcmLoading||!window.Blob||!(window.URL||window.webkitURL))return;pcmLoading=true;
+ if(pcmLoading||!window.Blob||!(window.URL||window.webkitURL))return;pcmLoading=true;fillPCM();
  ['key','space'].forEach(function(name){
-  try{var x=new XMLHttpRequest();x.open('GET','retro-'+name+'.wav',true);x.responseType='arraybuffer';
+  if(typingPCM[name])return;try{var x=new XMLHttpRequest();x.open('GET','retro-'+name+'.wav',true);x.responseType='arraybuffer';
    x.onload=function(){if(x.status===200&&x.response&&x.response.byteLength>44)typingPCM[name]=new Uint8Array(x.response);};x.send();
   }catch(e){}
  });
