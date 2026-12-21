@@ -468,7 +468,7 @@ if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.l
 (function(){
  var key='trainspot-thermos-v1';
  function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
- function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button'),function(b){b.textContent='✓ In My Thermos';});}
+ function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button'),function(b){b.classList.add('with-icon');b.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> In My Thermos';});}
  function saveAny(msg){
   var s=lastBus;if(!s){msg.textContent='Search for a journey first.';return;}
   if(s.gps){msg.textContent='Choose a start place first; your current location cannot be saved.';return;}
@@ -494,12 +494,12 @@ if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.l
  byId('saveTrip').onclick=function(){saveTrip(byId('saveMsg'));};
  window.__thermosRow=function(kind){
   if(results.querySelector('.thermos-row'))return;
-  var row=el('div','thermos-row'),b=el('button','','☆ Add to My Thermos'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
+  var row=el('div','thermos-row'),b=el('button','with-icon',''),m=el('span','hint');b.type='button';b.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3H9z"/><path d="M8 5h8a1 1 0 0 1 1 1v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1Z"/><path d="M7 11h10M7 15h10"/></svg> Add to My Thermos';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
   b.onclick=function(){saveTrip(m,kind);};
   var sh=el('button','share-btn','Share');sh.type='button';sh.insertAdjacentHTML('afterbegin',(window.__shareIcon||'')+' ');sh.title='Share this trip with a friend';row.insertBefore(sh,m);row.insertBefore(document.createTextNode(' '),m);
   sh.onclick=function(){var u=tripShareURL(kind);if(!u){m.textContent='Choose a start place first; your current location cannot be shared.';return;}window.__share(u,'Journey on Tim\u2019s Timetable','Journey: '+tripShareName(kind),m);};
   results.insertBefore(row,results.firstChild);
-  try{if(kind==='any'){if(lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b;}))b.textContent='✓ In My Thermos';}else{var fa=findStation(selected(from)),fb=findStation(selected(to));if(fa&&fb&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;}))b.textContent='✓ In My Thermos';}}catch(e){}
+  try{if(kind==='any'){if(lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b;}))b.classList.add('with-icon');b.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> In My Thermos';}else{var fa=findStation(selected(from)),fb=findStation(selected(to));if(fa&&fb&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;}))b.classList.add('with-icon');b.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> In My Thermos';}}catch(e){}
  };
 })();
 })();

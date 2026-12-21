@@ -111,7 +111,7 @@ function render(){
   var card=el('div','th-trip',undefined,body),head=el('div','th-head',undefined,card);
   var flipped=!!flip[trip.id];
   el('div','th-name',(flipped?trip.toName:trip.fromName)+' → '+(flipped?trip.fromName:trip.toName),head);
-  var rb=el('button','th-btn','⇄ Return',head);rb.type='button';rb.setAttribute('aria-label','Show the return trip');
+  var rb=el('button','th-btn with-icon','',head);rb.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg> Return';rb.type='button';rb.setAttribute('aria-label','Show the return trip');
   card.setAttribute('data-id',trip.id);var st=el('div','th-status',undefined,card);paint(st,trip.id);var box=el('div','th-live',undefined,card);
   rb.onclick=function(){flip[trip.id]=!flip[trip.id];render();};
   var acts=el('div','th-actions',undefined,card);
