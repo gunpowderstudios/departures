@@ -1,6 +1,6 @@
 /* Tim’s Timetable shell cache. Never cache live transport API responses. */
 'use strict';
-var CACHE='trainspotting-shell-v1.13.30';
+var CACHE='trainspotting-shell-v1.13.31';
 var STATIC=['./index.html','./global-board.js?v=1.13.27','./gtfs-reader.js?v=1.13.27','./bus-times.js?v=1.11.0','./trip.html','./trip.js?v=1.13.25','./manifest.webmanifest','./display.js?v=1.8.1','./station-sounds.js?v=1.8.3','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./favicon.ico','./favicon-48.png','./retro-led.ttf','./retro-led-tight.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./retro-typing.wav?v=1.6.7'];
 var scope=self.registration.scope;
 self.addEventListener('install',function(event){
