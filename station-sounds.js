@@ -1,7 +1,7 @@
 /* Gentle station sounds. Supports both synthesised and compatible file audio. */
 (function(){
 'use strict';
-var storageKey='trainspot-sound-v1',pref={style:'both',lastStyle:'both',volume:35,quiet:true,engine:'auto'};
+var storageKey='trainspot-sound-v1',pref={style:'both',lastStyle:'both',volume:35,quiet:true,ambient:false,engine:'auto'};
 var ctx=null,baseline=null,failed=false,pending=false,mediaReady=false,forceFile=false,typingActive=false,typingFile=false,typingHour=0,keyBuffers={},keyLoading=false,typingPCM={},pcmLoading=false,typingBlobUrl=null,fileAttempt=0;
 function el(id){return document.getElementById(id);}
 function styleOK(v){return v==='off'||v==='chime'||v==='click'||v==='both';}
@@ -9,6 +9,7 @@ try{var saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typ
  if(styleOK(saved.style))pref.style=saved.style==='off'?'off':'both';
  if(isFinite(Number(saved.volume)))pref.volume=Math.max(0,Math.min(100,Number(saved.volume)));
  if(typeof saved.quiet==='boolean')pref.quiet=saved.quiet;
+ if(typeof saved.ambient==='boolean')pref.ambient=saved.ambient;
 }}catch(e){}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(pref));}catch(e){}}
 var media=el('stationAudio');
@@ -41,7 +42,7 @@ function status(){
  el('soundVolume').value=String(pref.volume);
  el('soundVolumeLabel').textContent=pref.volume+'%';
  el('soundQuiet').checked=pref.quiet;
- el('soundEngine').value=pref.engine;
+ el('soundAmbient').checked=pref.ambient;ambSync(); el('soundEngine').value=pref.engine;
  el('soundStatus').textContent=failed?'Audio could not start. Tap Test sound again, try Compatible audio files, or check your device volume.':pref.style==='off'?'Sounds are off. Test sound previews the current volume.':running()?(useFile()?'Compatible audio ready. Use device volume if needed.':'Station sounds are enabled. Changes apply immediately.'):'Sound is enabled. Tap the board once to activate audio on this device.';
 }
 function play(kind,offset){
@@ -105,6 +106,22 @@ document.addEventListener('click',function(e){
  }
  unlock(false);
 },true);
+// Background station sounds: optional and off by default. Browsers need a tap before sound can start,
+// so after a reload it resumes on the first tap. It pauses when the tab is hidden and in quiet hours.
+var amb=null;
+function ambQuiet(){var h=new Date().getHours();return pref.quiet&&(h>=21||h<6);}
+function ambVol(){return Math.max(0,Math.min(1,pref.volume/100*.6));}
+function ambSync(){
+ var want=pref.ambient&&pref.style!=='off'&&pref.volume>0&&!document.hidden&&!ambQuiet();
+ if(want){
+  if(!amb){try{amb=new Audio('station-ambience.mp3');amb.loop=true;amb.preload='auto';}catch(e){return;}}
+  try{amb.volume=ambVol();if(amb.paused){var p=amb.play();if(p&&p.catch)p.catch(function(){});}}catch(e){}
+ }else if(amb&&!amb.paused){try{amb.pause();}catch(e){}}
+}
+document.addEventListener('click',function(){if(pref.ambient&&(!amb||amb.paused))ambSync();},true);
+document.addEventListener('keydown',function(){if(pref.ambient&&(!amb||amb.paused))ambSync();},true);
+document.addEventListener('visibilitychange',ambSync);
+setInterval(ambSync,60000);
 // First visit: the first tap plays the ding and two key taps once, so new visitors hear what the board sounds like.
 // Browsers only allow sound after a tap, so it cannot play on load. Quiet hours are respected.
 (function(){
@@ -117,6 +134,8 @@ document.addEventListener('click',function(e){
   if(pref.style==='off'||pref.volume<=0||(pref.quiet&&(hour>=21||hour<6)))return;
   var t=e&&e.target;while(t&&t!==document){if(['headerSound','displaySoundIcon','soundBtn','displaySound','soundTest','soundStyle'].indexOf(t.id)>=0)return;t=t.parentNode;}
   // The ding, then a key tap and a space-bar tap.
+  if(!pref.ambient){try{var bg=new Audio('station-ambience.mp3'),bv=ambVol(),t0=Date.now();bg.volume=0;var bp=bg.play();if(bp&&bp.catch)bp.catch(function(){});
+   var iv=setInterval(function(){var el2=(Date.now()-t0)/1000,f=el2<1?el2:el2>7?Math.max(0,(8.5-el2)/1.5):1;try{bg.volume=Math.max(0,Math.min(1,bv*f));}catch(x){}if(el2>=8.5){clearInterval(iv);try{bg.pause();}catch(x){}}},100);}catch(x){}}
   [['station-chime.mp3',0],['retro-key.wav',650],['retro-space.wav',900]].forEach(function(x){
    setTimeout(function(){try{var a=new Audio(x[0]);a.volume=Math.max(0,Math.min(1,pref.volume/100*(x[1]?1.4:1)));var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(err){}},x[1]);
   });
@@ -132,6 +151,7 @@ function toggle(){
 el('soundBtn').onclick=toggle;el('displaySound').onclick=toggle;el('headerSound').onclick=toggle;el('displaySoundIcon').onclick=toggle;
 el('soundStyle').onchange=function(){typingEnd();pref.style=styleOK(this.value)?this.value:'off';if(pref.style!=='off'){pref.lastStyle=pref.style;unlock(false);}save();status();};
 el('soundVolume').oninput=function(){pref.volume=Math.max(0,Math.min(100,Number(this.value)||0));if(pref.volume===0)typingEnd();save();el('soundVolumeLabel').textContent=pref.volume+'%';};
+el('soundAmbient').onchange=function(){pref.ambient=this.checked;save();ambSync();status();};
 el('soundQuiet').onchange=function(){pref.quiet=this.checked;save();status();};
 el('soundTest').onclick=function(){unlock(true);};
 el('soundEngine').onchange=function(){typingEnd();pref.engine=this.value;forceFile=false;failed=false;mediaReady=false;try{media.pause();}catch(e){}save();status();};
