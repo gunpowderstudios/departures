@@ -99,10 +99,12 @@ bTo.addEventListener('input',function(){busToChoice='';if(homeBusy)stopHomeTrip(
 // As-you-type suggestions for the bus and all-transport boxes: TfL stop search, or Postcodes.io once it looks like a postcode.
 var busSuggestTimer={},busSuggestSerial={};
 function hideBusSuggest(input){var box=byId(input.id+'Suggestions');box.hidden=true;box.textContent='';}
+var SG_ICON={station:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="10" height="10" rx="2"/><path d="M3 7h10M5.5 14.5l1.5-3M10.5 14.5l-1.5-3"/><circle cx="5.7" cy="9.3" r=".6" fill="currentColor"/><circle cx="10.3" cy="9.3" r=".6" fill="currentColor"/></svg>',bus:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2" width="11" height="10" rx="2"/><path d="M2.5 7h11M4.5 12v2M11.5 12v2"/><circle cx="5" cy="9.6" r=".6" fill="currentColor"/><circle cx="11" cy="9.6" r=".6" fill="currentColor"/></svg>',place:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.5s4.5-4.2 4.5-7.8a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.8 4.5 7.8z"/><circle cx="8" cy="6.5" r="1.5"/></svg>'};
+function crsFor(name){var n=String(name||'').toLowerCase().replace(/\s+(rail|underground|dlr|overground|tram)?\s*station$/,'').replace(/\s*\(.*\)\s*$/,'').trim(),hit=null;for(var i=0;i<stations.length;i++){var sn=String(stations[i].stationName||'').toLowerCase();if(sn===n||sn==='london '+n||sn===n+' rail station'){hit=stations[i].crsCode;break;}}return hit;}
 function showBusSuggest(input,items){
  var box=byId(input.id+'Suggestions');box.textContent='';
  items.forEach(function(item){
-  var b=el('button','',item.label,box);b.type='button';
+  var b=el('button','k-'+(item.kind||'place'),'',box);b.type='button';el('span','sg-name',item.name||item.label,b);if(item.tag){var tg=el('span','sg-tag',undefined,b),ic=el('span','sg-ic',undefined,tg);ic.innerHTML=SG_ICON[item.kind]||SG_ICON.place;ic.setAttribute('aria-hidden','true');el('span','',item.tag,tg);}b.setAttribute('aria-label',(item.tag?item.tag+': ':'')+(item.name||item.label));
   b.onclick=function(){
    input.value=item.value;
    if(input===bFrom){busCoords='';busFromChoice=item.id||'';}else busToChoice=item.id||'';
@@ -127,13 +129,13 @@ function busSuggest(input){
   var stopItems=null,placeItems=postcode?[]:null;
   function merge(){
    if(serial!==busSuggestSerial[key]||input.value.trim()!==q||stopItems===null||placeItems===null)return;
-   var seen={},items=stopItems.concat(placeItems).filter(function(it){var k=it.value.toLowerCase();if(seen[k])return false;seen[k]=1;return true;}).slice(0,9);
+   var seen={},items=stopItems.concat(placeItems).filter(function(it){var k=it.value.toLowerCase();if(seen[k])return false;seen[k]=1;return true;}),rk={station:0,pc:0,bus:1,place:2};items.sort(function(x,y){return rk[x.kind]-rk[y.kind];});items=items.slice(0,9);
    showBusSuggest(input,items);
   }
   request(url,function(err,data){
    if(serial!==busSuggestSerial[key]||input.value.trim()!==q){return;}
-   stopItems=err||!data?[]:(postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,value:pc};})
-    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){return {label:m.name+((m.modes||[]).length?' \u00b7 '+m.modes.slice(0,2).join(', '):''),value:m.name,id:String(m.id)};}).slice(0,5));
+   stopItems=err||!data?[]:(postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,name:pc,value:pc,kind:'pc',tag:'Postcode'};})
+    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){var ms=m.modes||[],rail=ms.filter(function(x){return x!=='bus';}),nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'};return {label:m.name,name:m.name,value:m.name,id:String(m.id),kind:rail.length?'station':'bus',tag:rail.length?'Station \u00b7 '+((rail.indexOf('national-rail')>-1&&crsFor(m.name))||nice[rail[0]]||rail[0]):'Bus stop'};}).slice(0,5));
    merge();
   });
   // Places (towns, villages, lodges, landmarks) from OpenStreetMap via Photon, limited to Great Britain.
@@ -143,7 +145,7 @@ function busSuggest(input){
    if(!err&&data&&Array.isArray(data.features))data.features.forEach(function(f){
     var p=f.properties||{},g=(f.geometry||{}).coordinates;if(!p.name||!g||!isFinite(g[0])||!isFinite(g[1]))return;
     var where=[p.city||p.locality||p.district,p.county||p.state].filter(function(x,i,a){return x&&x!==p.name&&a.indexOf(x)===i;}).slice(0,2).join(', ');
-    placeItems.push({label:p.name+(where?', '+where:'')+' \u00b7 place',value:p.name+(where?', '+where:''),id:Number(g[1]).toFixed(5)+','+Number(g[0]).toFixed(5)});
+    var nm=p.name+(where?', '+where:''),stn=p.osm_key==='railway'&&/^(station|halt|tram_stop|subway_entrance)$/.test(p.osm_value),bus=p.osm_key==='highway'&&p.osm_value==='bus_stop';placeItems.push({label:nm,name:nm,value:nm,id:Number(g[1]).toFixed(5)+','+Number(g[0]).toFixed(5),kind:stn?'station':(bus?'bus':'place'),tag:stn?('Station'+(crsFor(p.name)?' \u00b7 '+crsFor(p.name):'')):(bus?'Bus stop':'Place')});
    });
    placeItems=placeItems.slice(0,4);merge();
   });
