@@ -78,7 +78,7 @@ function setJourney(option){
 }
 bRegion.onchange=function(){setJourney(this.value);};
 byId('mixedMode').onclick=function(){setJourney('mixed');};
-function switchMode(m){byId('worldPlanner').hidden=m!=='world';byId('planner').hidden=m==='world';byId('worldMode').setAttribute('aria-pressed',String(m==='world'));if(plannerMode!==m){stopHomeTrip();sequence++;find.disabled=false;results.textContent='';status.textContent='';homeMessage('');}plannerMode=m;var bus=m==='bus';document.body.classList.toggle('bus-planner',bus);byId('railMode').setAttribute('aria-pressed',String(m==='rail'));byId('busMode').setAttribute('aria-pressed',String(bus));byId('railFields').hidden=bus;byId('busFields').hidden=!bus;byId('railChanges').hidden=bus;byId('railExample').hidden=bus;from.required=to.required=!bus;bFrom.required=bTo.required=bus;byId('timeHint').textContent=bus?'Departing time applies to London results. National planners let you choose the time separately.':'Leave the time blank for now. Journeys are available for the next 24 hours; fares are not included.';find.textContent=bus?'Find bus journeys':'Find journeys';syncJourneyOptions();}
+function switchMode(m){byId('worldPlanner').hidden=m!=='world';byId('planner').hidden=m==='world';byId('worldMode').setAttribute('aria-pressed',String(m==='world'));if(plannerMode!==m){stopHomeTrip();sequence++;find.disabled=false;results.textContent='';status.textContent='';homeMessage('');}plannerMode=m;var bus=m==='bus';document.body.classList.toggle('bus-planner',bus);byId('railMode').setAttribute('aria-pressed',String(m==='rail'));byId('busMode').setAttribute('aria-pressed',String(bus));byId('railFields').hidden=bus;byId('busFields').hidden=!bus;byId('railChanges').hidden=bus;byId('railExample').hidden=bus;byId('railSave').hidden=bus;from.required=to.required=!bus;bFrom.required=bTo.required=bus;byId('timeHint').textContent=bus?'Departing time applies to London results. National planners let you choose the time separately.':'Leave the time blank for now. Journeys are available for the next 24 hours; fares are not included.';find.textContent=bus?'Find bus journeys':'Find journeys';syncJourneyOptions();}
 byId('railMode').onclick=function(){switchMode('rail');};
 byId('busMode').onclick=function(){setJourney('london');};
 bFrom.addEventListener('input',function(){busCoords='';busFromChoice='';if(homeBusy)stopHomeTrip();});
@@ -308,4 +308,22 @@ if(query('mode')!=='world'&&query('mode')!=='rail'){
 }
 if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){takeHome.onclick();}else{var tries=0;var waitHome=setInterval(function(){if(stations.length||++tries>=30){clearInterval(waitHome);takeHome.onclick();}},200);}}
 
+
+/* My Thermos: saved trips stay on this device (localStorage). Rail trips only: two station codes. */
+(function(){
+ var key='trainspot-thermos-v1';
+ function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
+ byId('saveTrip').onclick=function(){
+  var msg=byId('saveMsg'),a=selected(from),b=selected(to);
+  if(!a||!b){msg.textContent='Choose both stations first.';return;}
+  if(a.toLowerCase()===b.toLowerCase()){msg.textContent='Choose two different stations.';return;}
+  var fa=findStation(a),fb=findStation(b);
+  if(!fa||!fb){msg.textContent='Pick both stations from the suggestions first.';return;}
+  var list=read();
+  if(list.some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;})){msg.textContent='Already in My Thermos.';return;}
+  if(list.length>=12){msg.textContent='My Thermos is full (12 trips). Remove one on the main board first.';return;}
+  list.push({id:String(Date.now()),from:fa.crsCode,to:fb.crsCode,fromName:fa.stationName,toName:fb.stationName});
+  try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Saved to My Thermos. Find it with the flask icon on the live board.';}catch(e){msg.textContent='Could not save on this device.';}
+ };
+})();
 })();

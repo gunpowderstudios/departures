@@ -1,0 +1,68 @@
+/* My Thermos: your saved trips, with the next journeys live. Saved on this device only (localStorage). */
+(function(){
+'use strict';
+var key='trainspot-thermos-v1',timer=null,reqId=0,flip={};
+function $(id){return document.getElementById(id);}
+function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
+function write(l){try{localStorage.setItem(key,JSON.stringify(l));}catch(e){}}
+function el(tag,cls,text,parent){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;if(parent)parent.appendChild(n);return n;}
+function ukTime(s){if(!s)return '—';if(/^\d{4}-\d\d-\d\dT\d\d:\d\d.*[+-]\d\d:\d\d$/.test(s))return s.slice(11,16);try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(s));}catch(e){return '—';}}
+function est(t,live){if(!t)return null;var e=t.estimate||{};return live&&(e.type==='forecast'||e.type==='actual')&&e.at?e.at:t.scheduled;}
+function mins(n){if(typeof n!=='number'||!isFinite(n))return '';return (n>=60?Math.floor(n/60)+'h ':'')+(n%60)+'m';}
+function get(url,cb){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;x.onload=function(){try{if(x.status!==200){cb('HTTP '+x.status);return;}cb(null,JSON.parse(x.responseText));}catch(e){cb('Invalid data');}};x.onerror=function(){cb('Network error');};x.ontimeout=function(){cb('Timed out');};try{x.send();}catch(e){cb('Network error');}}
+
+var css=document.createElement('style');
+css.textContent='#thermosOverlay .settings{max-width:620px}#thermosOverlay h2{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.04em;font-size:30px;margin:0 0 4px}'
++'.th-trip{border-top:1px solid var(--line);padding:14px 0 12px}.th-trip:first-of-type{border-top:0}.th-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}'
++'.th-name{flex:1;min-width:140px;font-weight:700;font-size:17px;overflow-wrap:anywhere}.th-btn{min-height:38px;padding:4px 10px;font-size:14px}'
++'.th-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:5px 0}.th-time{font-family:"Trainspot LED Tight","Trainspot LED","Courier New",monospace;font-size:26px;letter-spacing:.04em;color:var(--ink);white-space:nowrap}'
++'.th-meta{font-size:14px;color:var(--muted)}.th-bad{color:#ff6b5a}.th-note{color:var(--muted);font-size:15px;margin:6px 0}.th-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}'
++'.thermos-btn svg{display:block}.thermos-btn .thermos-label{display:none;margin-left:8px;font-weight:600;font-size:15px}'
++'@media(min-width:851px){#thermosBtn.thermos-btn{width:auto;padding:0 12px}#thermosBtn .thermos-label{display:inline}}';
+document.head.appendChild(css);
+
+function line(parent,j,live){
+ var legs=(j.type==='direct'?[j.leg]:(j.legs||[])).filter(Boolean);if(!legs.length)return;
+ var row=el('div','th-row',undefined,parent),dep=est(j.departs,live),arr=est(j.arrives,live);
+ var bad=legs.some(function(l){var d=l.departs&&l.departs.estimate,a=l.arrives&&l.arrives.estimate;return (d&&d.type==='cancelled')||(a&&a.type==='cancelled');});
+ el('span','th-time',ukTime(dep)+' → '+ukTime(arr),row);
+ var ch=legs.length-1,pl=legs[0].departure_platform,plat=pl&&pl.type==='known'&&pl.number?' · Plat '+pl.number:'';
+ var late=j.departs&&j.departs.estimate&&j.departs.estimate.type==='forecast'&&j.departs.estimate.at&&j.departs.scheduled&&j.departs.estimate.at!==j.departs.scheduled?' · was '+ukTime(j.departs.scheduled):'';
+ el('span','th-meta'+(bad?' th-bad':''),(bad?'Cancelled · ':'')+mins(j.duration_minutes)+(ch===0?' · Direct':' · '+ch+' change'+(ch===1?'':'s'))+plat+late,row);
+}
+function load(trip,box){
+ var a=flip[trip.id]?trip.to:trip.from,b=flip[trip.id]?trip.from:trip.to,id=++reqId;box.dataset.req=String(id);
+ box.textContent='';el('p','th-note','Checking live journeys…',box);
+ get('https://api.traini.ac/v1/journey/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+'?limit=3&max_changes=2&min_interchange_min=5',function(err,data){
+  if(box.dataset.req!==String(id))return;box.textContent='';
+  if(err||!data||data.type!=='ok'||!Array.isArray(data.data)){el('p','th-note','Could not get journeys just now. '+(err||''),box);return;}
+  var g=Date.parse(data.generated_at),live=!!(data.live_data&&data.live_data.type==='arriving'&&isFinite(g)&&Math.abs(Date.now()-g)<150000);
+  if(!data.data.length){el('p','th-note','No journeys found in the next 24 hours.',box);return;}
+  data.data.slice(0,3).forEach(function(j){line(box,j,live);});
+  if(!live)el('p','th-note','Showing scheduled times; live estimates unavailable.',box);
+ });
+}
+function render(){
+ var body=$('thermosBody');body.textContent='';var list=read();
+ if(!list.length){el('p','th-note','No saved trips yet. On Plan a trip, choose your stations and tap “Save to My Thermos”.',body);var a=el('a','trip-link','Plan a trip',body);a.href='trip.html';a.style.marginTop='10px';return;}
+ list.forEach(function(trip){
+  var card=el('div','th-trip',undefined,body),head=el('div','th-head',undefined,card);
+  var flipped=!!flip[trip.id];
+  el('div','th-name',(flipped?trip.toName:trip.fromName)+' → '+(flipped?trip.fromName:trip.toName),head);
+  var rb=el('button','th-btn','⇄ Return',head);rb.type='button';rb.setAttribute('aria-label','Show the return trip');
+  var box=el('div','th-live',undefined,card);
+  rb.onclick=function(){flip[trip.id]=!flip[trip.id];render();};
+  var acts=el('div','th-actions',undefined,card);
+  var plan=el('a','trip-link th-btn','Plan this trip',acts);plan.href='trip.html?from='+encodeURIComponent(flipped?trip.to:trip.from)+'&to='+encodeURIComponent(flipped?trip.from:trip.to);
+  var rm=el('button','th-btn','Remove',acts);rm.type='button';rm.onclick=function(){if(!confirm('Remove this trip from My Thermos?'))return;write(read().filter(function(x){return x.id!==trip.id;}));render();};
+  load(trip,box);
+ });
+}
+function open(){render();$('thermosOverlay').className='overlay open';$('thermosOverlay').scrollTop=0;clearInterval(timer);timer=setInterval(function(){if(document.hidden)return;var list=read();[].forEach.call(document.querySelectorAll('#thermosBody .th-trip'),function(card,i){var t=list[i];if(t)load(t,card.querySelector('.th-live'));});},60000);var c=$('thermosClose');if(c)c.focus();}
+function close(){$('thermosOverlay').className='overlay';clearInterval(timer);timer=null;}
+[$('thermosBtn'),$('displayThermosBtn')].forEach(function(b){if(b)b.onclick=open;});
+$('thermosClose').onclick=close;
+$('thermosOverlay').addEventListener('click',function(e){if(e.target===$('thermosOverlay'))close();});
+document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.keyCode===27)&&$('thermosOverlay').className==='overlay open'){e.stopPropagation();close();}},true);
+if(location.hash==='#thermos')open();
+})();
