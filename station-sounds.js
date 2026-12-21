@@ -17,7 +17,7 @@ function useFile(){return pref.engine==='file'||(pref.engine==='auto'&&(isIPad()
 function running(){return useFile()?mediaReady:!!(ctx&&(!ctx.state||ctx.state==='running'));}
 function filePlay(kind,customPath){
  if(pref.volume<=0)return;
- var path=customPath||(kind==='typingAlert'?'station-chime.mp3':kind==='prime'?'station-silence.wav':kind==='typing'?'retro-typing.wav?v=1.6.7':kind==='both'?'station-preview.wav':kind==='click'?'station-click.wav':'station-chime.wav');
+ var path=customPath||(kind==='typingAlert'?'station-chime.mp3':kind==='prime'?'station-silence.wav':kind==='typing'?'retro-typing.mp3':kind==='both'?'station-preview.mp3':kind==='click'?'station-click.wav':'station-bell.mp3');
  var attempt=++fileAttempt;media.loop=kind==='typing'&&!customPath;
  function reject(){if(attempt!==fileAttempt)return;if(customPath&&typingFile&&typingBlobUrl===customPath){filePlay('typing');return;}mediaReady=false;failed=kind!=='prime';status();}
  try{
@@ -180,7 +180,7 @@ function typingKey(space){
 }
 function typingEnd(){
  typingActive=false;
- if(typingFile){typingFile=false;++fileAttempt;try{media.loop=false;media.pause();media.currentTime=0;}catch(e){}if(typingBlobUrl){try{(window.URL||window.webkitURL).revokeObjectURL(typingBlobUrl);}catch(e){}typingBlobUrl=null;try{media.setAttribute('src','station-preview.wav');}catch(e){}}}
+ if(typingFile){typingFile=false;++fileAttempt;try{media.loop=false;media.pause();media.currentTime=0;}catch(e){}if(typingBlobUrl){try{(window.URL||window.webkitURL).revokeObjectURL(typingBlobUrl);}catch(e){}typingBlobUrl=null;try{media.setAttribute('src','station-preview.mp3');}catch(e){}}}
 }
 function snapshot(mode,rows,count){
  var map=Object.create(null),first=null,visible=[];
