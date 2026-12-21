@@ -58,7 +58,7 @@ function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=leg
 legs.forEach(function(l,i){var leg=el('div','leg',undefined,card);el('h3','',name(l.from)+' → '+name(l.to),leg);el('p',cancelled(l.departs)?'cancel':'','Departs '+timeText(l.departs,live)+platform(l.departure_platform,live),leg);el('p',cancelled(l.arrives)?'cancel':'','Arrives '+timeText(l.arrives,live)+platform(l.arrival_platform,live),leg);var op=l.train&&l.train.operator;if(op)el('p','small',op.name||op.code||'',leg);if(i<legs.length-1){var conn=(j.connections||[])[i]||{},next=legs[i+1],out=conn.outlook,walk=!same(l.to,next.from),msg=(walk?'Transfer from '+name(l.to)+' to '+name(next.from):'Change at '+name(conn.at||l.to));if(typeof conn.minutes==='number')msg+=' · '+minutes(conn.minutes)+' scheduled to change';if(!live)msg+=' · check connection';else if(out==='at_risk')msg+=' · tight connection / at risk';else if(out==='unknown'||!out)msg+=' · check connection';el('div','connection'+((!live||out!=='safe'||walk)?' warn':''),msg,card);}});return true;}
 function search(){if(/^(get|take) me home$/i.test((plannerMode==='bus'?bTo:to).value.trim())){takeHome.onclick();return;}if(plannerMode==='bus'){searchBus();return;}if(homeBusy){stopHomeTrip();homeMessage('Using the selected From station.');}var a=selected(from),b=selected(to),time=document.getElementById('time').value,changes=document.getElementById('changes').value;if(!a||!b){status.textContent='Enter both stations.';return;}if(a.toLowerCase()===b.toLowerCase()){status.textContent='Choose two different stations.';return;}hide(from);hide(to);var id=++sequence;results.textContent='';status.textContent='Finding journeys…';find.disabled=true;
 var url='https://api.traini.ac/v1/journey/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+'?limit=8&max_changes='+encodeURIComponent(changes)+'&min_interchange_min=5';if(time){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){status.textContent='Enter a time in HH:MM format.';find.disabled=false;return;}url+='&from_time='+encodeURIComponent(time);}
-request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent=err.message;return;}if(!data||data.type!=='ok'||!Array.isArray(data.data)){status.textContent=data&&typeof data.message==='string'?data.message:'No journey information was returned. Check your station names and try again.';return;}var generated=Date.parse(data.generated_at),live=!!(data.live_data&&data.live_data.type==='arriving'&&isFinite(generated)&&Math.abs(Date.now()-generated)<150000),n=0;data.data.forEach(function(j){if(render(j,live))n++;});status.textContent=n?(n+' journey'+(n===1?'':'s')+' found. '+(live?'Live estimates where available.':'Live estimates unavailable or older; showing scheduled times.')):'No journeys found in the next 24 hours. Try allowing changes or a different time.';});}
+request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent=err.message;return;}if(!data||data.type!=='ok'||!Array.isArray(data.data)){status.textContent=data&&typeof data.message==='string'?data.message:'No journey information was returned. Check your station names and try again.';return;}var generated=Date.parse(data.generated_at),live=!!(data.live_data&&data.live_data.type==='arriving'&&isFinite(generated)&&Math.abs(Date.now()-generated)<150000),n=0;data.data.forEach(function(j){if(render(j,live))n++;});if(n&&window.__thermosRow)window.__thermosRow();status.textContent=n?(n+' journey'+(n===1?'':'s')+' found. '+(live?'Live estimates where available.':'Live estimates unavailable or older; showing scheduled times.')):'No journeys found in the next 24 hours. Try allowing changes or a different time.';});}
 document.getElementById('planner').onsubmit=function(e){e.preventDefault();search();};
 
 var plannerMode='rail',bFrom=byId('busFrom'),bTo=byId('busTo'),bRegion=byId('busRegion'),busCoords='',busFromChoice='',busToChoice='';
@@ -313,8 +313,8 @@ if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){ta
 (function(){
  var key='trainspot-thermos-v1';
  function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
- byId('saveTrip').onclick=function(){
-  var msg=byId('saveMsg'),a=selected(from),b=selected(to);
+ function saveTrip(msg){
+  var a=selected(from),b=selected(to);
   if(!a||!b){msg.textContent='Choose both stations first.';return;}
   if(a.toLowerCase()===b.toLowerCase()){msg.textContent='Choose two different stations.';return;}
   var fa=findStation(a),fb=findStation(b);
@@ -324,6 +324,12 @@ if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){ta
   if(list.length>=12){msg.textContent='My Thermos is full (12 trips). Remove one on the main board first.';return;}
   list.push({id:String(Date.now()),from:fa.crsCode,to:fb.crsCode,fromName:fa.stationName,toName:fb.stationName});
   try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Saved to My Thermos. Find it with the flask icon on the live board.';}catch(e){msg.textContent='Could not save on this device.';}
+ }
+ byId('saveTrip').onclick=function(){saveTrip(byId('saveMsg'));};
+ window.__thermosRow=function(){
+  if(results.querySelector('.thermos-row'))return;
+  var row=el('div','thermos-row'),b=el('button','','☆ Save to My Thermos'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
+  b.onclick=function(){saveTrip(m);};results.insertBefore(row,results.firstChild);
  };
 })();
 })();
