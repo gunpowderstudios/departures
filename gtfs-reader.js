@@ -91,6 +91,15 @@ async function board(id){
   dates.forEach(function(d){var ms=d.start+delta;if(d.active.has(trip[0])&&ms>=now&&ms<now+86400000)visits.push({uid:r.trip_id,seq:seq,line:trip[2],kind:trip[3],dest:r.stop_headsign||trip[1],scheduled:ms,forecast:null,track:s[2],stops:[]});});
  });
  if(current!==id)return;
+ var paths=new Map();
+ visits.forEach(function(v){paths.set(v.uid,[]);});
+ if(paths.size)await csv('stop_times',function(r){
+  var path=paths.get(r.trip_id),stop=stops.get(r.stop_id);
+  if(path&&stop&&r.drop_off_type!=='1')path.push([+r.stop_sequence,stop[0]]);
+ });
+ if(current!==id)return;
+ paths.forEach(function(path){path.sort(function(a,b){return a[0]-b[0];});});
+ visits.forEach(function(v){v.stops=paths.get(v.uid).filter(function(p){return p[0]>v.seq;}).map(function(p){return p[1];});});
  postMessage({type:'board',id:id,list:visits.filter(function(v){var end=last.get(v.uid);if(!end||v.seq>=end[0])return false;v.dest=v.dest||end[1];return true;}).sort(function(a,b){return a.scheduled-b.scheduled;})});
 }
 onmessage=async function(e){var d=e.data;try{if(d.file)await init(d.file);else if(d.id)await board(d.id);else search(d.q,d.geo);}catch(err){postMessage({type:'error',message:err.message});}};
