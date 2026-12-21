@@ -138,6 +138,8 @@ function legTitle(l){
  if(id==='tram')lines=lines.filter(function(line){return !/^tram(way)?( tram)?$/i.test(line);});
  return label+(lines.length?' · '+lines.join(' / '):'');
 }
+var MODE_LABELS={walking:'Walk',bus:'Bus','public-bus':'Bus',tube:'Tube',tram:'Tram',dlr:'DLR',overground:'Overground','national-rail':'Train','river-bus':'River bus','elizabeth-line':'Elizabeth line','cable-car':'Cable car',coach:'Coach',ferry:'Ferry'};
+function modeLabel(l){var m=l.mode||{};return MODE_LABELS[m.id]||m.name||m.id||'Ride';}
 function renderBusJourney(j,idx,total){
  var legs=j.legs||[],rides=legs.filter(function(l){return (l.mode||{}).id!=='walking';}),changes=Math.max(0,rides.length-1);
  var c=el('article','journey'+(idx===0&&total>1?' best-route':''),undefined,results);
@@ -146,7 +148,7 @@ function renderBusJourney(j,idx,total){
  el('div','times',busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime),head);
  el('div','tripmeta',minutes(j.duration)+' · '+(!rides.length?'Walk only':changes?changes+' change'+(changes===1?'':'s'):'Direct'),head);
  var sb=el('button','guide-start','Start journey',c);sb.type='button';sb.onclick=function(){startGuide(j);};
- el('div','route-line',legs.map(function(l){var m=(l.mode||{}).id,w=m==='walking';var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';return w?'Walk '+minutes(l.duration):((l.mode&&l.mode.name||'Ride')+(line&&line.length<14?' '+line:''));}).join(' › '),c);
+ el('div','route-line',legs.map(function(l){var m=(l.mode||{}).id,w=m==='walking';var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';return w?'Walk '+minutes(l.duration):(modeLabel(l)+(line&&line.length<14&&line.toLowerCase()!==modeLabel(l).toLowerCase()?' '+line:''));}).join(' › '),c);
  var boarded=false;
  legs.forEach(function(l){
   var walk=(l.mode||{}).id==='walking',instruction=l.instruction&&(l.instruction.summary||l.instruction.detailed);
@@ -155,7 +157,7 @@ function renderBusJourney(j,idx,total){
   var n=el('div','leg',undefined,c);el('h3','',legTitle(l),n);
   el('p','',busTime(l.departureTime)+' '+name(l.departurePoint)+' → '+busTime(l.arrivalTime)+' '+name(l.arrivalPoint),n);
   if(instruction)el('p','small',instruction,n);
-  if(typeof l.duration==='number')el('p','small',minutes(l.duration),n);
+  if(typeof l.duration==='number')el('p','small dur',minutes(l.duration),n);
  });
 }
 function searchBusNow(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');lastBus={a:a,b:b,mixed:mixed,fromName:bFrom.value.trim(),toName:bTo.value.trim(),gps:!!busCoords};request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.sort(function(a,b){return new Date(a.arrivalDateTime)-new Date(b.arrivalDateTime)||(a.duration||0)-(b.duration||0);});valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});if(window.__thermosRow)window.__thermosRow('any');return;}}
@@ -321,6 +323,15 @@ if(query('mode')!=='world'&&query('mode')!=='rail'){
 if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){takeHome.onclick();}else{var tries=0;var waitHome=setInterval(function(){if(stations.length||++tries>=30){clearInterval(waitHome);takeHome.onclick();}},200);}}
 
 
+function tripShareURL(kind){
+ var base=location.origin+location.pathname.replace(/[^\/]*$/,'')+'trip.html',enc=encodeURIComponent;
+ if(kind==='any'){if(!lastBus||lastBus.gps)return '';return base+'?mode='+(lastBus.mixed?'any':'bus')+'&origin='+enc(lastBus.fromName||'')+'&dest='+enc(lastBus.toName||'')+'&go=1';}
+ var a=selected(from),b=selected(to),fa=findStation(a),fb=findStation(b);
+ return base+'?mode=rail&from='+enc(fa?fa.crsCode:a)+'&to='+enc(fb?fb.crsCode:b)+'&go=1';
+}
+function tripShareName(kind){if(kind==='any')return lastBus?(lastBus.fromName+' to '+lastBus.toName):'';var fa=findStation(selected(from)),fb=findStation(selected(to));return (fa?fa.stationName:selected(from))+' to '+(fb?fb.stationName:selected(to));}
+/* Open a shared link and run the search straight away. */
+if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.length||++goTries>=30){clearInterval(goTimer);find.click();}},200);}
 /* My Thermos: saved trips stay on this device (localStorage). Rail trips only: two station codes. */
 (function(){
  var key='trainspot-thermos-v1';
@@ -352,7 +363,10 @@ if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){ta
  window.__thermosRow=function(kind){
   if(results.querySelector('.thermos-row'))return;
   var row=el('div','thermos-row'),b=el('button','','☆ Add to My Thermos'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
-  b.onclick=function(){saveTrip(m,kind);};results.insertBefore(row,results.firstChild);
+  b.onclick=function(){saveTrip(m,kind);};
+  var sh=el('button','share-btn','Share');sh.type='button';sh.insertAdjacentHTML('afterbegin',(window.__shareIcon||'')+' ');sh.title='Share this trip with a friend';row.insertBefore(sh,m);row.insertBefore(document.createTextNode(' '),m);
+  sh.onclick=function(){var u=tripShareURL(kind);if(!u){m.textContent='Choose a start place first; your current location cannot be shared.';return;}window.__share(u,'Journey on Tim\u2019s Timetable','Journey: '+tripShareName(kind),m);};
+  results.insertBefore(row,results.firstChild);
   try{if(kind==='any'){if(lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b;}))b.textContent='✓ In My Thermos';}else{var fa=findStation(selected(from)),fb=findStation(selected(to));if(fa&&fb&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;}))b.textContent='✓ In My Thermos';}}catch(e){}
  };
 })();
