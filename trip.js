@@ -138,6 +138,14 @@ function legTitle(l){
  if(id==='tram')lines=lines.filter(function(line){return !/^tram(way)?( tram)?$/i.test(line);});
  return label+(lines.length?' · '+lines.join(' / '):'');
 }
+function longWalkNote(l,n){
+ var dp=l.departurePoint||{},ap=l.arrivalPoint||{},to=(isFinite(ap.lat)&&isFinite(ap.lon))?ap.lat+','+ap.lon:name(ap),from=(isFinite(dp.lat)&&isFinite(dp.lon))?dp.lat+','+dp.lon:name(dp);
+ var box=el('div','long-walk',undefined,n);
+ el('span','',(l.duration>=60?'That is a long walk. ':'That is a fair walk. ')+'A lift or a taxi might be kinder on your feet: ',box);
+ function link(text,href){var a=el('a','',text,box);a.href=href;a.target='_blank';a.rel='noopener';box.appendChild(document.createTextNode(' '));}
+ link('Driving directions','https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to));
+ link('Find a taxi nearby','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('taxi near '+from));
+}
 var MODE_LABELS={walking:'Walk',bus:'Bus','public-bus':'Bus',tube:'Tube',tram:'Tram',dlr:'DLR',overground:'Overground','national-rail':'Train','river-bus':'River bus','elizabeth-line':'Elizabeth line','cable-car':'Cable car',coach:'Coach',ferry:'Ferry'};
 function modeLabel(l){var m=l.mode||{};return MODE_LABELS[m.id]||m.name||m.id||'Ride';}
 function renderBusJourney(j,idx,total){
@@ -158,6 +166,7 @@ function renderBusJourney(j,idx,total){
   el('p','',busTime(l.departureTime)+' '+name(l.departurePoint)+' → '+busTime(l.arrivalTime)+' '+name(l.arrivalPoint),n);
   if(instruction)el('p','small',instruction,n);
   if(typeof l.duration==='number')el('p','small dur',minutes(l.duration),n);
+  if(walk&&typeof l.duration==='number'&&l.duration>=30)longWalkNote(l,n);
  });
 }
 function searchBusNow(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing'+(mixed?'':'&mode=bus,walking');var t=byId('time').value;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');lastBus={a:a,b:b,mixed:mixed,fromName:bFrom.value.trim(),toName:bTo.value.trim(),gps:!!busCoords};request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.sort(function(a,b){return new Date(a.arrivalDateTime)-new Date(b.arrivalDateTime)||(a.duration||0)-(b.duration||0);});valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});if(window.__thermosRow)window.__thermosRow('any');return;}}
