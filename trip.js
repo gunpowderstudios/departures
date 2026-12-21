@@ -111,11 +111,28 @@ function busSuggest(input){
   var postcode=/^[A-Za-z]{1,2}[0-9]/.test(q)&&q.replace(/\s+/g,'').length<=7;
   var url=postcode?'https://api.postcodes.io/postcodes/'+encodeURIComponent(q.replace(/\s+/g,''))+'/autocomplete?limit=6'
    :'https://api.tfl.gov.uk/StopPoint/Search?maxResults=8&modes='+(bRegion.value==='london'?'bus':'bus,tube,dlr,overground,elizabeth-line,national-rail,tram')+'&query='+encodeURIComponent(q);
-  request(url,function(err,data){
-   if(serial!==busSuggestSerial[key]||err||input.value.trim()!==q){return;}
-   var items=postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,value:pc};})
-    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){return {label:m.name+((m.modes||[]).length?' · '+m.modes.slice(0,2).join(', '):''),value:m.name,id:String(m.id)};});
+  var stopItems=null,placeItems=postcode?[]:null;
+  function merge(){
+   if(serial!==busSuggestSerial[key]||input.value.trim()!==q||stopItems===null||placeItems===null)return;
+   var seen={},items=stopItems.concat(placeItems).filter(function(it){var k=it.value.toLowerCase();if(seen[k])return false;seen[k]=1;return true;}).slice(0,9);
    showBusSuggest(input,items);
+  }
+  request(url,function(err,data){
+   if(serial!==busSuggestSerial[key]||input.value.trim()!==q){return;}
+   stopItems=err||!data?[]:(postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,value:pc};})
+    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){return {label:m.name+((m.modes||[]).length?' \u00b7 '+m.modes.slice(0,2).join(', '):''),value:m.name,id:String(m.id)};}).slice(0,5));
+   merge();
+  });
+  // Places (towns, villages, lodges, landmarks) from OpenStreetMap via Photon, limited to Great Britain.
+  if(!postcode)request('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lang=en&bbox=-9,49.8,2.1,61',function(err,data){
+   if(serial!==busSuggestSerial[key]||input.value.trim()!==q){return;}
+   placeItems=[];
+   if(!err&&data&&Array.isArray(data.features))data.features.forEach(function(f){
+    var p=f.properties||{},g=(f.geometry||{}).coordinates;if(!p.name||!g||!isFinite(g[0])||!isFinite(g[1]))return;
+    var where=[p.city||p.locality||p.district,p.county||p.state].filter(function(x,i,a){return x&&x!==p.name&&a.indexOf(x)===i;}).slice(0,2).join(', ');
+    placeItems.push({label:p.name+(where?', '+where:'')+' \u00b7 place',value:p.name+(where?', '+where:''),id:Number(g[1]).toFixed(5)+','+Number(g[0]).toFixed(5)});
+   });
+   placeItems=placeItems.slice(0,4);merge();
   });
  },300);
 }
