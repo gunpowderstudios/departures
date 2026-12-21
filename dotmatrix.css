@@ -36,3 +36,8 @@ html,html body,html body *{-webkit-hyphens:none!important;hyphens:none!important
 @media(max-width:360px){html body .hero,html body .station-strip{gap:12px}html body #subtitle,html body .sub{margin-right:8px}}
 @media(max-width:360px){html body #date,html body .date{white-space:normal!important;max-width:52%;margin-left:auto;text-align:right}html body #subtitle{max-width:46%}}
 @media(max-width:620px){html body .bus-tools{flex-wrap:wrap}html body .bus-tools .field{flex:1 1 100%;min-width:0}}
+
+/* Departure rows: destination 2px bigger; calling-at points 2px smaller on big screens (they sit on the 14px floor elsewhere) */
+@media(max-width:700px){html body #board .service-row td:nth-child(2),html body #rows .service-row td:nth-child(2){font-size:20px!important}}
+@media(min-width:701px){html body #board .service-row td:nth-child(2){font-size:calc(2.3vw + 2.5px)!important}}
+@media(min-width:1400px){html body #board .service-row td .calling,html body #board .calling-ticker{font-size:14.8px!important}}
