@@ -18,20 +18,20 @@
 <meta property="og:image" content="https://timstimetable.com/og-image.png">
 <style>
 @font-face{font-family:LED;src:url(retro-led.ttf) format('truetype');font-display:swap}
-*{box-sizing:border-box}html{background:#060c08;color:#80ff48;font:18px Arial,Helvetica,sans-serif}body{margin:0}
+*{box-sizing:border-box}html{font-synthesis:none;background:#060c08;color:#80ff48;font:18px LED,"Courier New",monospace}body{margin:0}
 main{max-width:760px;margin:auto;padding:24px 24px 60px}a{color:inherit}
 header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1f3a1f;padding-bottom:14px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.08em;font-size:15px}.brand img{width:36px;height:36px}.brand small{display:block;font-weight:400;letter-spacing:0;color:#b3c8ac;font-size:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.08em;font-size:15px}.brand img{width:36px;height:36px}.brand small{display:block;font-weight:400;letter-spacing:0;color:#b3c8ac;font-size:var(--dm-min)}
 .back{border:1px solid #80ff48;border-radius:10px;padding:10px 16px;text-decoration:none}
 h1{font:normal 40px LED,monospace;letter-spacing:1px;margin:30px 0 14px}h2{font:normal 22px LED,monospace;letter-spacing:1px;margin:30px 0 8px}
 p,li{color:#b3c8ac;line-height:1.55}ul{padding-left:20px}
 .brand,.brand small{font-family:LED,"Courier New",monospace!important;font-weight:400!important;color:#80ff48!important;text-shadow:0 0 5px rgba(128,255,72,.25)}.brand{letter-spacing:.05em}.brand small{letter-spacing:.02em}
 button,select,input,label,.back,.primary{font-family:LED,"Courier New",monospace}
-.back{white-space:nowrap}@media(max-width:620px){.brand{font-size:12px}.brand small{font-size:10px}}
-.brand{font-size:19px}.brand small{font-size:12px}.brand img{width:42px;height:42px}@media(max-width:620px){.brand{font-size:16px}.brand small{font-size:10.5px}}
-@media(max-width:400px){.back{font-size:14px;padding:8px 10px}.brand img{width:36px;height:36px}.brand small{font-size:10px}}
+.back{white-space:nowrap}@media(max-width:620px){.brand{font-size:var(--dm-min)}.brand small{font-size:var(--dm-min)}}
+.brand{font-size:19px}.brand small{font-size:var(--dm-min)}.brand img{width:42px;height:42px}@media(max-width:620px){.brand{font-size:16px}.brand small{font-size:var(--dm-min)}}
+@media(max-width:400px){.back{font-size:var(--dm-min);padding:8px 10px}.brand img{width:36px;height:36px}.brand small{font-size:var(--dm-min)}}
 </style>
-</head>
+<link rel="stylesheet" href="dotmatrix.css?v=1.13.76"></head>
 <body><main>
 <header><a class="brand" href="./"><img src="trainspotting.png" alt=""><span>TIM’S TIMETABLE<small>A Live Transport Matrix · Free &amp; open source</small></span></a><a class="back" href="./">Live board</a></header>
 <h1>ABOUT</h1>
@@ -53,5 +53,5 @@ button,select,input,label,.back,.primary{font-family:LED,"Courier New",monospace
 <p><strong>Why 35 dots?</strong> In February 1969, the <em>Hewlett-Packard Journal</em> described a display for letters and numbers with five columns and seven rows. All 35 positions had their own light-emitting diode, or LED. Those little red lights could change a letter in silence.</p>
 <p><strong>Back to the 1980s.</strong> Tim’s Timetable borrows the chunky, glowing letters of the departure boards we remember from the 1980s. We missed the clatter, so we put the sound back in.</p>
 <p>Explore the originals in <a href="https://www.solari.it/en/history/">Solari’s illustrated history</a>, <a href="https://patents.google.com/patent/US3140553A/en">Taylor’s patent drawings</a> and the <a href="https://vtda.org/pubs/HP_Journal/HP_Journal_1969-02.pdf#page=4">February 1969 Hewlett-Packard Journal (PDF)</a>.</p>
-<p style="margin-top:34px;font-size:14px">Made by <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">Gunpowder Studios</a>.</p>
+<p style="margin-top:34px;font-size:var(--dm-min)">Made by <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">Gunpowder Studios</a>.</p>
 </main></body></html>

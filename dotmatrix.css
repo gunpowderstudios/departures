@@ -1,0 +1,21 @@
+/* Tim's Timetable: the dot-matrix style sheet. One place for the font and the smallest size any text may be.
+   Linked LAST in every page's <head>, so it can set the rules that matter everywhere.
+   - Everything is in the dot-matrix (LED) font: change --dm-font to change it all.
+   - Nothing is smaller than --dm-min. Dots turn to mush below about 14px, so small text is for nobody.
+   - The font only comes in one weight: never let the browser fake a bold, it smears the dots. */
+@font-face{font-family:"Trainspot LED Tight";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Trainspot LED";src:url("retro-led.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:LED;src:url("retro-led.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}   /* (the older name the About and Trip pages use) */
+
+:root{--dm-font:"Trainspot LED","Courier New",monospace;--dm-min:14px;--dm-body:16px}
+html{font-synthesis:none}
+html,body,button,input,select,textarea,option,label,table,th,td,small,p,a,li,summary,legend{font-family:var(--dm-font)}
+b,strong,th{font-weight:400}                          /* (one weight only: stress comes from colour and size, not bold) */
+input::placeholder,textarea::placeholder{font-family:var(--dm-font)}
+
+/* The floor: text that used to be tiny. These sit after the page's own rules and use max() so they only ever raise a size. */
+small,.sub,.date,.free,.loc-credit,.brand-thanks,.version-stamp,.about-link,.about-link a,.arr-note,.hint,.muted{font-size:max(var(--dm-min),1em)}
+.sub,.date,#subtitle,#date{font-size:max(var(--dm-min),15px)!important}      /* (!important: the page has several phone rules for these, and none may go under the floor) */
+.clock small,#seconds{font-size:max(var(--dm-min),.3em)!important}
+.brand small,.foot-slogan{font-size:max(var(--dm-min),.8em)}
+p,li,label,summary,td,th,button,input,select,textarea{min-height:0}
