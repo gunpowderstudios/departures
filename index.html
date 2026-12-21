@@ -610,7 +610,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
 @media(max-width:850px){html body main header .top-tabs.has-extra{order:10!important;width:100%!important;flex:1 1 100%!important;margin:0;gap:5px;flex-wrap:wrap}html body main header .top-tabs.has-extra button{flex:1 0 auto!important} .near-row{gap:6px}}
 @media(max-width:850px){html:not(.display-mode) body main header.wide-nav{flex-wrap:wrap!important}html:not(.display-mode) body main header.wide-nav .top-tabs{grid-column:1/-1!important;grid-row:2!important}}
 
-/* Phone header: one clear layout (v1.13.47). Row 1 brand, LIVE, cog. Row 2 Trains/Buses. Row 3 trip, home, location, sound. */
+/* Phone header: one clear layout (v1.13.48). Row 1 brand, LIVE, cog. Row 2 Trains/Buses. Row 3 trip, home, location, sound. */
 @media(max-width:700px){
  html:not(.display-mode) header>*{grid-area:auto!important;justify-self:auto!important;position:static!important;transform:none!important}
  html:not(.display-mode) header{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;padding:0 0 10px;min-height:0}
@@ -640,7 +640,7 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
  html:not(.display-mode) header .train-icon{flex-basis:30px;width:30px;height:30px}
 }
 
-/* Phones (v1.13.47): departures as a compact list, and a two-row display-mode bar. */
+/* Phones (v1.13.48): departures as a compact list, and a two-row display-mode bar. */
 @media(max-width:700px){
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row{grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 12px;margin-bottom:6px;align-items:baseline}
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row td{font-size:19px}
@@ -731,7 +731,7 @@ html body.light .top-tabs button:not(.active):not([aria-pressed=true]),html body
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh times ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.47</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.48</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -742,7 +742,7 @@ html body.light .top-tabs button:not(.active):not([aria-pressed=true]),html body
 <div id="warning" role="status"></div>
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.47</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.48</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -768,7 +768,7 @@ html body.light .top-tabs button:not(.active):not([aria-pressed=true]),html body
 <div class="actions"><button type="button" id="cancelBtn">Cancel</button><button class="primary" type="submit">Save settings</button></div></form></div>
 <div id="locationOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="locTitle"><div class="settings"><h2 id="locTitle">Find local transport</h2><label for="region">Country or network</label><select id="region"><option value="gb">Great Britain</option><option value="ch">Switzerland · Public transport</option><option value="bay_area">USA · Bay Area · BART &amp; Caltrain</option><option value="world">Worldwide · Find a network</option><option value="berlin">Germany · Berlin &amp; Brandenburg</option><option value="norway">Norway · Entur</option><option value="hongkong">Hong Kong · KMB &amp; Long Win</option><option value="localfeed">Worldwide · Import timetable</option></select>
 <details id="mapFinder"><summary style="padding:12px 0;cursor:pointer">All transport nearby · Worldwide</summary>
-<p>Find stops within 1 km. This shares rounded coordinates with OpenStreetMap’s Overpass service. Select a stop to open Google Maps. Times depend on local coverage.</p>
+<p>Find stops within 1 km, widening up to about 10 miles if nothing is close (handy in the countryside). This shares rounded coordinates with OpenStreetMap’s Overpass service. Select a stop to open Google Maps. Times depend on local coverage.</p>
 <button type="button" id="mapFind">Find all nearby stops</button>
 <p id="mapStatus" role="status"></p><div id="mapList"></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></details>
 <div id="world"><div id="globalTools"><button type="button" id="worldFollow">Follow nearby transport</button><button id="worldNearby" type="button">Find nearby stops</button><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
@@ -1615,10 +1615,12 @@ function detectNetwork(lat,lon){
  return '';
 }
 var mapSerial=0;
-function findMapStops(geo,away){
- if(away){foreign=true;clearExtra();mapped={};}else if(travelActive){mapped={};drawTabs();}
- var n=++mapSerial,box=$('mapList');box.textContent='';put('mapStatus','Looking for nearby transport…');if(away)drawTabs();
- var area='(around:1100,'+geo.lat.toFixed(3)+','+geo.lon.toFixed(3)+')';
+var MAP_RADII=[1100,3000,8000,16000];
+function findMapStops(geo,away,level){
+ level=level||0;var R=MAP_RADII[level],reach=R-100;
+ if(level===0){if(away){foreign=true;clearExtra();mapped={};}else if(travelActive){mapped={};drawTabs();}}
+ var n=level?mapSerial:++mapSerial,box=$('mapList');box.textContent='';put('mapStatus',level?'Nothing close by. Looking further out…':'Looking for nearby transport…');if(away&&level===0)drawTabs();
+ var area='(around:'+R+','+geo.lat.toFixed(3)+','+geo.lon.toFixed(3)+')';
  var q='[out:json][timeout:12];('+['[railway~"^(station|halt|tram_stop|subway_entrance)$"]','[highway=bus_stop]','[amenity~"^(bus_station|ferry_terminal)$"]','[public_transport~"^(platform|station|stop_position)$"]','[aerialway=station]'].map(function(f){return 'nwr'+f+area+';';}).join('')+');out center 800;';
  locRequest('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),function(err,data){
   if(n!==mapSerial)return;
@@ -1629,10 +1631,11 @@ function findMapStops(geo,away){
    var type=t.tram==='yes'||t.railway==='tram_stop'||t.railway==='light_rail'?'Tram':t.bus==='yes'||t.highway==='bus_stop'||t.amenity==='bus_station'?'Bus':t.ferry==='yes'||t.amenity==='ferry_terminal'?'Ferry':t.subway==='yes'||t.station==='subway'||t.railway==='subway_entrance'?'Metro':t.aerialway?'Cable car':t.train==='yes'||t.railway?'Rail':'Transit';
    return {type:type,name:t.name||t['name:en']||t.ref||t.network||'Stop',p:p,d:dist(geo.lat,geo.lon,p.lat,p.lon)};
   }).sort(function(a,b){return a.d-b.d;}).forEach(function(r){
-   var k=r.type+' '+r.name;if(!(r.d<=1000)||seen[k])return;
+   var k=r.type+' '+r.name;if(!(r.d<=reach)||seen[k])return;
    seen[k]=true;count++;
    var link=document.createElement('a');link.style.cssText='display:block;padding:12px 0;color:inherit';link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.p.lat+','+r.p.lon);link.target='_blank';link.rel='noopener';var tab=transportKind(r.type)||'Transit';(groups[tab]||(groups[tab]=[])).push({name:r.name,d:r.d,href:link.href});link.textContent=r.type+' · '+r.name+' · '+distLabel(r.d)+' ↗';box.appendChild(link);
-  });put('mapStatus',count?'Nearby stops · Map only':'No mapped stops found within 1 km.');mapped=groups;drawTabs();if(!picked&&!busy&&!rows.length)load(true);
+  });if(!count&&level<MAP_RADII.length-1){findMapStops(geo,away,level+1);return;}
+  put('mapStatus',count?'Nearby stops · Map only'+(level?' · widened to '+distLabel(reach):''):'No mapped stops found within '+distLabel(reach)+'.');mapped=groups;drawTabs();if(!picked&&!busy&&!rows.length)load(true);
  });
 }
 $('mapFind').onclick=function(){
