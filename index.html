@@ -213,7 +213,7 @@ footer{font-size:13px;gap:10px}
 }
 @media(max-width:600px){
  /* Each service uses two lines so all five train fields remain legible. */
- #board{display:block;overflow:visible;background:transparent;background-image:none;box-shadow:none}
+ #board{display:block;overflow:visible;background-image:none;box-shadow:none}
  #board colgroup{display:none}
  #board thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
  #rows{display:block}
@@ -298,7 +298,7 @@ html.display-mode #soundBtn{display:none!important}
 /* Original 5 × 7 LED glyphs, visibly low resolution. */
 @font-face{font-family:"Trainspot LED Tight";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"Trainspot LED";src:url("retro-led.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
-body.retro{--bg:#030905;--panel:#08160c;--ink:#81ff49;--muted:#8cac8b;--line:#203b23;--ok:#81ff49;--bad:#ff866d;--white:#a3ff72}
+body.retro{--bg:#030905;--panel:#08160c;--ink:#81ff49;--muted:#8cac8b;--line:#203b23;--ok:#81ff49;--bad:#ff4a3a;--white:#a3ff72}
 body.retro h1,body.retro .clock,body.retro #nextTime,body.retro #nextDest,body.retro #board .service-row td{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.035em;text-shadow:0 0 5px rgba(100,255,70,.25);font-synthesis:none}
 body.retro #board .service-row td .train-toggle{font-weight:400;font-family:inherit;letter-spacing:inherit}
 body.retro .clock small{font-family:inherit;font-weight:400;color:var(--muted)}
@@ -376,36 +376,35 @@ html.display-mode.dock-visible #displayMenu{display:block;position:fixed;right:2
  html.display-mode.dock-visible #displayMenu{top:calc(var(--nearby-height) + 8px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
 }
 /* Single compact summary row: station, next service and clock. */
-.board-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0 10px}
-.board-summary .station-strip{display:block;flex:1 1 0;min-width:0;margin:0!important;padding:0}
+.board-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px 0 10px}
+.board-summary .station-strip{order:1;display:block;flex:1 1 0;min-width:0;margin:0!important;padding:0}
 .board-summary h1{max-width:none;font-size:clamp(28px,3.5vw,55px);line-height:1.12;overflow-wrap:break-word}
 .board-summary .sub{white-space:normal;margin-top:6px}
-.board-summary .next{flex:0 1 28%;min-width:0;max-width:28%;text-align:center;border-left:0;padding:0}
-.board-summary #nextTime{font-size:clamp(25px,3vw,46px);margin:2px 0}
-.board-summary #nextDest{font-size:clamp(14px,1.65vw,23px);line-height:1.15;overflow-wrap:break-word}
-.board-summary .clock-block{flex:0 0 auto;min-width:0;text-align:right}
+/* Next train: a full-width bar under the station name and clock, on every screen size. */
+.board-summary .next{order:3;flex:1 0 100%;min-width:0;max-width:none;display:flex;align-items:center;gap:8px 14px;text-align:left;border-left:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.board-summary #nextTime{font-size:clamp(25px,3vw,46px);margin:0;white-space:nowrap;flex:none}
+.board-summary .next-label{flex:none}
+.board-summary #nextDest{font-size:clamp(14px,1.65vw,23px);line-height:1.15;overflow-wrap:break-word;margin-left:auto;text-align:right}
+.board-summary .clock-block{order:2;flex:0 0 auto;min-width:0;text-align:right}
 .board-summary .clock{font-size:clamp(42px,4.7vw,82px);line-height:1;white-space:nowrap;letter-spacing:-.04em}
 .board-summary .clock small{font-size:.32em;margin-left:5px}
 .board-summary .date{display:block;margin-top:5px;white-space:nowrap}
 @supports(display:grid){
- .board-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.55fr) auto;grid-template-areas:"station next clock"}
+ .board-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"station clock" "next next"}
  .board-summary .station-strip{grid-area:station}
  .board-summary .next{grid-area:next;max-width:none}
  .board-summary .clock-block{grid-area:clock}
 }
 @media(max-width:700px){
- .board-summary{flex-wrap:wrap;gap:8px 12px;padding:9px 0 10px;align-items:center}
- .board-summary .station-strip{order:1;flex:1 1 0}
+ .board-summary{gap:8px 12px;padding:9px 0 10px}
  .board-summary h1{font-size:clamp(23px,5.7vw,34px)}
- .board-summary .clock-block{order:2}
  .board-summary .clock{font-size:clamp(30px,7.3vw,48px)}
  .board-summary .clock small{font-size:.3em;margin-left:3px}
  .board-summary .date,.board-summary .sub{font-size:12px}
- .board-summary .next{order:3;flex:1 0 100%;max-width:none;display:flex;align-items:center;gap:8px;text-align:left;padding-top:6px;border-top:1px solid var(--line)}
- .board-summary #nextTime{font-size:24px;white-space:nowrap;flex:none}
- .board-summary #nextDest{font-size:16px;margin-left:auto;text-align:right}
- .board-summary .next-label{flex:none;font-size:11px;letter-spacing:0}
- @supports(display:grid){.board-summary{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"station clock" "next next"}}
+ .board-summary .next{gap:8px;padding:6px 0}
+ .board-summary #nextTime{font-size:24px}
+ .board-summary #nextDest{font-size:16px}
+ .board-summary .next-label{font-size:11px;letter-spacing:0}
 }
 @media(max-height:500px) and (min-width:701px){
  .board-summary{padding:6px 0}
@@ -668,8 +667,8 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row{padding:14px 16px 13px;row-gap:9px;column-gap:14px;margin-bottom:9px}
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row td:nth-child(2){padding-top:2px}
  html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row .calling{margin-top:7px}
- html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:0;padding:14px 2px 13px}
- html #board:not([data-layout="swiss"]):not([data-layout="global"]){background:transparent;border:0;border-radius:0;box-shadow:none}
+ html #board:not([data-layout="swiss"]):not([data-layout="global"]) #rows .service-row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:0;padding:14px 12px 13px}
+ html #board:not([data-layout="swiss"]):not([data-layout="global"]){background-color:var(--panel);border:0;border-radius:0;box-shadow:none}
 }
 .about-link{text-align:center;margin:26px 0 70px;font:13px Arial,Helvetica,sans-serif}.about-link a{color:#6f8a6a;text-decoration:none}.about-link a:hover{color:#87ff55}html.display-mode .about-link{display:none}
 
@@ -752,6 +751,20 @@ html body button:not(.primary):not([id=liveBtn]):not(.train-toggle):not([role=op
 /* Icons in buttons: one size, sitting beside the label. */
 button svg,.trip-link svg{width:22px;height:22px;flex:none}
 .with-icon{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* Button text: dot-matrix letters need more room at button sizes. */
+html body button:not(.train-toggle):not([role=option]),html body .trip-link{letter-spacing:.1em}
+/* Button text and padding: one size everywhere (the location-mode cards keep their own layout). */
+html body button:not(.train-toggle):not([role=option]):not([id=fixedLocation]):not([id=followLocation]),html body .trip-link{font-size:14px!important;padding:6px 10px!important}
+/* Mid-width screens: Thermos and Location as icons only, so the header fits (their names stay in aria-label). */
+@media(min-width:851px) and (max-width:1180px){html:not(.display-mode) body header #thermosBtn .thermos-label,html:not(.display-mode) body header #locationBtn span{display:none!important}html:not(.display-mode) body header #thermosBtn,html:not(.display-mode) body header #locationBtn{width:44px;min-width:44px;padding:0;justify-content:center}html:not(.display-mode) body header #locationBtn svg{margin:0}}
+/* Narrow phones: a little less padding on LIVE so the logo text keeps its words whole. */
+@media(max-width:360px){html:not(.display-mode) body header #liveBtn{padding:0 7px!important;letter-spacing:.06em}}
+/* Delays: bright red with a red glow (the board's green glow made it look muddy). */
+body.retro .bad,body.retro #board .bad{text-shadow:0 0 6px rgba(255,74,58,.45)}
+/* Board labels: one size everywhere (column headings, "Departures · NWD", "Next train", the date, and the row labels on phones). */
+html body #subtitle,html body #nextLabel,html body #date,html body #board thead th,html body #board thead th span,html body #rows td::before{font-size:16px!important}
+/* At 16px the date needs to wrap on narrow phones, or it squeezes the station name. */
+@media(max-width:360px){html body #date{white-space:normal!important}html body .board-summary .clock-block{max-width:min-content}html body #nextDest{white-space:normal!important;overflow-wrap:break-word;text-overflow:clip}}
 </style></head>
 <body>
 <main>
@@ -768,7 +781,7 @@ button svg,.trip-link svg{width:22px;height:22px;flex:none}
 <div class="menu-grid"><button type="button" id="menuLive" class="with-icon">LIVE <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="menuRefresh" class="with-icon">Refresh times <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.69</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.70</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -780,7 +793,7 @@ button svg,.trip-link svg{width:22px;height:22px;flex:none}
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">A Live Transport Matrix · Free &amp; open source</p>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.69</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.70</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
