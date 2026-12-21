@@ -19,3 +19,6 @@ small,.sub,.date,.free,.loc-credit,.brand-thanks,.version-stamp,.about-link,.abo
 .clock small,#seconds{font-size:max(var(--dm-min),.3em)!important}
 .brand small,.foot-slogan{font-size:max(var(--dm-min),.8em)}
 p,li,label,summary,td,th,button,input,select,textarea{min-height:0}
+
+/* Narrow phones: the station name must never break mid-word */
+@media(max-width:360px){html body.retro .station-strip h1#stationName{font-size:19px!important;letter-spacing:0!important;overflow-wrap:normal!important;word-break:normal!important}}
