@@ -22,3 +22,17 @@ p,li,label,summary,td,th,button,input,select,textarea{min-height:0}
 
 /* Narrow phones: the station name must never break mid-word */
 @media(max-width:360px){html body.retro .station-strip h1#stationName{font-size:19px!important;letter-spacing:0!important;overflow-wrap:normal!important;word-break:normal!important}}
+
+/* Letter spacing: dots read better with room between letters. Change --dm-track to tune it everywhere. */
+:root{--dm-track:.08em;--dm-track-head:.05em;--dm-word:.15em}
+html body p,html body li,html body label,html body td,html body th,html body button,html body input,html body select,html body a,html body small,html body span,html body div,html body h3,html body summary{letter-spacing:var(--dm-track)!important;word-spacing:var(--dm-word)}
+html body h1,html body h2,html body .brand-title,html body #stationName,html body .guide-title{letter-spacing:var(--dm-track-head)!important;word-spacing:var(--dm-word)}
+/* times and the clock stay tight so 17:34 does not fall apart */
+html body .clock,html body .clock *,html body #clock,html body #seconds,html body #nextTime,html body .times,html body .times *,html body .time,html body .departs{letter-spacing:.02em!important;word-spacing:0}
+@media(max-width:360px){html body p,html body li,html body label,html body td,html body th,html body button,html body input,html body select,html body a,html body small,html body span,html body div,html body h3{letter-spacing:.05em!important}}
+
+/* Never split a word: no hyphenation, no breaking inside words. Lines may wrap between words only. */
+html,html body,html body *{-webkit-hyphens:none!important;hyphens:none!important;overflow-wrap:normal!important;word-break:normal!important}
+@media(max-width:360px){html body .hero,html body .station-strip{gap:12px}html body #subtitle,html body .sub{margin-right:8px}}
+@media(max-width:360px){html body #date,html body .date{white-space:normal!important;max-width:52%;margin-left:auto;text-align:right}html body #subtitle{max-width:46%}}
+@media(max-width:620px){html body .bus-tools{flex-wrap:wrap}html body .bus-tools .field{flex:1 1 100%;min-width:0}}
