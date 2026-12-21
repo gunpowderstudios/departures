@@ -105,6 +105,21 @@ document.addEventListener('click',function(e){
  }
  unlock(false);
 },true);
+// First visit: the first tap plays the welcome chimes once, so new visitors hear what the board sounds like.
+// Browsers only allow sound after a tap, so it cannot play on load. Quiet hours are respected.
+(function(){
+ var flag='trainspot-welcome-sound-v1';
+ try{if(localStorage.getItem(flag))return;}catch(e){return;}
+ function first(e){
+  document.removeEventListener('click',first,true);document.removeEventListener('keydown',first,true);
+  try{localStorage.setItem(flag,'1');}catch(x){}
+  var hour=new Date().getHours();
+  if(pref.style==='off'||pref.volume<=0||(pref.quiet&&(hour>=21||hour<6)))return;
+  var t=e&&e.target;while(t&&t!==document){if(['headerSound','displaySoundIcon','soundBtn','displaySound','soundTest','soundStyle'].indexOf(t.id)>=0)return;t=t.parentNode;}
+  setTimeout(function(){unlock(true);},60);
+ }
+ document.addEventListener('click',first,true);document.addEventListener('keydown',first,true);
+})();
 function toggle(){
  if(pref.style!=='off')typingEnd();
  if(pref.style!=='off'){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
