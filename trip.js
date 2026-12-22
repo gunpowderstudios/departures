@@ -136,6 +136,10 @@ bTo.addEventListener('input',function(){busToChoice='';if(homeBusy)stopHomeTrip(
 var busSuggestTimer={},busSuggestSerial={};
 function hideBusSuggest(input){var box=byId(input.id+'Suggestions');box.hidden=true;box.textContent='';}
 var SG_ICON={station:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="10" height="10" rx="2"/><path d="M3 7h10M5.5 14.5l1.5-3M10.5 14.5l-1.5-3"/><circle cx="5.7" cy="9.3" r=".6" fill="currentColor"/><circle cx="10.3" cy="9.3" r=".6" fill="currentColor"/></svg>',bus:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2" width="11" height="10" rx="2"/><path d="M2.5 7h11M4.5 12v2M11.5 12v2"/><circle cx="5" cy="9.6" r=".6" fill="currentColor"/><circle cx="11" cy="9.6" r=".6" fill="currentColor"/></svg>',place:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.5s4.5-4.2 4.5-7.8a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.8 4.5 7.8z"/><circle cx="8" cy="6.5" r="1.5"/></svg>'};
+/* Name matches are ranked by distance from home, so a bare "Howden Road" means the one near you. */
+var biasPt=null,biasFor='';
+var geoTried=false;function biasInit(){var k=home?(home.ll||home.postcode||''):'';if(!k){biasFor='';if(!biasPt&&!geoTried&&navigator.permissions&&navigator.geolocation){geoTried=true;try{navigator.permissions.query({name:'geolocation'}).then(function(p){if(p.state==='granted')navigator.geolocation.getCurrentPosition(function(g){if(!home&&g.coords&&isFinite(g.coords.latitude))biasPt=[g.coords.latitude,g.coords.longitude];},function(){},{timeout:8000,maximumAge:600000});}).catch(function(){});}catch(e){}}return;}if(k===biasFor)return;biasFor=k;biasPt=null;var m=/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/.exec(String(home.ll||''));if(m){biasPt=[+m[1],+m[2]];return;}if(!home.postcode)return;request('https://api.postcodes.io/postcodes/'+encodeURIComponent(home.postcode.replace(/\s+/g,'')),function(err,d){var r=d&&d.result;if(!err&&r&&isFinite(r.latitude)&&isFinite(r.longitude)&&r.latitude!==null)biasPt=[Number(r.latitude),Number(r.longitude)];});}
+function nearHome(list){if(!biasPt||!Array.isArray(list))return list;function d(x){var la=Number(x.lat),lo=Number(x.lon);if(!isFinite(la)||!isFinite(lo))return 1e9;var dy=la-biasPt[0],dx=(lo-biasPt[1])*Math.cos(biasPt[0]*Math.PI/180);return dx*dx+dy*dy;}return list.map(function(x,i){return {x:x,i:i,d:d(x)};}).sort(function(a,b){return a.d-b.d||a.i-b.i;}).map(function(o){return o.x;});}
 function crsFor(name){var n=String(name||'').toLowerCase().replace(/\s+(rail|underground|dlr|overground|tram)?\s*station$/,'').replace(/\s*\(.*\)\s*$/,'').trim(),hit=null;for(var i=0;i<stations.length;i++){var sn=String(stations[i].stationName||'').toLowerCase();if(sn===n||sn==='london '+n||sn===n+' rail station'){hit=stations[i].crsCode;break;}}return hit;}
 function showBusSuggest(input,items){
  var box=byId(input.id+'Suggestions');box.textContent='';
@@ -160,7 +164,7 @@ function busSuggest(input){
  var q=input.value.trim(),key=input.id,serial=(busSuggestSerial[key]=(busSuggestSerial[key]||0)+1);
  clearTimeout(busSuggestTimer[key]);
  if(q.length<2||q==='Current location'||/^(get|take) /i.test(q)||bRegion.value==='gb'||plannerMode!=='bus'){hideBusSuggest(input);return;}
- busSuggestTimer[key]=setTimeout(function(){
+ biasInit();busSuggestTimer[key]=setTimeout(function(){
   var postcode=/^[A-Za-z]{1,2}[0-9]/.test(q)&&q.replace(/\s+/g,'').length<=7;
   var url=postcode?'https://api.postcodes.io/postcodes/'+encodeURIComponent(q.replace(/\s+/g,''))+'/autocomplete?limit=6'
    :'https://api.tfl.gov.uk/StopPoint/Search?maxResults=10&modes=bus,tube,dlr,overground,elizabeth-line,national-rail,tram&query='+encodeURIComponent(q);
@@ -173,7 +177,7 @@ function busSuggest(input){
   request(url,function(err,data){
    if(serial!==busSuggestSerial[key]||input.value.trim()!==q){return;}
    stopItems=err||!data?[]:(postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,name:pc,value:pc,kind:'pc',tag:'Postcode'};})
-    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){var ms=m.modes||[],rail=ms.filter(function(x){return x!=='bus';}),nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'};return {label:m.name,name:m.name,value:m.name,id:String(m.id),kind:rail.length?'station':'bus',tag:rail.length?'Station \u00b7 '+tagParts(rail,m.name):'Bus stop'};}).filter(dedupeBus()).slice(0,6));
+    :nearHome(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){var ms=m.modes||[],rail=ms.filter(function(x){return x!=='bus';}),nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'};return {label:m.name,name:m.name,value:m.name,id:String(m.id),kind:rail.length?'station':'bus',tag:rail.length?'Station \u00b7 '+tagParts(rail,m.name):'Bus stop'};}).filter(dedupeBus()).slice(0,6));
    merge();
   });
   // Places (towns, villages, lodges, landmarks) from OpenStreetMap via Photon, limited to Great Britain.
@@ -299,6 +303,7 @@ if(data&&choosePlaces(data,a,b)){status.textContent='Choose the matching place.'
 
 /* Typed names (for example copied over from the Trains tab) are turned into a TfL place id before the journey search, so TfL never has to guess and offer a list of unrelated places. */
 function resolvePlace(text,cb){
+ biasInit();
  var q=String(text||'').trim();
  if(!q||q==='Current location'||/^(get|take) /i.test(q)||/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(q)||(/^[A-Za-z]{1,2}[0-9]/.test(q)&&q.replace(/\s+/g,'').length<=7)){cb('');return;}
  var tries=[q],short=q.replace(/&.*$/,'').replace(/\b(rail\s+)?station\b|\binternational\b/ig,'').replace(/\s+/g,' ').trim();
@@ -306,7 +311,7 @@ function resolvePlace(text,cb){
  (function next(i){
   if(i>=tries.length){cb('');return;}
   request('https://api.tfl.gov.uk/StopPoint/Search?maxResults=5&modes=national-rail,tube,dlr,overground,elizabeth-line,tram,bus&query='+encodeURIComponent(tries[i]),function(err,data){
-   var m=!err&&data&&Array.isArray(data.matches)?data.matches.filter(function(x){return x.id&&x.name;}):[];
+   var m=!err&&data&&Array.isArray(data.matches)?nearHome(data.matches).filter(function(x){return x.id&&x.name;}):[];
    var rail=m.filter(function(x){return (x.modes||[]).some(function(k){return k!=='bus';});});
    var pick=(rail[0]||m[0]);
    if(pick)cb(String(pick.id));else next(i+1);
