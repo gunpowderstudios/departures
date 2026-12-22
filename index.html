@@ -797,7 +797,7 @@ html:not(.display-mode) .mobile-thanks,html:not(.display-mode) .mobile-thanks *{
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.108</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.109</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -830,7 +830,7 @@ html:not(.display-mode) .mobile-thanks,html:not(.display-mode) .mobile-thanks *{
 <div id="world"><div id="globalTools"><button type="button" id="worldFollow">Follow nearby transport</button><button id="worldNearby" type="button">Find nearby stops</button><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
 <div id="localUK"><p id="locIntro">Use your location or search for a place below.</p>
 <div class="location-modes" role="group" aria-label="Location mode">
-<button type="button" id="followLocation" aria-pressed="false"><strong>Your location</strong><span>Update nearby tabs as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass.</span></button>
+<button type="button" id="followLocation" aria-pressed="false"><strong>Your live location</strong><span>Update nearby tabs as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass.</span></button>
 
 </div><p id="travelState" role="status"></p>
 <details class="privacy"><summary>How location search works</summary><p>Name searches go to TfL for London bus stops. Postcode suggestions and lookups use Postcodes.io, or GetTheData Open Postcode Geo if the first lookup fails. If you choose device location, your browser will ask permission. For nearby stops, rounded coordinates go to TfL in London or the Swiss Transport API in the Swiss region. Only selected stations and bus stops are stored in your browser, not your postcode or coordinates.</p></details>
@@ -1458,7 +1458,7 @@ function discover(lat,lon,id,exactPc){
 }
 function syncLocationChoices(){
  $('followLocation').setAttribute('aria-pressed',String(travelActive));
- if(!travelActive&&!$('followLocation').getAttribute('aria-busy'))$('followLocation').querySelector('strong').textContent=firstSetup?'Your location':'Your location';
+ if(!travelActive&&!$('followLocation').getAttribute('aria-busy'))$('followLocation').querySelector('strong').textContent='Your live location';
 
  $('followLocation').querySelector('span').textContent=travelActive?'Following your location. Tap to stop following, or choose a place below.':'Show nearby transport as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass.';
  put('fixedCurrent',firstSetup&&!config.locationConfigured?'':'Showing '+(mode==='bus'?(config.busStops[config.busRoute]||('route '+config.busRoute.toUpperCase())):stationLabel(config.station))+'.');
@@ -1588,7 +1588,7 @@ var geoAttempt=0,geoTimer;
 function endGeoAttempt(){
  ++geoAttempt;clearTimeout(geoTimer);
  $('followLocation').removeAttribute('aria-busy');
- $('followLocation').querySelector('strong').textContent=firstSetup?'Your location':'Your location';
+ $('followLocation').querySelector('strong').textContent='Your live location';
 }
 function geoProblem(err){
  if(err&&err.code===1)return 'Location access is blocked. Allow location for this browser and timstimetable.com, then tap You are here again. Or search below.';
