@@ -452,7 +452,7 @@ byId('worldPlanner').onsubmit=function(e){e.preventDefault();var a=byId('worldFr
 if(query('mode')==='world'){switchMode('world');byId('worldFrom').value=query('from');}
 if(query('mode')!=='world'&&query('mode')!=='rail'){
  setJourney(query('mode')==='bus'?'london':'mixed');
- bFrom.value=query('origin')||query('busFrom')||from.value;if(query('dest'))bTo.value=query('dest');
+ bFrom.value=query('origin')||query('busFrom')||from.value;if(query('dest'))bTo.value=query('dest');if(/^[0-9A-Za-z]{6,16}$/.test(query('osid')||''))busFromChoice=query('osid');
 }
 if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){takeHome.onclick();}else{var tries=0;var waitHome=setInterval(function(){if(stations.length||++tries>=30){clearInterval(waitHome);takeHome.onclick();}},200);}}
 
