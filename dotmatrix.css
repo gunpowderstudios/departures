@@ -72,3 +72,6 @@ html body header .brand>img{flex:0 0 auto!important;max-width:none!important;bor
  html body.bus-mode #board #rows .service-row td:nth-child(4){grid-column:3!important;grid-row:2!important;text-align:right!important;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important}
  html body.bus-mode #board #rows .service-row td:nth-child(3) .operator{display:inline!important;white-space:nowrap!important;margin-left:.4em}
 }
+
+/* "Calling at" ticker hidden everywhere (v1.13.91): tap or click a row to open its calling points. */
+html body .calling-ticker,html body .service-row td .calling,html body #board .calling-ticker,html body #rows .calling,html body #modeBoard .calling-ticker,html body #modeBoard .calling{display:none!important}
