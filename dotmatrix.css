@@ -82,3 +82,5 @@ html body .train-toggle[aria-expanded=true]:after,html body #rows .service-row .
 
 /* Bus rows: "Towards" label above the destination (v1.13.93). */
 html body.bus-mode #rows .service-row td.bus-destination .train-toggle:before{content:"Towards";display:block;font-size:var(--dm-min);line-height:1.2;color:var(--muted);letter-spacing:var(--dm-track)}
+/* Tube, DLR, tram and river rows get the same "Towards" label as buses (v1.13.94). Trains stay as they are. */
+html body #modeBoard .near-row .train-toggle:before{content:"Towards";display:block;font-size:var(--dm-min);line-height:1.2;color:var(--muted);letter-spacing:var(--dm-track)}
