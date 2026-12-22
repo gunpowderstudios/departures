@@ -1,6 +1,31 @@
 /* Tim’s Timetable journey planner — no journey data is cached. */
 (function(){
 'use strict';
+
+// Clear on a deliberate tap or Tab, without erasing a suggestion that refocuses its field.
+(function(){
+ var tabbing=false;
+ document.addEventListener('keydown',function(e){tabbing=e.key==='Tab';},true);
+ document.addEventListener('keyup',function(){tabbing=false;},true);
+ ['from','to','busFrom','busTo','worldFrom','worldTo'].forEach(function(id){
+  var input=document.getElementById(id),previous='',editing=false;
+  function begin(){
+   if(editing)return;
+   editing=true;previous=input.value;input.value='';
+   var box=document.getElementById(id+'Suggestions');if(box)box.hidden=true;
+  }
+  function restore(){
+   if(previous&&!input.value)input.value=previous;
+   previous='';editing=false;
+  }
+  input.addEventListener('click',begin);
+  input.addEventListener('focus',function(){if(tabbing)begin();});
+  input.addEventListener('input',function(){editing=true;previous='';});
+  input.addEventListener('blur',restore);
+  input.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')restore();});
+ });
+})();
+
 var lastBus=null,stations=[],sequence=0,from=document.getElementById('from'),to=document.getElementById('to'),status=document.getElementById('status'),results=document.getElementById('results'),find=document.getElementById('find');
 function el(tag,cls,value,parent){var n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;if(parent)parent.appendChild(n);return n;}
 /* Offline memory: the last planned journeys are kept on this device. If there is no signal, the same search shows them again, marked as saved. */
