@@ -91,3 +91,7 @@ html body #rows tr.stop-head .stop-badge{display:inline-block;min-width:1.6em;ma
  html body.bus-mode #board #rows .service-row td:nth-child(3),html body.bus-mode #board #rows .service-row td:nth-child(4){display:none!important}
 }
 @media(min-width:701px){html body #rows tr.stop-head{display:none!important}}
+
+/* Banner when a saved board is stuck on a single stop (v1.13.98). */
+html body .bus-fix{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:10px 0;padding:10px 12px;border:1px solid var(--ink);border-radius:8px;font-family:var(--dm-font);font-size:var(--dm-min);letter-spacing:var(--dm-track);color:var(--ink)}
+html body .bus-fix button{font:inherit;color:var(--bg,#031003);background:var(--ink);border:0;border-radius:6px;padding:6px 12px;cursor:pointer;text-transform:uppercase}

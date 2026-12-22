@@ -742,7 +742,7 @@ button,select,input,label,.trip-link,.quick,.top-tabs button,#liveBtn{font-famil
 @media(min-width:651px) and (max-width:1180px){html:not(.display-mode) header .brand-thanks .sep,html:not(.display-mode) header .brand-thanks .free{display:none!important}.top-tabs{margin-left:12px!important;gap:4px!important}#liveBtn{margin:0 4px 0 6px!important;padding:7px 12px!important}html:not(.display-mode) header .brand{flex:0 0 auto}}
 html:not(.display-mode) .mobile-thanks,html:not(.display-mode) .mobile-thanks *{font-family:"Trainspot LED","Courier New",monospace!important;font-weight:400!important;letter-spacing:.02em}
 @media(min-width:651px) and (max-width:1000px){html:not(.display-mode) header .brand{flex:0 0 auto;min-width:0}html:not(.display-mode) header .brand-title{display:block!important;font-size:18px!important;white-space:nowrap!important}html:not(.display-mode) header .brand-thanks{display:none!important}html:not(.display-mode) .mobile-thanks{font-size:var(--dm-min)}html:not(.display-mode) header{grid-template-columns:auto minmax(0,1fr) 44px 44px 44px!important}html:not(.display-mode) header .top-tabs{margin-left:10px!important}}
-</style><link rel="stylesheet" href="dotmatrix.css?v=1.13.97"></head>
+</style><link rel="stylesheet" href="dotmatrix.css?v=1.13.98"></head>
 <body>
 <main>
 <div id="displayTopDock">
@@ -770,7 +770,7 @@ html:not(.display-mode) .mobile-thanks,html:not(.display-mode) .mobile-thanks *{
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.97</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.98</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -909,7 +909,7 @@ function busCallingPoints(sequence,stopId,arrival){
  return common.map(function(s){return s.name;}).filter(Boolean);
 }
 
-function notice(s){$('rows').textContent='';var tr=document.createElement('tr'),td=cell(tr,s,'notice');td.colSpan=mode==="train"&&network==="ch"?4:5;$('rows').appendChild(tr);}
+function notice(s){$('rows').textContent='';var tr=document.createElement('tr'),td=cell(tr,s,'notice');td.colSpan=mode==="train"&&network==="ch"?4:5;$('rows').appendChild(tr);if(typeof busFix==='function')busFix();}
 function syncLocationIcon(){
  var loc=$('locationBtn'),displayLoc=$('displayLocationBtn');
  var title=travelActive?(travelApplied?'You are here · Change location':'Finding your location'):(config.locationConfigured?'Fixed location · Change location':'Find local transport');
@@ -1138,6 +1138,17 @@ function pageRows(){
  });
  return out;
 }
+/* A saved board can be stuck on one stop while its route tabs list more routes (an old setting). Say so and offer a one-tap fix. */
+function busFix(){
+ var old=$('busFix');if(old)old.remove();
+ if(mode!=='bus'||tramMode()||network!=='gb'||hasNearbyIds()||busRoutesHere().length<2)return;
+ var box=document.createElement('div');box.id='busFix';box.className='bus-fix';
+ var t=document.createElement('span');t.textContent='Showing one stop only, so other routes and stops nearby are missing.';
+ var b=document.createElement('button');b.type='button';b.textContent='Show all nearby buses';b.onclick=function(){showLocation(false);};
+ box.appendChild(t);box.appendChild(b);
+ var tb=$('rows'),table=tb&&tb.closest?tb.closest('table'):null;
+ if(table&&table.parentNode)table.parentNode.insertBefore(box,table);
+}
 function render(retroNew,retroDelay){stopRetroTyping();paging();var tbody=$('rows');tbody.textContent='';if(!rows.length){notice(mode==='train'?'No departures currently listed.':tramMode()?'No tram predictions available. Check TfL for service information.':'No upcoming buses currently listed.');tick();return;}
 pageRows().forEach(function(d){if(d.head){var ht=document.createElement('tr');ht.className='stop-head';var hc=document.createElement('td');hc.colSpan=5;var hb=document.createElement('span');hb.className='stop-badge';hb.textContent=d.letter;if(d.letter)hc.appendChild(hb);hc.appendChild(document.createTextNode(d.name));ht.appendChild(hc);tbody.appendChild(ht);return;}var tr=document.createElement('tr');
 if(mode==='bus'){cell(tr,d.line.toUpperCase());var dest=cell(tr,busHeading(d.destination||d.towards,d.line),'bus-destination');if(config.calling&&d.calling&&d.calling.length)callingTicker(dest,d.calling);var details=stopDisclosure(tr,dest,['bus',d.sid,d.line,d.soundId||d.arrival,d.destination].join('|'),d.calling||[],d.prediction?{line:d.line,sid:d.sid,prediction:d.prediction}:null);var busStopCell=cell(tr,(d.stop||'—').replace(/^->/,'→'));if(d.stopName&&d.stopName!==busName)sub(busStopCell,d.stopName,'operator');if(d.scheduled){var at=cell(tr,ukTime(d.arrival),'arrival');if(new Date(d.arrival).toLocaleDateString('en-GB',{timeZone:'Europe/London'})!==new Date().toLocaleDateString('en-GB',{timeZone:'Europe/London'}))sub(at,'Tomorrow','arr-note');var sc=cell(tr,'Scheduled','bus-scheduled');sc.setAttribute('data-sched',d.arrival);if(d.times)sc.setAttribute('data-times',timesAttr(d));}else{var at=cell(tr,'—','arrival');at.setAttribute('data-bus-time',d.arrival);var due=cell(tr,'—','ok');due.setAttribute('data-arrival',d.arrival);if(d.times)due.setAttribute('data-times',timesAttr(d));}}
@@ -1149,7 +1160,7 @@ else if(d.global){
  cell(tr,ge.type==='cancelled'?'Cancelled':ge.type==='forecast'?(d.departs.delay_minutes===0?'On time':d.estimatedTime):'Scheduled',ge.type==='cancelled'||d.departs.delay_minutes>0?'bad':ge.type==='forecast'?'ok':'bus-scheduled');
 }
 else{var t=d.departs||{},e=t.estimate||{},plat=d.platform||{},dest=d.destination||{};cell(tr,isoTime(t.scheduled));var dt=cell(tr,dest.name||'Unknown');var calls=(d.calling_points||[]).filter(function(c){return !c.time||!c.time.estimate||c.time.estimate.type!=='cancelled';}).map(function(c){return c.station&&c.station.name;}).filter(Boolean);if(config.calling&&calls.length)callingTicker(dt,calls);else if(d.service_class==='bus')sub(dt,'Rail replacement bus','operator');else if(d.train&&d.train.operator&&d.train.operator.name)sub(dt,d.train.operator.name,'operator');var pt=cell(tr,plat.type==='known'?plat.number:'—');if(plat.type==='known'&&plat.source==='timetable')sub(pt,'Plan','planned');var status='No live info',cls='muted';if(e.type==='cancelled'){status='Cancelled';cls='bad';}else if(e.type==='delayed_no_estimate'){status='Delayed';cls='bad';}else if(e.type==='forecast'){if(t.delay_minutes===0){status='On time';cls='ok';}else{status=isoTime(e.at);cls=t.delay_minutes>0?'bad':'ok';}}var details=network==='ch'?stopDisclosure(tr,dt,'ch|'+retroKey(d)+'|'+d.train.operator.name,calls):trainDetails(d,tr,dt);if(network==='ch'&&e.type==='no_information')status='Scheduled';cell(tr,status,cls);}
-tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);if(retroNew&&mode==='train'&&retroNew[retroKey(d)])prepareRetro(tr,d.global?gt:dt);});tick();sizeCallingTickers();runRetroTyping(retroDelay);}
+tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);if(retroNew&&mode==='train'&&retroNew[retroKey(d)])prepareRetro(tr,d.global?gt:dt);});tick();sizeCallingTickers();runRetroTyping(retroDelay);busFix();}
 /* Offline memory: the last good departures are kept on this device, so a fresh open with no signal still shows something useful. */
 var CACHE_KEY='tt-offline-v1',CACHE_MAX=12,CACHE_AGE=12*3600000;
 function cacheable(url){return /^https:\/\/api\.traini\.ac\/v1\/departures\//.test(url)||/^https:\/\/api\.tfl\.gov\.uk\/StopPoint\/[^?]+\/Arrivals/.test(url);}
