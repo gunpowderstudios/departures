@@ -39,7 +39,7 @@ html,html body,html body *{-webkit-hyphens:none!important;hyphens:none!important
 
 /* Departure rows: destination 2px bigger; calling-at points 2px smaller on big screens (they sit on the 14px floor elsewhere) */
 @media(max-width:700px){html body #board .service-row td:nth-child(2),html body #rows .service-row td:nth-child(2){font-size:20px!important}}
-@media(min-width:701px){html body #board .service-row td:nth-child(2){font-size:calc(2.3vw + 2.5px)!important}}
+@media(min-width:701px){html body #board .service-row td:nth-child(2){font-size:min(calc(2.3vw + 2.5px),35px)!important}}
 @media(min-width:1400px){html body #board .service-row td .calling,html body #board .calling-ticker{font-size:14.8px!important}}
 
 /* Tablets: calling-at points are 2px under the usual --dm-min floor on purpose (Tim asked, 2026-12-22). Only this text. */
