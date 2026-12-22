@@ -82,3 +82,12 @@ html body .train-toggle[aria-expanded=true]:after,html body #rows .service-row .
 html body.bus-mode #rows .service-row td.bus-destination .train-toggle:before{content:"Towards";display:block;font-size:var(--dm-min);line-height:1.2;color:var(--muted);letter-spacing:var(--dm-track)}
 /* Tube, DLR, tram and river rows get the same "Towards" label as buses (v1.13.94). Trains stay as they are. */
 html body #modeBoard .near-row .train-toggle:before{content:"Towards";display:block;font-size:var(--dm-min);line-height:1.2;color:var(--muted);letter-spacing:var(--dm-track)}
+
+/* Stop headers on the nearby bus board (v1.13.97). */
+html body #rows tr.stop-head td{display:block;padding:14px 2px 4px!important;font-size:calc(var(--dm-min) + 2px)!important;color:var(--ink);text-transform:uppercase;letter-spacing:var(--dm-track);border:0!important;background:none!important;text-align:left!important}
+html body #rows tr.stop-head{display:block;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
+html body #rows tr.stop-head .stop-badge{display:inline-block;min-width:1.6em;margin-right:.7em;padding:1px 5px;border:1px solid var(--ink);border-radius:5px;text-align:center}
+@media(max-width:700px){
+ html body.bus-mode #board #rows .service-row td:nth-child(3),html body.bus-mode #board #rows .service-row td:nth-child(4){display:none!important}
+}
+@media(min-width:701px){html body #rows tr.stop-head{display:none!important}}
