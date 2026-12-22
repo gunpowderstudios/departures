@@ -154,6 +154,8 @@ function showBusSuggest(input,items){
  });
  box.hidden=!items.length;
 }
+function tagParts(rail,name){var nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'},out=[],crs=rail.indexOf('national-rail')>-1?crsFor(name):'';if(crs)out.push(crs);rail.forEach(function(x){if(x==='national-rail'&&crs)return;var n=nice[x]||x;if(out.indexOf(n)<0)out.push(n);});return out.join(' \u00b7 ');}
+function dedupeBus(){var seen={},buses=0;return function(it){if(it.kind==='station')return true;var k=String(it.name).toLowerCase();if(seen[k]||buses>=3)return false;seen[k]=1;buses++;return true;};}
 function busSuggest(input){
  var q=input.value.trim(),key=input.id,serial=(busSuggestSerial[key]=(busSuggestSerial[key]||0)+1);
  clearTimeout(busSuggestTimer[key]);
@@ -171,7 +173,7 @@ function busSuggest(input){
   request(url,function(err,data){
    if(serial!==busSuggestSerial[key]||input.value.trim()!==q){return;}
    stopItems=err||!data?[]:(postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,name:pc,value:pc,kind:'pc',tag:'Postcode'};})
-    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){var ms=m.modes||[],rail=ms.filter(function(x){return x!=='bus';}),nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'};return {label:m.name,name:m.name,value:m.name,id:String(m.id),kind:rail.length?'station':'bus',tag:rail.length?'Station \u00b7 '+((rail.indexOf('national-rail')>-1&&crsFor(m.name))||nice[rail[0]]||rail[0]):'Bus stop'};}).slice(0,6));
+    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){var ms=m.modes||[],rail=ms.filter(function(x){return x!=='bus';}),nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'};return {label:m.name,name:m.name,value:m.name,id:String(m.id),kind:rail.length?'station':'bus',tag:rail.length?'Station \u00b7 '+tagParts(rail,m.name):'Bus stop'};}).filter(dedupeBus()).slice(0,6));
    merge();
   });
   // Places (towns, villages, lodges, landmarks) from OpenStreetMap via Photon, limited to Great Britain.

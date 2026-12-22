@@ -52,3 +52,8 @@ html,html body,html body *{-webkit-hyphens:none!important;hyphens:none!important
 html body header .brand{align-items:center!important}
 html body header .brand>img{flex:0 0 auto!important;max-width:none!important;border-radius:6px}
 @media(max-width:650px){html:not(.display-mode) body header .brand-title{font-size:20px!important}}
+
+/* Phones: slogan sits on its own line under the header so the icon can match the two-line title */
+.phone-slogan{display:none}
+@media(max-width:650px){html:not(.display-mode) .phone-slogan{display:block;margin:2px 4px 10px;font-family:var(--dm-font,"Trainspot LED","Courier New",monospace);font-size:var(--dm-min);color:var(--ink);letter-spacing:.06em;line-height:1.2}html:not(.display-mode) header .brand-thanks{display:none!important}}
+@media(max-width:360px){html body #subtitle{max-width:none!important}html body #date,html body .date{max-width:50%!important;letter-spacing:.03em!important}html:not(.display-mode) body header .brand-title{font-size:16px!important}}
