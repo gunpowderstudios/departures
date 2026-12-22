@@ -109,3 +109,8 @@ html body .bus-fix button{font:inherit;color:var(--bg,#031003);background:var(--
 #locationOverlay.simple #locResults.hide~.actions #locApply{display:none!important}
 #locationOverlay.welcome #locMore{display:none!important}
 #locationOverlay:not(.simple) #locMore{display:none!important}
+/* Top location button: just the green pin, no words */
+html body #locationBtn span,html body #displayLocationBtn span{display:none!important}
+html body #locationBtn svg,html body #displayLocationBtn svg{display:inline-block!important;margin:0!important}
+html body #locationBtn,html body #displayLocationBtn{min-width:44px;padding-left:10px;padding-right:10px;color:var(--muted)}
+html body #locationBtn.located,html body #displayLocationBtn.located,html body #locationBtn.travel-active,html body #displayLocationBtn.travel-active{color:var(--ink)}
