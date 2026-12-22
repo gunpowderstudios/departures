@@ -79,3 +79,6 @@ html body .calling-ticker,html body .service-row td .calling,html body #board .c
 /* Expand hint (v1.13.92): a small right-pointing triangle after the destination; points down when open. Drawn with borders so it never depends on the font. */
 html body .train-toggle:after,html body #rows .service-row .train-toggle:after{content:""!important;display:inline-block!important;width:0;height:0;margin-left:.45em;vertical-align:.06em;border-style:solid;border-width:.32em 0 .32em .5em;border-color:transparent transparent transparent currentColor;font-size:inherit!important}
 html body .train-toggle[aria-expanded=true]:after,html body #rows .service-row .train-toggle[aria-expanded=true]:after{border-width:.5em .32em 0 .32em;border-color:currentColor transparent transparent transparent}
+
+/* Bus rows: "Towards" label above the destination (v1.13.93). */
+html body.bus-mode #rows .service-row td.bus-destination .train-toggle:before{content:"Towards";display:block;font-size:var(--dm-min);line-height:1.2;color:var(--muted);letter-spacing:var(--dm-track)}
