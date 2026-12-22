@@ -71,7 +71,7 @@ document.addEventListener('click',function(e){
  }
  hideDock();
 },true);
-[['menuLive','liveBtn'],['menuRefresh','refreshBtn'],['menuPrev','prevPage'],['menuNext','nextPage'],['menuLocation','locationBtn']].forEach(function(pair){
+[['menuLive','liveBtn'],['menuPrev','prevPage'],['menuNext','nextPage'],['menuLocation','locationBtn']].forEach(function(pair){
  el(pair[0]).onclick=function(){if(pair[0]==='menuLocation')hideDock();el(pair[1]).onclick();};
 });
 var openSettings=el('menuSettings').onclick;el('menuSettings').onclick=function(){hideDock();openSettings();};

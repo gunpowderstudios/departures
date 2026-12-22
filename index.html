@@ -436,7 +436,7 @@ body.retro #board .stop-panel .muted{color:var(--retro-meta)}
 /* One cog menu in both regular and full-screen views. */
 html.dock-visible #displayMenu{display:block;position:fixed;right:24px;top:80px;z-index:4;width:292px;max-width:calc(100% - 32px);max-height:calc(100vh - 105px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.55)}
 html.dock-visible #displayMenu #displaySound{display:block!important}
-#displayMenu #displayBtn{grid-column:1 / -1}
+#displayMenu #displayBtn{grid-column:auto}
 #displayMenu .menu-info{border-top:1px solid var(--line);margin:10px 0 0;padding-top:9px;color:var(--muted);font-size:13px;line-height:1.55;text-align:center}
 #displayMenu .menu-info a{color:var(--muted)}
 #displayMenu #displayHint{font-size:12px}
@@ -859,6 +859,17 @@ html:not(.display-mode) body header #headerSound{order:7!important}
 html:not(.display-mode) body header #shareBtn{order:8!important}
 html:not(.display-mode) body header #settingsBtn{order:9!important}
 }
+/* Checkboxes: 24px, grey box; green with a dark tick when checked */
+html body input[type=checkbox]{-webkit-appearance:none;-moz-appearance:none;appearance:none;width:24px!important;height:24px;min-height:24px!important;margin:0 12px 0 0!important;flex:0 0 24px;border:1px solid rgba(150,160,150,.6);border-radius:5px;background:var(--bg) no-repeat center/18px 18px;vertical-align:middle;cursor:pointer}
+html body input[type=checkbox]:checked{background-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23030905' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");border-color:var(--ink)}
+@media(hover:hover){html body input[type=checkbox]:hover{border-color:var(--ink)}}
+html body input[type=checkbox]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+html body label.check{display:flex;align-items:center}
+/* Dot-matrix text: 2px more line spacing when it wraps (the font's own spacing is 1x the size) */
+html body button,html body label,html body .trip-link,html body .overlay .settings h2,html body #subtitle,html body #date,html body #board thead th,html body #nextDest,html body .near-row,html body .brand-thanks{line-height:calc(1em + 2px)!important}
+html body #stationName,html body.retro h1{line-height:calc(1.12em + 2px)!important}
+html body .brand-title{line-height:calc(1.1em + 2px)!important}
+html body .foot-slogan{line-height:calc(1.3em + 2px)!important}
 </style></head>
 <body>
 <main>
@@ -872,10 +883,10 @@ html:not(.display-mode) body header #settingsBtn{order:9!important}
 <button id="displaySoundIcon" class="sound-icon" type="button" aria-label="Mute station sounds" aria-pressed="true" title="Mute station sounds"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><g class="speaker-waves"><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></g><g class="speaker-muted"><path d="m16 9 5 6m0-6-5 6"/></g></svg></button>
 <button id="displayMenuBtn" type="button" aria-label="Display controls" aria-expanded="false" aria-controls="displayMenu" title="Display controls"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <section id="displayMenu" aria-label="Display controls">
-<div class="menu-grid"><button type="button" id="menuLive" class="with-icon">LIVE <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="menuRefresh" class="with-icon">Refresh times <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
+<div class="menu-grid"><button type="button" id="menuLive" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.75</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.76</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -887,7 +898,7 @@ html:not(.display-mode) body header #settingsBtn{order:9!important}
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">A Live Transport Matrix · Free &amp; open source</p>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.75</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.76</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -2160,7 +2171,7 @@ if(migrateCalling)save();makeQuick();theme();setInterval(tick,1000);reset();if(m
 })();
 
 </script>
-<script src="display.js?v=1.8.2" defer></script>
+<script src="display.js?v=1.8.3" defer></script>
 <script src="share.js?v=1.0.0"></script>
 <script src="thermos.js?v=1.2.1"></script>
 </body>
