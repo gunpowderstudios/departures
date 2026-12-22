@@ -75,3 +75,7 @@ html body header .brand>img{flex:0 0 auto!important;max-width:none!important;bor
 
 /* "Calling at" ticker hidden everywhere (v1.13.91): tap or click a row to open its calling points. */
 html body .calling-ticker,html body .service-row td .calling,html body #board .calling-ticker,html body #rows .calling,html body #modeBoard .calling-ticker,html body #modeBoard .calling{display:none!important}
+
+/* Expand hint (v1.13.92): a small right-pointing triangle after the destination; points down when open. Drawn with borders so it never depends on the font. */
+html body .train-toggle:after,html body #rows .service-row .train-toggle:after{content:""!important;display:inline-block!important;width:0;height:0;margin-left:.45em;vertical-align:.06em;border-style:solid;border-width:.32em 0 .32em .5em;border-color:transparent transparent transparent currentColor;font-size:inherit!important}
+html body .train-toggle[aria-expanded=true]:after,html body #rows .service-row .train-toggle[aria-expanded=true]:after{border-width:.5em .32em 0 .32em;border-color:currentColor transparent transparent transparent}
