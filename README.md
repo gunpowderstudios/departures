@@ -10,7 +10,7 @@ It is a static website: no build step, no dependencies, no accounts and no track
 
 - **Live boards:** nearest stations and stops, auto-detected network, display mode for a spare tablet, 1980s dot-matrix look with chimes and clicks.
 - **Plan a trip:** trains, buses or any transport, with place-name suggestions (towns, villages, lodges, not just stations). Remote start and end points fall back to the nearest station, with a friendly lift-or-taxi note and local cab numbers for long walks.
-- **My Thermos:** save trips (rail, bus or mixed) and see the next journeys live. Each trip shows a status line (on time, delayed, cancelled or TfL disruption), and the Thermos button gets an alert dot when a saved trip has a problem.
+- **Saved trips:** save trips (rail, bus or mixed) and see the next journeys live. Each trip shows a status line (on time, delayed, cancelled or TfL disruption), and the Thermos button gets an alert dot when a saved trip has a problem.
 - **Share:** send a station, bus stop or planned trip to a friend as a link.
 - **Search distance:** choose how far to look for nearby stops outside London (Automatic, 1 to 50 km).
 - **Works offline:** the last departures and journeys are kept on the device and shown, clearly marked, when there is no connection.

@@ -505,17 +505,17 @@ function tripShareURL(kind){
 function tripShareName(kind){if(kind==='any')return lastBus?(lastBus.fromName+' to '+lastBus.toName):'';var fa=findStation(selected(from)),fb=findStation(selected(to));return (fa?fa.stationName:selected(from))+' to '+(fb?fb.stationName:selected(to));}
 /* Open a shared link and run the search straight away. */
 if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.length||++goTries>=30){clearInterval(goTimer);find.click();}},200);}
-/* My Thermos: saved trips stay on this device (localStorage). Rail trips only: two station codes. */
+/* Saved trips stay on this device (localStorage). Rail trips only: two station codes. */
 (function(){
  var key='trainspot-thermos-v1';
  function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
- function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button'),function(b){b.textContent='✓ In My Thermos';});}
+ function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button'),function(b){b.textContent='✓ In Saved trips';});}
  function saveAny(msg){
   var s=lastBus;if(!s){msg.textContent='Search for a journey first.';return;}
   if(s.gps){msg.textContent='Choose a start place first; your current location cannot be saved.';return;}
   var list=read();
-  if(list.some(function(x){return x.kind==='any'&&x.a===s.a&&x.b===s.b&&!!x.mixed===!!s.mixed;})){msg.textContent='Already in My Thermos.';mark();return;}
-  if(list.length>=12){msg.textContent='My Thermos is full (12 trips). Remove one on the main board first.';return;}
+  if(list.some(function(x){return x.kind==='any'&&x.a===s.a&&x.b===s.b&&!!x.mixed===!!s.mixed;})){msg.textContent='Already in Saved trips.';mark();return;}
+  if(list.length>=12){msg.textContent='Saved trips is full (12 trips). Remove one on the main board first.';return;}
   list.push({id:String(Date.now()),kind:'any',a:s.a,b:s.b,mixed:!!s.mixed,fromName:s.fromName||'Start',toName:s.toName||'Destination'});
   try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Added. Find it with the flask icon on the live board.';mark();}catch(e){msg.textContent='Could not save on this device.';}
  }
@@ -527,20 +527,20 @@ if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.l
   var fa=findStation(a),fb=findStation(b);
   if(!fa||!fb){msg.textContent='Pick both stations from the suggestions first.';return;}
   var list=read();
-  if(list.some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;})){msg.textContent='Already in My Thermos.';mark();return;}
-  if(list.length>=12){msg.textContent='My Thermos is full (12 trips). Remove one on the main board first.';return;}
+  if(list.some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;})){msg.textContent='Already in Saved trips.';mark();return;}
+  if(list.length>=12){msg.textContent='Saved trips is full (12 trips). Remove one on the main board first.';return;}
   list.push({id:String(Date.now()),from:fa.crsCode,to:fb.crsCode,fromName:fa.stationName,toName:fb.stationName});
   try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Added. Find it with the flask icon on the live board.';mark();}catch(e){msg.textContent='Could not save on this device.';}
  }
  byId('saveTrip').onclick=function(){saveTrip(byId('saveMsg'));};
  window.__thermosRow=function(kind){
   if(results.querySelector('.thermos-row'))return;
-  var row=el('div','thermos-row'),b=el('button','','☆ Add to My Thermos'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
+  var row=el('div','thermos-row'),b=el('button','','☆ Save this trip'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
   b.onclick=function(){saveTrip(m,kind);};
   var sh=el('button','share-btn','Share');sh.type='button';sh.insertAdjacentHTML('afterbegin',(window.__shareIcon||'')+' ');sh.title='Share this trip with a friend';row.insertBefore(sh,m);row.insertBefore(document.createTextNode(' '),m);
   sh.onclick=function(){var u=tripShareURL(kind);if(!u){m.textContent='Choose a start place first; your current location cannot be shared.';return;}window.__share(u,'Journey on Tim\u2019s Timetable','Journey: '+tripShareName(kind),m);};
   results.insertBefore(row,results.firstChild);
-  try{if(kind==='any'){if(lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b;}))b.textContent='✓ In My Thermos';}else{var fa=findStation(selected(from)),fb=findStation(selected(to));if(fa&&fb&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;}))b.textContent='✓ In My Thermos';}}catch(e){}
+  try{if(kind==='any'){if(lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b;}))b.textContent='✓ In Saved trips';}else{var fa=findStation(selected(from)),fb=findStation(selected(to));if(fa&&fb&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;}))b.textContent='✓ In Saved trips';}}catch(e){}
  };
 })();
 })();
