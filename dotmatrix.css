@@ -97,3 +97,10 @@ html body #rows tr.stop-head .stop-badge{display:inline-block;min-width:1.6em;ma
 /* Banner when a saved board is stuck on a single stop (v1.13.98). */
 html body .bus-fix{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:10px 0;padding:10px 12px;border:1px solid var(--ink);border-radius:8px;font-family:var(--dm-font);font-size:var(--dm-min);letter-spacing:var(--dm-track);color:var(--ink)}
 html body .bus-fix button{font:inherit;color:var(--bg,#031003);background:var(--ink);border:0;border-radius:6px;padding:6px 12px;cursor:pointer;text-transform:uppercase}
+
+/* First visit: one simple welcome screen (use my location, or a postcode) */
+#locationOverlay.welcome label[for=region],#locationOverlay.welcome #region,#locationOverlay.welcome label[for=searchRadius],#locationOverlay.welcome #searchRadius,#locationOverlay.welcome #searchRadiusNote,#locationOverlay.welcome #mapFinder,#locationOverlay.welcome .privacy,#locationOverlay.welcome #locReset,#locationOverlay.welcome #saveLocalHome,#locationOverlay.welcome #fixedCurrent,#locationOverlay.welcome #followLocation span,#locationOverlay.welcome #travelState:empty{display:none!important}
+#locationOverlay.welcome #followLocation{text-align:center;padding:18px 12px}
+#locationOverlay.welcome #followLocation strong{font-size:calc(var(--dm-min) + 4px)}
+#locationOverlay.welcome #locIntro{font-size:calc(var(--dm-min) + 2px)}
+#locationOverlay.welcome #locResults.hide~.actions #locApply{display:none!important}
