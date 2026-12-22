@@ -609,18 +609,18 @@ html.show-extra #trainQuick,html.show-extra #busQuick,html.show-extra #displayNe
 @media(max-width:850px){html body main header .top-tabs.has-extra{order:10!important;width:100%!important;flex:1 1 100%!important;margin:0;gap:5px;flex-wrap:wrap}html body main header .top-tabs.has-extra button{flex:1 0 auto!important} .near-row{gap:6px}}
 @media(max-width:850px){html:not(.display-mode) body main header.wide-nav{flex-wrap:wrap!important}html:not(.display-mode) body main header.wide-nav .top-tabs{grid-column:1/-1!important;grid-row:2!important}}
 
-/* Phone header: one clear layout (v1.13.68). Row 1 brand, LIVE, cog. Row 2 Trains/Buses. Row 3 trip, home, location, sound. */
+/* Phone header: one clear layout (v1.13.68). Row 1 brand, refresh, cog. Row 2 home, plan, thermos, share, location, sound. Row 3 Trains/Buses, just above the stations. */
 @media(max-width:700px){
  html:not(.display-mode) header>*{grid-area:auto!important;justify-self:auto!important;position:static!important;transform:none!important}
  html:not(.display-mode) header{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;padding:0 0 10px;min-height:0}
- html:not(.display-mode) header .brand{order:1;flex:1 1 0;min-width:0;margin:0;min-height:44px;display:flex;align-items:center;gap:8px;white-space:normal;letter-spacing:0}
+ html:not(.display-mode) header .brand{order:1;flex:1 1 calc(100% - 104px);min-width:0;margin:0;min-height:44px;display:flex;align-items:center;gap:8px;white-space:normal;letter-spacing:0}
  html:not(.display-mode) header .train-icon{flex:0 0 36px;width:36px;height:36px}
  html:not(.display-mode) header .brand-title{display:flex;flex-direction:column;min-width:0;font-size:clamp(12px,3.7vw,15px);font-weight:700;letter-spacing:.06em;line-height:1.15;white-space:nowrap}
  html:not(.display-mode) header .brand-thanks{display:block;margin-top:2px;font-size:11px;font-weight:400;letter-spacing:0;color:var(--muted)}
  html:not(.display-mode) header .mobile-thanks{display:none!important}
  html:not(.display-mode) header #liveBtn{order:2;flex:0 0 auto;min-height:44px;margin:0;padding:0 14px}
  html:not(.display-mode) header #settingsBtn{order:3;flex:0 0 44px;width:44px;min-width:44px;min-height:44px;margin:0;padding:0}
- html:not(.display-mode) header .top-tabs{order:4;flex:1 1 100%;width:100%;display:flex;gap:8px;margin:0}
+ html:not(.display-mode) header .top-tabs{order:10;flex:1 1 100%;width:100%;display:flex;gap:8px;margin:0}
  html:not(.display-mode) header .top-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding:8px;font-size:15px}
  html:not(.display-mode) header .trip-actions{display:contents}
  html:not(.display-mode) header #tripBtn{order:6;flex:1 1 0;min-width:0;min-height:44px;margin:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
@@ -756,7 +756,7 @@ html body button:not(.train-toggle):not([role=option]),html body .trip-link{lett
 /* Button text and padding: one size everywhere (the location-mode cards keep their own layout). */
 html body button:not(.train-toggle):not([role=option]):not([id=fixedLocation]):not([id=followLocation]),html body .trip-link{font-size:14px!important;padding:6px 10px!important}
 /* Mid-width screens: Thermos and Location as icons only, so the header fits (their names stay in aria-label). */
-@media(min-width:851px) and (max-width:1180px){html:not(.display-mode) body header #thermosBtn .thermos-label,html:not(.display-mode) body header #locationBtn span{display:none!important}html:not(.display-mode) body header #thermosBtn,html:not(.display-mode) body header #locationBtn{width:44px;min-width:44px;padding:0;justify-content:center}html:not(.display-mode) body header #locationBtn svg{margin:0}}
+@media(min-width:701px) and (max-width:999px){html:not(.display-mode) body header #thermosBtn .thermos-label,html:not(.display-mode) body header #locationBtn span{display:none!important}html:not(.display-mode) body header #thermosBtn,html:not(.display-mode) body header #locationBtn{width:44px;min-width:44px;padding:0;justify-content:center}html:not(.display-mode) body header #locationBtn svg{margin:0}}
 /* Narrow phones: a little less padding on LIVE so the logo text keeps its words whole. */
 /* Delays: bright red with a red glow (the board's green glow made it look muddy). */
 body.retro .bad,body.retro #board .bad{text-shadow:0 0 6px rgba(255,74,58,.45)}
@@ -785,11 +785,85 @@ html body .overlay .settings h2{font-family:"Trainspot LED","Courier New",monosp
 /* Selects: our own chevron, set in from the edge */
 html body select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2381ff49' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:16px 16px!important;padding-right:34px!important}
 select::-ms-expand{display:none}
+/* Header from 701px: title and buttons on the top row, Trains/Buses below, so nothing scrolls sideways */
+@media(min-width:701px){
+html:not(.display-mode) body header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px 8px!important;grid-template-areas:none!important;grid-template-columns:none!important;overflow:visible!important}
+html:not(.display-mode) body header>*{grid-area:auto!important;margin:0!important}
+html:not(.display-mode) body header .brand{order:0!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:12px}
+html:not(.display-mode) body header .brand-title{display:block!important;font-size:20px!important;line-height:1.1;white-space:nowrap}
+html:not(.display-mode) body header .brand-thanks{display:none!important;font-size:14px!important;margin-left:16px;white-space:nowrap}
+html:not(.display-mode) body header .brand-thanks .sep,html:not(.display-mode) body header .brand-thanks .free{display:inline!important}
+html:not(.display-mode) body header .mobile-thanks{display:none!important}
+html:not(.display-mode) body header .trip-actions{order:1!important;flex:0 0 auto!important;display:flex!important;gap:8px}
+html:not(.display-mode) body header #locationBtn{order:2!important;flex:0 0 auto!important}
+html:not(.display-mode) body header #headerSound{order:3!important;flex:0 0 auto!important}
+html:not(.display-mode) body header #liveBtn{order:4!important;flex:0 0 auto!important}
+html:not(.display-mode) body header #settingsBtn{order:5!important;flex:0 0 auto!important}
+html:not(.display-mode) body header .top-tabs{order:6!important;flex:0 0 100%!important;width:100%!important;display:flex!important;justify-content:flex-start!important}
+html:not(.display-mode) body header .top-tabs button{flex:0 0 auto!important}
+}
+/* From 701px: title and strapline along the top; Trains/Buses left and the buttons right on the row below */
+@media(min-width:701px){
+html:not(.display-mode) body header .brand{flex:1 0 100%!important}
+html:not(.display-mode) body header .brand-thanks{display:inline!important}
+html:not(.display-mode) body header .top-tabs{order:1!important;flex:0 0 auto!important;width:auto!important}
+html:not(.display-mode) body header .trip-actions{order:2!important;margin-left:auto!important}
+html:not(.display-mode) body header #locationBtn{order:3!important}
+html:not(.display-mode) body header #headerSound{order:4!important}
+html:not(.display-mode) body header #liveBtn{order:5!important}
+html:not(.display-mode) body header #settingsBtn{order:6!important}
+}
+@media(min-width:1000px){html:not(.display-mode) body header #thermosBtn .thermos-label{display:inline!important}}
+/* Phone header: title along the top; all eight buttons in one row; Trains/Buses just above the stations */
+@media(max-width:700px){
+html:not(.display-mode) body header{column-gap:6px!important}
+html:not(.display-mode) body header .brand{order:1!important;flex:1 0 100%!important}
+html:not(.display-mode) body header #homeBtn{order:5!important}
+html:not(.display-mode) body header #tripBtn{order:6!important;flex:1 1 0!important}
+html:not(.display-mode) body header #thermosBtn{order:7!important}
+html:not(.display-mode) body header #shareBtn{order:7!important}
+html:not(.display-mode) body header #locationBtn{order:8!important}
+html:not(.display-mode) body header #headerSound{order:9!important}
+html:not(.display-mode) body header #liveBtn{order:9!important}
+html:not(.display-mode) body header #settingsBtn{order:9!important}
+html:not(.display-mode) body header #homeBtn,html:not(.display-mode) body header #thermosBtn,html:not(.display-mode) body header #shareBtn,html:not(.display-mode) body header #locationBtn,html:not(.display-mode) body header #headerSound,html:not(.display-mode) body header #liveBtn,html:not(.display-mode) body header #settingsBtn{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:0!important}
+html:not(.display-mode) body header #tripBtn{min-width:0!important;padding:0!important}
+}
+/* Plan: map icon; the word shows from 1000px, like Thermos and Location */
+#tripBtn .plan-label{display:none}
+@media(min-width:701px) and (max-width:999px){html:not(.display-mode) body header #tripBtn{width:44px;min-width:44px;padding:0!important}}
+@media(min-width:1000px){#tripBtn .plan-label{display:inline}}
+/* Phone: strapline on one line under the title */
+@media(max-width:700px){html:not(.display-mode) body header .brand-thanks{white-space:nowrap}html:not(.display-mode) body header .brand-thanks .sep,html:not(.display-mode) body header .brand-thanks .free{display:inline!important}}
+/* Button order everywhere: Home, Plan, Thermos, Location, Refresh, Sound, Share, Settings */
+html:not(.display-mode) body header .trip-actions{display:contents!important}
+@media(max-width:700px){
+html:not(.display-mode) body header #homeBtn{order:5!important}
+html:not(.display-mode) body header #tripBtn{order:6!important}
+html:not(.display-mode) body header #thermosBtn{order:7!important}
+html:not(.display-mode) body header #locationBtn{order:8!important}
+html:not(.display-mode) body header #liveBtn{order:9!important}
+html:not(.display-mode) body header #headerSound{order:10!important}
+html:not(.display-mode) body header #shareBtn{order:11!important}
+html:not(.display-mode) body header #settingsBtn{order:12!important}
+html:not(.display-mode) body header .top-tabs{order:20!important}
+}
+@media(min-width:701px){
+html:not(.display-mode) body header .top-tabs{order:1!important}
+html:not(.display-mode) body header #homeBtn{order:2!important;margin-left:auto!important}
+html:not(.display-mode) body header #tripBtn{order:3!important}
+html:not(.display-mode) body header #thermosBtn{order:4!important}
+html:not(.display-mode) body header #locationBtn{order:5!important}
+html:not(.display-mode) body header #liveBtn{order:6!important}
+html:not(.display-mode) body header #headerSound{order:7!important}
+html:not(.display-mode) body header #shareBtn{order:8!important}
+html:not(.display-mode) body header #settingsBtn{order:9!important}
+}
 </style></head>
 <body>
 <main>
 <div id="displayTopDock">
-<header><a class="brand" href="./" aria-label="Tim’s Timetable home" title="Tim’s Timetable home"><img class="train-icon" src="trainspotting.png" width="36" height="36" alt=""><span class="brand-title">TIM’S TIMETABLE<span class="brand-thanks">A Live Transport Matrix<span class="sep"> · </span><span class="free">Free &amp; open source</span></span></span></a><nav class="top-tabs" aria-label="Transport"><button type="button" class="active" id="trainTab">Trains</button><button type="button" id="busTab">Buses</button><button type="button" id="tramTab" hidden>Trams</button></nav><div class="trip-actions"><div class="mobile-thanks">A Live Transport Matrix<span class="sep"> · </span><span class="free">Free &amp; open source</span></div><a class="trip-link home-shortcut" id="homeBtn" href="trip.html?home=1" aria-label="Get me home" title="Get me home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/></svg></a><a class="trip-link" id="tripBtn" href="trip.html">Plan</a><button type="button" class="trip-link home-shortcut thermos-btn" id="thermosBtn" aria-label="My Thermos: saved trips" title="My Thermos: saved trips"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3H9z"/><path d="M8 5h8a1 1 0 0 1 1 1v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1Z"/><path d="M7 11h10M7 15h10"/></svg><span class="thermos-label">Thermos</span></button><button type="button" class="trip-link home-shortcut share-icon" id="shareBtn" aria-label="Share this board with a friend" title="Share this board with a friend"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><button id="locationBtn" type="button" title="Find local transport" aria-label="Location"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path class="pin-shape" d="M12 2a8 8 0 0 0-8 8c0 5.2 8 11 8 11s8-5.8 8-11a8 8 0 0 0-8-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle class="pin-centre" cx="12" cy="10" r="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Location</span></button><button id="headerSound" class="sound-icon" type="button" aria-label="Mute station sounds" aria-pressed="true" title="Mute station sounds"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><g class="speaker-waves"><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></g><g class="speaker-muted"><path d="m16 9 5 6m0-6-5 6"/></g></svg></button><button id="liveBtn" type="button" aria-label="Refresh departures" title="Refresh departures (L)" class="with-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="settingsBtn" type="button" aria-label="Display controls" aria-expanded="false" aria-controls="displayMenu" title="Display controls"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
+<header><a class="brand" href="./" aria-label="Tim’s Timetable home" title="Tim’s Timetable home"><img class="train-icon" src="trainspotting.png" width="36" height="36" alt=""><span class="brand-title">TIM’S TIMETABLE<span class="brand-thanks">A Live Transport Matrix<span class="sep"> · </span><span class="free">Free &amp; open source</span></span></span></a><nav class="top-tabs" aria-label="Transport"><button type="button" class="active" id="trainTab">Trains</button><button type="button" id="busTab">Buses</button><button type="button" id="tramTab" hidden>Trams</button></nav><div class="trip-actions"><div class="mobile-thanks">A Live Transport Matrix<span class="sep"> · </span><span class="free">Free &amp; open source</span></div><a class="trip-link home-shortcut" id="homeBtn" href="trip.html?home=1" aria-label="Get me home" title="Get me home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/></svg></a><a class="trip-link with-icon" id="tripBtn" href="trip.html" aria-label="Plan a trip" title="Plan a trip"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg><span class="plan-label">Plan</span></a><button type="button" class="trip-link home-shortcut thermos-btn" id="thermosBtn" aria-label="My Thermos: saved trips" title="My Thermos: saved trips"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3H9z"/><path d="M8 5h8a1 1 0 0 1 1 1v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1Z"/><path d="M7 11h10M7 15h10"/></svg><span class="thermos-label">Thermos</span></button></div><button id="locationBtn" type="button" title="Find local transport" aria-label="Location"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path class="pin-shape" d="M12 2a8 8 0 0 0-8 8c0 5.2 8 11 8 11s8-5.8 8-11a8 8 0 0 0-8-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle class="pin-centre" cx="12" cy="10" r="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Location</span></button><button id="liveBtn" type="button" aria-label="Refresh departures" title="Refresh departures (L)" class="with-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="headerSound" class="sound-icon" type="button" aria-label="Mute station sounds" aria-pressed="true" title="Mute station sounds"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><g class="speaker-waves"><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></g><g class="speaker-muted"><path d="m16 9 5 6m0-6-5 6"/></g></svg></button><button type="button" class="trip-link home-shortcut share-icon" id="shareBtn" aria-label="Share this board with a friend" title="Share this board with a friend"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button id="settingsBtn" type="button" aria-label="Display controls" aria-expanded="false" aria-controls="displayMenu" title="Display controls"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
 <nav id="trainQuick" class="quick" aria-label="Train stations"><button type="button" data-station="NWD">Norwood Junction</button><button type="button" data-station="CYP">Crystal Palace</button><button type="button" data-station="GIP">Gipsy Hill</button><button type="button" data-station="ANZ">Anerley</button><button type="button" data-station="SRS">Selhurst</button></nav>
 <nav id="busQuick" class="quick hide" aria-label="Bus routes"><button type="button" data-route="410">410</button><button type="button" data-route="468">468</button><button type="button" data-route="196">196</button><select hidden id="busStop" aria-label="Bus stop"><option>Loading stops…</option></select></nav>
 </div>
@@ -801,7 +875,7 @@ select::-ms-expand{display:none}
 <div class="menu-grid"><button type="button" id="menuLive" class="with-icon">LIVE <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="menuRefresh" class="with-icon">Refresh times <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.74</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.13.75</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -813,7 +887,7 @@ select::-ms-expand{display:none}
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">A Live Transport Matrix · Free &amp; open source</p>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.74</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.75</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -2086,7 +2160,7 @@ if(migrateCalling)save();makeQuick();theme();setInterval(tick,1000);reset();if(m
 })();
 
 </script>
-<script src="display.js?v=1.8.1" defer></script>
+<script src="display.js?v=1.8.2" defer></script>
 <script src="share.js?v=1.0.0"></script>
 <script src="thermos.js?v=1.2.1"></script>
 </body>
