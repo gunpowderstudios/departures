@@ -58,21 +58,19 @@ html body header .brand>img{flex:0 0 auto!important;max-width:none!important;bor
 @media(max-width:650px){html:not(.display-mode) .phone-slogan{display:block;margin:2px 4px 10px;font-family:var(--dm-font,"Trainspot LED","Courier New",monospace);font-size:var(--dm-min);color:var(--ink);letter-spacing:.06em;line-height:1.2}html:not(.display-mode) header .brand-thanks{display:none!important}}
 @media(max-width:360px){html body #subtitle{max-width:none!important}html body #date,html body .date{max-width:50%!important;letter-spacing:.03em!important}html:not(.display-mode) body header .brand-title{font-size:16px!important}}
 
-/* Phone bus board, tidied (v1.13.89): one clear row layout, no clipped ticker, no wrapping stop names.
-   Row 1: route, destination, countdown. Row 2: stop name (one line), arrival time. Tap a row for calling points. */
+/* Phone bus board (v1.13.96): one row per route and destination, Citymapper style.
+   Line 1: route and destination. Line 2: next buses, e.g. "3, 16, ~29 min" (~ = timetabled). Line 3: stop and first arrival time. */
 @media(max-width:700px){
  html body.bus-mode .station-strip .sub{display:none!important}
- html body.bus-mode #rows .calling-ticker,html body.bus-mode #rows .calling{display:none!important}
  html body.bus-mode #board #rows .service-row{grid-template-columns:auto minmax(0,1fr) auto!important;gap:3px 12px!important;padding:11px 0!important;align-items:baseline!important}
  html body.bus-mode #board #rows .service-row td:nth-child(1){grid-column:1!important;grid-row:1!important;font-size:25px!important}
- html body.bus-mode #board #rows .service-row td:nth-child(2){grid-column:2!important;grid-row:1!important;min-width:0}
- html body.bus-mode #board #rows .service-row td:nth-child(5){grid-column:3!important;grid-row:1!important;text-align:right!important;font-size:20px!important;white-space:nowrap!important}
- html body.bus-mode #board #rows .service-row td:nth-child(5).bus-scheduled{font-size:var(--dm-min)!important;color:var(--muted)}
- html body.bus-mode #board #rows .service-row td:nth-child(3){grid-column:2!important;grid-row:2!important;min-width:0;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
- html body.bus-mode #board #rows .service-row td:nth-child(4){grid-column:3!important;grid-row:2!important;text-align:right!important;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important}
+ html body.bus-mode #board #rows .service-row td:nth-child(2){grid-column:2 / 4!important;grid-row:1!important;min-width:0}
+ html body.bus-mode #board #rows .service-row td:nth-child(5){grid-column:2 / 4!important;grid-row:2!important;text-align:left!important;font-size:21px!important;white-space:nowrap!important;overflow:hidden}
+ html body.bus-mode #board #rows .service-row td:nth-child(5).bus-scheduled{font-size:21px!important;color:var(--ink)}
+ html body.bus-mode #board #rows .service-row td:nth-child(3){grid-column:2!important;grid-row:3!important;min-width:0;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+ html body.bus-mode #board #rows .service-row td:nth-child(4){grid-column:3!important;grid-row:3!important;text-align:right!important;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important}
  html body.bus-mode #board #rows .service-row td:nth-child(3) .operator{display:inline!important;white-space:nowrap!important;margin-left:.4em}
 }
-
 /* "Calling at" ticker hidden everywhere (v1.13.91): tap or click a row to open its calling points. */
 html body .calling-ticker,html body .service-row td .calling,html body #board .calling-ticker,html body #rows .calling,html body #modeBoard .calling-ticker,html body #modeBoard .calling{display:none!important}
 
