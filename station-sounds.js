@@ -140,8 +140,8 @@ setInterval(ambSync,60000);
   if(pref.style==='off'||pref.volume<=0||(pref.quiet&&(hour>=21||hour<6)))return;
   var t=e&&e.target;while(t&&t!==document){if(['headerSound','displaySoundIcon','soundBtn','displaySound','soundTest','soundStyle'].indexOf(t.id)>=0)return;t=t.parentNode;}
   // The ding, then a key tap and a space-bar tap.
-  if(!pref.ambient){try{var bg=new Audio('station-ambience.mp3'),bv=ambVol(),t0=Date.now();bg.volume=0;var bp=bg.play();if(bp&&bp.catch)bp.catch(function(){});
-   var iv=setInterval(function(){var el2=(Date.now()-t0)/1000,f=el2<1?el2:el2>7?Math.max(0,(8.5-el2)/1.5):1;try{bg.volume=Math.max(0,Math.min(1,bv*f));}catch(x){}if(el2>=8.5){clearInterval(iv);try{bg.pause();}catch(x){}}},100);}catch(x){}}
+  if(!pref.ambient){try{var bg=new Audio('station-ambience.mp3'),bv=Math.min(1,ambVol()*1.5),t0=Date.now();bg.volume=0;var bp=bg.play();if(bp&&bp.catch)bp.catch(function(){});
+   var iv=setInterval(function(){var el2=(Date.now()-t0)/1000,f=el2<1?el2:el2>8?Math.max(0,(10-el2)/2):1;try{bg.volume=Math.max(0,Math.min(1,bv*f));}catch(x){}if(el2>=10){clearInterval(iv);try{bg.pause();}catch(x){}}},100);}catch(x){}}
   [['station-chime.mp3',0],['retro-key.wav',650],['retro-space.wav',900]].forEach(function(x){
    setTimeout(function(){try{var a=warm[x[0]]||new Audio(x[0]);try{a.currentTime=0;}catch(z){}a.volume=Math.max(0,Math.min(1,pref.volume/100*(x[1]?1.4:1)));var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(err){}},x[1]);
   });
