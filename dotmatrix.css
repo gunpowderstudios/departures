@@ -47,3 +47,8 @@ html,html body,html body *{-webkit-hyphens:none!important;hyphens:none!important
 
 /* Tablets: destination a further 2px bigger (Tim, 2026-12-22) */
 @media(min-width:651px) and (max-width:1180px){html body #board .service-row td:nth-child(2),html body #rows .service-row td:nth-child(2){font-size:calc(2.3vw + 4.5px)!important}}
+
+/* Header train icon: height follows the title + slogan block (set by iconfit.js) */
+html body header .brand{align-items:center!important}
+html body header .brand>img{flex:0 0 auto!important;max-width:none!important;border-radius:6px}
+@media(max-width:650px){html:not(.display-mode) body header .brand-title{font-size:20px!important}}
