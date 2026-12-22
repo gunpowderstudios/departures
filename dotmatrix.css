@@ -114,3 +114,6 @@ html body #locationBtn span,html body #displayLocationBtn span{display:none!impo
 html body #locationBtn svg,html body #displayLocationBtn svg{display:inline-block!important;margin:0!important}
 html body #locationBtn,html body #displayLocationBtn{min-width:44px;padding-left:10px;padding-right:10px;color:var(--muted)}
 html body #locationBtn.located,html body #displayLocationBtn.located,html body #locationBtn.travel-active,html body #displayLocationBtn.travel-active{color:var(--ink)}
+/* My Thermos button: symbol only, at every width */
+html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label{display:none!important}
+@media(min-width:851px){html body #thermosBtn.thermos-btn{width:44px!important;padding:0!important}}
