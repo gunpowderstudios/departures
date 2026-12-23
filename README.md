@@ -21,7 +21,7 @@ It is a static website: no build step, no dependencies, no accounts and no track
 2. The app finds the transport network that covers you and switches to it automatically. No settings needed.
 3. It shows the nearest stations and stops, refreshes every 60 seconds while visible, and follows you as you move.
 
-If location is blocked or unavailable, it says so and lets you search by station, stop or postcode instead.
+If location is blocked or unavailable, search by station, stop, town or postcode instead. Worldwide place suggestions use Photon; where a live provider is not supported, selecting a place opens nearby mapped stops with an explicit no-live-times label. Ireland's NTA live feed requires a developer key and is not connected yet.
 
 | Where you are | What you get |
 | --- | --- |

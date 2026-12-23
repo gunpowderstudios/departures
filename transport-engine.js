@@ -4,6 +4,16 @@
 var pending=Object.create(null),cache=Object.create(null),order=[];
 function number(v){return typeof v==='number'&&isFinite(v);}
 function coordinates(p){return p&&number(p.lat)&&number(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;}
+// Photon GeoJSON place results. Do not mistake a missing coordinate for zero.
+function places(data){
+ var seen=Object.create(null);
+ return ((data&&Array.isArray(data.features))?data.features:[]).map(function(f){
+  var p=f&&f.properties||{},c=f&&f.geometry&&f.geometry.coordinates;
+  if(!Array.isArray(c)||!coordinates({lat:c[1],lon:c[0]})||!p.name)return null;
+  var parts=[p.name,p.city,p.state,p.country].filter(function(v,i,a){return typeof v==='string'&&v&&a.indexOf(v)===i;});
+  return {name:String(p.name),label:parts.join(', '),country:String(p.countrycode||'').toUpperCase(),lat:c[1],lon:c[0]};
+ }).filter(function(p){if(!p||seen[p.label])return false;seen[p.label]=true;return true;}).slice(0,5);
+}
 function sharedLink(search,networks){
  try{
   var q=new URLSearchParams(search),network=q.get('network')||'gb',station=q.get('station')||'',bus=q.get('bus')||'',name=(q.get('n')||'').slice(0,100);
@@ -74,5 +84,5 @@ function vehicles(list,origin,stops,distance,now){
  });
  return out.sort(function(a,b){return a.d-b.d;});
 }
-root.TTTransport={read:read,services:services,vehicles:vehicles,sharedLink:sharedLink};
+root.TTTransport={read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
 })(window);

@@ -67,3 +67,8 @@ assert.equal(times.filter(t=>t.arrival===Date.UTC(2026,11,24,1)).length,1);
 assert.equal(bt.merge([],[entry('Daily',90)],Date.UTC(2026,2,29,0)).some(t=>t.arrival<Date.UTC(2026,2,30)),false);
 assert.equal(bt.merge([],[entry('Daily',90)],Date.UTC(2026,9,25,0)).some(t=>t.arrival<Date.UTC(2026,9,26)),false);
 console.log('Transport regression tests passed.');
+
+// Worldwide geocoder fixtures: ambiguity is qualified with country, invalid locations omitted.
+const place=(name,country,countrycode,coordinates)=>({properties:{name,country,countrycode},geometry:{coordinates}});
+assert.deepEqual(engine.places({features:[place('Cork','Ireland','IE',[-8.4756,51.8985]),place('Cork','Ireland','IE',[-8.4756,51.8985]),place('Cork','Canada','CA',[-63,45]),place('Invalid','Ireland','IE',[null,53])]}).map(p=>[p.label,p.country]),[['Cork, Ireland','IE'],['Cork, Canada','CA']]);
+assert.deepEqual(engine.places(null),[]);
