@@ -492,6 +492,8 @@ if(query('mode')==='world'){switchMode('world');byId('worldFrom').value=query('f
 if(query('mode')!=='world'&&query('mode')!=='rail'){
  setJourney(query('mode')==='bus'?'london':'mixed');
  bFrom.value=query('origin')||query('busFrom')||from.value;if(query('dest'))bTo.value=query('dest');if(/^[0-9A-Za-z]{6,16}$/.test(query('osid')||''))busFromChoice=query('osid');
+ if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(query('dll')||''))busToChoice=query('dll');
+ if(query('here')==='1')locateBus(function(){if(query('go')==='1')find.click();});
 }
 if(query('home')==='1'){var h1=document.querySelector('h1'),intro=document.querySelector('.intro');if(h1)h1.textContent='Get me home';if(intro)intro.textContent=home?'Your route home from where you are now.':'Set your home once and it is saved on this device. Then Get me home plans your route from wherever you are.';document.title='Get me home \u00b7 Tim\u2019s Timetable';}
 if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){takeHome.onclick();}else{var tries=0;var waitHome=setInterval(function(){if(stations.length||++tries>=30){clearInterval(waitHome);takeHome.onclick();}},200);}}
@@ -505,7 +507,7 @@ function tripShareURL(kind){
 }
 function tripShareName(kind){if(kind==='any')return lastBus?(lastBus.fromName+' to '+lastBus.toName):'';var fa=findStation(selected(from)),fb=findStation(selected(to));return (fa?fa.stationName:selected(from))+' to '+(fb?fb.stationName:selected(to));}
 /* Open a shared link and run the search straight away. */
-if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.length||++goTries>=30){clearInterval(goTimer);find.click();}},200);}
+if(query('go')==='1'&&query('here')!=='1'){var goTries=0,goTimer=setInterval(function(){if(stations.length||++goTries>=30){clearInterval(goTimer);find.click();}},200);}
 /* Saved trips stay on this device (localStorage). Rail trips only: two station codes. */
 (function(){
  var key='trainspot-thermos-v1';
