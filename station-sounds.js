@@ -148,24 +148,6 @@ setInterval(ambSync,60000);
  }
  document.addEventListener('click',first,true);document.addEventListener('keydown',first,true);
 })();
-// Phones: the line of dots across the top sweeps in from left to right once on load, with key taps and a few space-bar taps.
-// Browsers may block sound until the first tap; the sweep still plays, silently. Respects the mute button, volume and quiet hours.
-(function(){
- var mq=window.matchMedia&&window.matchMedia('(max-width:700.98px)');
- if(!mq||!mq.matches||document.documentElement.classList.contains('display-mode'))return;
- var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(reduce)return;
- document.documentElement.classList.add('dots-sweep');
- var hour=new Date().getHours();
- if(pref.style==='off'||pref.volume<=0||(pref.quiet&&(hour>=21||hour<6)))return;
- var n=22,gap=65,spaces={6:1,13:1,19:1,21:1};
- for(var i=0;i<n;i++)(function(i){
-  setTimeout(function(){
-   var path=spaces[i]?'retro-space.wav':'retro-key.wav';
-   try{var a=new Audio(path);a.volume=Math.max(0,Math.min(1,pref.volume/100*(spaces[i]?1.2:.9)));var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
-  },200+i*gap);
- })(i);
-})();
 function toggle(){
  if(pref.style!=='off')typingEnd();
  if(pref.style!=='off'){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
