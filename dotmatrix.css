@@ -155,12 +155,12 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
 #menuToggle{display:none}
 @media(max-width:700.98px){
  html:not(.display-mode) body header.has-menu{position:relative}
- html:not(.display-mode) body header.has-menu #menuToggle#menuToggle{display:inline-flex!important;position:absolute!important;top:0!important;right:21px!important;left:auto!important;order:0!important;margin:0!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;align-items:center;justify-content:center;z-index:5}
+ html:not(.display-mode) body header.has-menu #menuToggle#menuToggle{display:inline-flex!important;position:absolute!important;top:0!important;right:0!important;left:auto!important;order:0!important;margin:0!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;align-items:center;justify-content:center;z-index:5}
  html:not(.display-mode) body header.has-menu #menuToggle .mt-close{display:none}
  html:not(.display-mode) body header.has-menu.icons-open #menuToggle .mt-close{display:block}
  html:not(.display-mode) body header.has-menu.icons-open #menuToggle .mt-open{display:none}
- html:not(.display-mode) body header.has-menu #locationBtn#locationBtn#locationBtn{position:absolute!important;top:0!important;right:71px!important;left:auto!important;order:0!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;z-index:5;margin:0!important;display:flex!important;align-items:center;justify-content:center}
- html:not(.display-mode) body header.has-menu .brand{flex:1 1 100%!important;width:100%;max-width:none;box-sizing:border-box;padding-right:116px}
+ html:not(.display-mode) body header.has-menu #locationBtn#locationBtn#locationBtn{position:absolute!important;top:0!important;right:50px!important;left:auto!important;order:0!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;z-index:5;margin:0!important;display:flex!important;align-items:center;justify-content:center}
+ html:not(.display-mode) body header.has-menu .brand{flex:1 1 100%!important;width:100%;max-width:none;box-sizing:border-box;padding-right:100px}
  html:not(.display-mode) body header.has-menu .brand .brand-thanks{display:none!important}
  html:not(.display-mode) body header.has-menu:not(.icons-open) #homeBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #tripBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #thermosBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #mapBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #searchBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #liveBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #headerSound,html:not(.display-mode) body header.has-menu:not(.icons-open) #shareBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #settingsBtn{display:none!important}
  html body.bus-mode #rows .service-row td.bus-destination{font-size:22px!important;line-height:1.15!important}
