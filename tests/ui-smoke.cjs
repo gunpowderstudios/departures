@@ -30,6 +30,37 @@ const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
 const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];
 const HEADER=['homeBtn','tripBtn','thermosBtn','mapBtn','locationBtn','liveBtn','headerSound','shareBtn','settingsBtn'];
 
+// Live board phone menu (≤700.98px): only Location and the menu button show; the menu button opens and closes the other buttons.
+// From 701px the menu button is hidden and every button shows.
+const MENU_HIDES=HEADER.filter(id=>id!=='locationBtn').concat('searchBtn');
+async function checkMenu(p,where,width){
+  const state=()=>p.evaluate(ids=>{
+    const shown=id=>{const e=document.getElementById(id);return !!(e&&e.getClientRects().length&&e.getBoundingClientRect().width);};
+    const t=document.getElementById('menuToggle');
+    const h=document.querySelector('header');
+    return{toggle:shown('menuToggle'),toggleH:t?Math.round(t.getBoundingClientRect().height):0,gap:t&&h?Math.round(h.getBoundingClientRect().right-t.getBoundingClientRect().right):0,expanded:t&&t.getAttribute('aria-expanded'),
+      location:shown('locationBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
+  },MENU_HIDES);
+  const s=await state();
+  if(width>700){if(s.toggle)fail(where,'menu button shows above phone width');return;}
+  if(!s.toggle){fail(where,'menu button is missing on the phone live board');return;}
+  if(s.toggleH!==44)fail(where,'menu button is '+s.toggleH+'px tall, expected 44');
+  if(Math.abs(s.gap)>1)fail(where,'menu button ends '+s.gap+'px from the right edge of the buttons below it');
+  if(!s.location)fail(where,'Location button is hidden on the phone live board');
+  if(s.expanded!=='false')fail(where,'menu button starts with aria-expanded="'+s.expanded+'", expected "false"');
+  if(s.shownIds.length)fail(where,'buttons that belong in the menu show while it is closed: '+s.shownIds.join(', '));
+  await p.click('#menuToggle');await p.waitForTimeout(200);
+  const o=await state();
+  if(o.expanded!=='true')fail(where,'menu button does not set aria-expanded="true" when opened');
+  const missing=MENU_HIDES.filter(id=>o.shownIds.indexOf(id)<0);
+  if(missing.length)fail(where,'opening the menu does not show: '+missing.join(', '));
+  if(!o.location||!o.toggle)fail(where,'Location or the menu button disappears when the menu opens');
+  if(o.sideways)fail(where,'scrolls sideways with the menu open');
+  await p.click('#menuToggle');await p.waitForTimeout(200);
+  const c=await state();
+  if(c.expanded!=='false'||c.shownIds.length)fail(where,'menu does not close again when the menu button is pressed');
+}
+
 server.listen(0,'127.0.0.1',async()=>{
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
@@ -69,10 +100,11 @@ server.listen(0,'127.0.0.1',async()=>{
         if(r.backH&&r.backH!==44)fail(where,'Departures button is '+r.backH+'px tall, expected 44');
         r.badButtons.forEach(([n,h])=>fail(where,'button "'+n+'" is '+h+'px tall, expected 44 (default) or 30 (small)'));
         if(r.h1&&r.h1!=='30px')fail(where,'page title is '+r.h1+', expected 30px');
+        if(page==='')await checkMenu(p,where,width);
         await ctx.close();
       }
     }
   }finally{await browser.close();server.close();}
   if(failures.length){console.error(failures.length+' UI check(s) failed:\n- '+failures.join('\n- '));process.exit(1);}
-  console.log('UI smoke checks passed: '+PAGES.length+' pages at 7 widths, no script errors, no sideways scroll, one dot-matrix font, header on one row, button sizes, title size.');
+  console.log('UI smoke checks passed: '+PAGES.length+' pages at 7 widths, no script errors, no sideways scroll, one dot-matrix font, header on one row, phone menu opens and closes, button sizes, title size.');
 });
