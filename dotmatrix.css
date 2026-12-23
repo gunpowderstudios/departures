@@ -140,3 +140,9 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
 .where-suggest .wn{min-width:0;overflow-wrap:anywhere}.where-suggest .wt{flex:none;color:var(--muted,#6aa150);font-size:var(--dm-min,14px);text-transform:uppercase;letter-spacing:.06em}
 .where-suggest .wh{padding:6px 12px;color:var(--muted,#6aa150);font-size:var(--dm-min,14px);text-transform:uppercase;letter-spacing:.06em}
 .soon-row{gap:8px}#soonReset{min-height:36px;padding:4px 12px;font-size:var(--dm-min,14px);letter-spacing:.06em;text-transform:uppercase}#soonReset:disabled{opacity:.4}
+
+/* Touch tablets: icons only along the top, whatever the width */
+@media (pointer:coarse){
+ html:not(.display-mode) body header #thermosBtn.thermos-btn.trip-link .thermos-label,html:not(.display-mode) body header #tripBtn.trip-link .plan-label{display:none!important}
+ html:not(.display-mode) body header #thermosBtn.thermos-btn.trip-link,html:not(.display-mode) body header #tripBtn.trip-link.with-icon{width:44px!important;min-width:44px!important;padding:0!important;justify-content:center}
+}
