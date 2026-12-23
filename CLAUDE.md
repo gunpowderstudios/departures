@@ -119,7 +119,7 @@ Any rule that forces the dot-matrix font, uppercase or letter spacing must be wr
 
 | Width | Layout |
 |---|---|
-| Phones (≤700.98px) | Title and strapline on top. All nine buttons in one row: Home, Plan, Saved trips, Map, Location, Refresh, Sound, Share, Settings. Transport tabs (Trains, Buses, Trams…) below them, just above the stations. |
+| Phones (≤700.98px) | Title on the left, no strapline. Only Location and a menu button (`#menuToggle`) at the top right. The menu button adds `.icons-open` to the header, which shows the other buttons: Home, Plan, Saved trips, Map, Where to?, Refresh, Sound, Share, Settings. Transport tabs (Trains, Buses, Trams…) below, just above the stations. These rules are in `dotmatrix.css` and apply only to `header.has-menu`, which is the live board's header. |
 | 701–1199px | Title on top. Buttons on the right, ending with the cog. Tabs full width below. |
 | 1200px and up | Tabs left, buttons right, on one row. |
 
