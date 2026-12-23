@@ -853,7 +853,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh times ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.10</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.11</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -865,7 +865,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <table id="board" tabindex="-1" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th scope="col" id="col1">Time</th><th scope="col" id="destinationHead">Destination</th><th scope="col" id="col3">Plat.</th><th scope="col" id="arrHead">Arrives</th><th scope="col" id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.10</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.11</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -896,7 +896,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <p>Find stops within your chosen distance. On Automatic it starts at 1 km and widens up to about 10 miles if nothing is close (handy in the countryside). This shares rounded coordinates with OpenStreetMap’s Overpass service. Select a stop to open Google Maps. Times depend on local coverage.</p>
 <button type="button" id="mapFind">Find all nearby stops</button>
 <p id="mapStatus" role="status"></p><div id="mapList"></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></details>
-<div id="world"><div id="globalTools"><button type="button" id="worldFollow">Follow nearby transport</button><button id="worldNearby" type="button">Find nearby stops</button><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
+<div id="world"><div id="globalTools"><button type="button" id="worldFollow" aria-pressed="false">Select live location</button><button id="worldNearby" type="button">Find nearby stops</button><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
 <div id="localUK"><p id="locIntro">Use your location or search for a place below.</p>
 <div class="location-modes" role="group" aria-label="Location mode">
 <button type="button" id="followLocation" aria-pressed="false"><strong>Select live location</strong><span>Update nearby tabs as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass (backup via Private.coffee).</span></button>
@@ -1544,8 +1544,13 @@ function discover(lat,lon,id,exactPc){
  previewLocation(r.railErr,r.busErr);});
 }
 function syncLocationChoices(){
- $('followLocation').setAttribute('aria-pressed',String(travelActive));
- if(!travelActive&&!$('followLocation').getAttribute('aria-busy'))$('followLocation').querySelector('strong').textContent='Select live location';
+ var button=$('followLocation');
+ button.setAttribute('aria-pressed',String(travelActive));
+ button.querySelector('strong').textContent=travelActive?'Live location selected':button.getAttribute('aria-busy')==='true'?'Finding your location…':'Select live location';
+ button.title=travelActive?'Tap to stop following your location':'';
+ $('worldFollow').setAttribute('aria-pressed',String(travelActive));
+ put('worldFollow',travelActive?'Live location selected':'Select live location');
+ $('worldFollow').title=button.title;
 
  $('followLocation').querySelector('span').textContent=travelActive?'Following your location. Tap to stop following, or choose a place below.':'Show nearby transport as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass (backup via Private.coffee).';
  put('fixedCurrent',firstSetup&&!config.locationConfigured?'':'Showing '+(mode==='bus'?(config.busStops[config.busRoute]||('route '+config.busRoute.toUpperCase())):stationLabel(config.station))+'.');
@@ -1675,10 +1680,10 @@ var geoAttempt=0,geoTimer;
 function endGeoAttempt(){
  ++geoAttempt;clearTimeout(geoTimer);
  $('followLocation').removeAttribute('aria-busy');
- $('followLocation').querySelector('strong').textContent='Select live location';
+ syncLocationChoices();
 }
 function geoProblem(err){
- if(err&&err.code===1)return 'Location access is blocked. Allow location for this browser and timstimetable.com, then tap You are here again. Or search below.';
+ if(err&&err.code===1)return 'Location access is blocked. Allow location for this browser and timstimetable.com, then tap Select live location again. Or search below.';
  if(err&&err.code===3)return 'Location timed out. Check Wi-Fi and try again, or search below.';
  return 'Location unavailable. Check Location Services and Wi-Fi, or search below.';
 }
@@ -2041,7 +2046,7 @@ function regionUI(){clearUK();
  $('worldQuery').value='';$('worldChoices').textContent='';put('worldMessage','');
  $('globalTools').style.display=key==='gb'?'none':'block';
  $('localImport').hidden=key!=='localfeed'&&key!=='world';
- $('worldFollow').hidden=network==='gb'||key!==network||key==='localfeed';put('worldFollow',travelActive?'Stop following nearby transport':'Follow nearby transport');
+ $('worldFollow').hidden=network==='gb'||key!==network||key==='localfeed';put('worldFollow',travelActive?'Live location selected':'Select live location');$('worldFollow').setAttribute('aria-pressed',String(travelActive));
  $('worldNearby').hidden=key==='bay_area';
  $('worldDefault').style.display=key==='world'||key==='localfeed'||key==='hongkong'?'none':'';
  put('globalPrivacy',key==='localfeed'?'Stop searches and location matching stay on this device.':key==='world'?'Find your region or choose a network above. For nearby searches, rounded coordinates may be shared with the local provider or OpenStreetMap Overpass.':key==='hongkong'?'Stop searches are matched locally using the KMB and Long Win stop list.':'Following shares rounded coordinates with OpenStreetMap Overpass. Nearby search uses rounded coordinates. Typed searches are sent to the selected network.');
