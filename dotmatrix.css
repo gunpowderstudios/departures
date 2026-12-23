@@ -169,3 +169,11 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
 
 /* Phones: other transport lists (tube, tram, river...) use the same row padding as trains */
 @media(max-width:700.98px){html body #modeBoard .near-row{padding:14px 12px 13px!important}}
+
+/* Phone bus times: the next bus on its own line, the ones after it smaller underneath, so the numbers never wrap. */
+@media(max-width:700.98px){
+ html body.bus-mode #board #rows .service-row td:nth-child(5){max-width:none!important;white-space:nowrap!important}
+ html body.bus-mode #board #rows .service-row td .t-next{display:block;white-space:nowrap}
+ html body.bus-mode #board #rows .service-row td .t-more{display:block;white-space:nowrap;font-size:14px;color:var(--muted);margin-top:2px}
+ html body.bus-mode #rows .service-row td.bus-destination{font-size:20px!important}
+}
