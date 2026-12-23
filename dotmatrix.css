@@ -123,3 +123,8 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
 @media(min-width:701px){html:not(.display-mode) body header #searchBtn{order:5!important}}
 @media(min-width:701px) and (max-width:999.98px){html:not(.display-mode) body header #searchBtn{width:44px;min-width:44px;padding:0!important}}
 #searchOverlay form{margin-top:14px}#searchOverlay input{width:100%;box-sizing:border-box}#searchOverlay .actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* Next 30 min filter toggle */
+.soon-row{display:flex;justify-content:flex-end;margin:6px 0 4px}
+#soonBtn{min-height:36px;padding:4px 12px;font-size:var(--dm-min,14px);letter-spacing:.06em;text-transform:uppercase}
+#soonBtn.on{background:#80ff48!important;color:#071007!important;border-color:#80ff48!important}
