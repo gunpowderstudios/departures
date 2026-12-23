@@ -43,7 +43,7 @@ html body header .brand .brand-title{font-size:17px!important;line-height:1.06!i
 
 /* Phones: a line of dots across the very top, the twice the dot size of the train in the logo, as wide as the panels. */
 @media(max-width:700.98px){
- html:not(.display-mode) body::before{content:"";display:block;height:8px;margin:calc(env(safe-area-inset-top,0px) + 12px) 21px -9px;background-image:radial-gradient(circle at 4px 4px,#80ff48 2.7px,rgba(128,255,72,0) 3.1px);background-size:8px 8px;background-repeat:repeat-x;background-position:0 0;transform:translateZ(0);animation:dotsweep 1.6s steps(44,end) .2s 1 both}
+ html:not(.display-mode) body::before{content:"";display:block;height:8px;margin:calc(env(safe-area-inset-top,0px) + 12px) 21px -9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='3' fill='%2380ff48'/%3E%3C/svg%3E");background-size:8px 8px;background-repeat:repeat-x;background-position:0 0;animation:dotsweep 1.6s steps(44,end) .2s 1 both}
 }
 /* The sweep: dots appear from left to right once when the live board opens on a phone. */
 @keyframes dotsweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
