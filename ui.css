@@ -33,3 +33,10 @@ html body header a.back svg,html body.sub-page a.button svg{width:20px!important
 html body header a.back:not(#x1):not(#x2){padding-left:6px!important;flex:none}
 /* Live board: header links and station buttons at the default 44px, normal weight */
 html:not(.display-mode) body #displayTopDock header .trip-link:not(#x1):not(#x2),html:not(.display-mode) body #trainQuick button:not(#x1):not(#x2){min-height:44px!important;font-weight:400!important}
+
+/* One logo on every page: 36px train. On phones "TIM'S / TIMETABLE" sits on two lines the same height as the train; wider screens keep one line. */
+html body header .brand{display:flex;align-items:center;gap:10px;font-size:17px!important;line-height:1.06!important}
+html body header .brand img,html body header .brand .train-icon,html body .brand img.train-icon{width:36px!important;height:36px!important;flex:0 0 36px}
+html body header .brand .brand-title{font-size:17px!important;line-height:1.06!important;display:block;letter-spacing:.05em}
+@media(max-width:700.98px){html body header .brand small,html body header .brand .brand-thanks{display:none!important}}
+@media(min-width:701px){html body header .brand,html body header .brand .brand-title{font-size:19px!important}html body header .brand br{display:none}}
