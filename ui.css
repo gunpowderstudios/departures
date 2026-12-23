@@ -45,3 +45,8 @@ html body header .brand .brand-title{font-size:17px!important;line-height:1.06!i
 @media(max-width:700.98px){
  html:not(.display-mode) body::before{content:"";display:block;height:8px;margin:calc(env(safe-area-inset-top,0px) + 10px) 0 6px;background-image:radial-gradient(circle,#80ff48 1.7px,transparent 2.2px);background-size:8px 8px;background-position:center;opacity:.75}
 }
+
+/* The sweep: dots appear from left to right once when the live board opens on a phone. */
+@keyframes dotsweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media(max-width:700.98px){html.dots-sweep body::before{animation:dotsweep 1.6s steps(48,end) .2s 1 both}}
+@media(prefers-reduced-motion:reduce){html.dots-sweep body::before{animation:none}}
