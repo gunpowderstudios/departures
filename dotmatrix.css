@@ -1,0 +1,119 @@
+/* Tim's Timetable: the dot-matrix style sheet. One place for the font and the smallest size any text may be.
+   Linked LAST in every page's <head>, so it can set the rules that matter everywhere.
+   - Everything is in the dot-matrix (LED) font: change --dm-font to change it all.
+   - Nothing is smaller than --dm-min. Dots turn to mush below about 14px, so small text is for nobody.
+   - The font only comes in one weight: never let the browser fake a bold, it smears the dots. */
+@font-face{font-family:"Trainspot LED Fixed";src:url("retro-led.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Trainspot LED Tight";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Trainspot LED";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:LED;src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}   /* (the older name the About and Trip pages use) */
+
+:root{--dm-font:"Trainspot LED","Courier New",monospace;--dm-min:14px;--dm-body:16px}
+html{font-synthesis:none}
+html,body,button,input,select,textarea,option,label,table,th,td,small,p,a,li,summary,legend{font-family:var(--dm-font)}
+b,strong,th{font-weight:400}                          /* (one weight only: stress comes from colour and size, not bold) */
+input::placeholder,textarea::placeholder{font-family:var(--dm-font)}
+
+/* The floor: text that used to be tiny. These sit after the page's own rules and use max() so they only ever raise a size. */
+small,.sub,.date,.free,.loc-credit,.brand-thanks,.version-stamp,.about-link,.about-link a,.arr-note,.hint,.muted{font-size:max(var(--dm-min),1em)}
+.sub,.date,#subtitle,#date{font-size:max(var(--dm-min),15px)!important}      /* (!important: the page has several phone rules for these, and none may go under the floor) */
+.clock small,#seconds{font-size:max(var(--dm-min),.3em)!important}
+.brand small,.foot-slogan{font-size:max(var(--dm-min),.8em)}
+p,li,label,summary,td,th,button,input,select,textarea{min-height:0}
+
+/* Narrow phones: the station name must never break mid-word */
+@media(max-width:360px){html body.retro .station-strip h1#stationName{font-size:19px!important;letter-spacing:0!important;overflow-wrap:normal!important;word-break:normal!important}}
+
+/* Letter spacing: dots read better with room between letters. Change --dm-track to tune it everywhere. */
+:root{--dm-track:.08em;--dm-track-head:.05em;--dm-word:.15em}
+html body p,html body li,html body label,html body td,html body th,html body button,html body input,html body select,html body a,html body small,html body span,html body div,html body h3,html body summary{letter-spacing:var(--dm-track)!important;word-spacing:var(--dm-word)}
+html body h1,html body h2,html body .brand-title,html body #stationName,html body .guide-title{letter-spacing:var(--dm-track-head)!important;word-spacing:var(--dm-word)}
+/* times and the clock stay tight so 17:34 does not fall apart */
+html body .clock,html body .clock *,html body #clock,html body #seconds,html body #nextTime,html body .times,html body .times *,html body .time,html body .departs{letter-spacing:.02em!important;word-spacing:0}
+html body .clock,html body .clock *,html body #clock,html body #clock *,html body #seconds{font-family:"Trainspot LED Fixed","Trainspot LED",monospace!important}
+@media(max-width:360px){html body p,html body li,html body label,html body td,html body th,html body button,html body input,html body select,html body a,html body small,html body span,html body div,html body h3{letter-spacing:.05em!important}}
+
+/* Never split a word: no hyphenation, no breaking inside words. Lines may wrap between words only. */
+html,html body,html body *{-webkit-hyphens:none!important;hyphens:none!important;overflow-wrap:normal!important;word-break:normal!important}
+@media(max-width:360px){html body .hero,html body .station-strip{gap:12px}html body #subtitle,html body .sub{margin-right:8px}}
+@media(max-width:360px){html body #date,html body .date{white-space:normal!important;max-width:52%;margin-left:auto;text-align:right}html body #subtitle{max-width:46%}}
+@media(max-width:620px){html body .bus-tools{flex-wrap:wrap}html body .bus-tools .field{flex:1 1 100%;min-width:0}}
+
+/* Departure rows: destination 2px bigger; calling-at points 2px smaller on big screens (they sit on the 14px floor elsewhere) */
+@media(max-width:700.98px){html body #board .service-row td:nth-child(2),html body #rows .service-row td:nth-child(2){font-size:20px!important}}
+@media(min-width:701px){html body #board .service-row td:nth-child(2){font-size:min(calc(2.3vw + 2.5px),35px)!important}}
+@media(min-width:1400px){html body #board .service-row td .calling,html body #board .calling-ticker{font-size:14.8px!important}}
+
+/* Tablets: calling-at points are 2px under the usual --dm-min floor on purpose (Tim asked, 2026-12-22). Only this text. */
+@media(min-width:651px) and (max-width:1180px){html body #board .service-row td .calling,html body #board .calling-ticker,html body #rows .service-row td .calling{font-size:calc(var(--dm-min) - 2px)!important}}
+
+/* Tablets: destination a further 2px bigger (Tim, 2026-12-22) */
+@media(min-width:651px) and (max-width:1180px){html body #board .service-row td:nth-child(2),html body #rows .service-row td:nth-child(2){font-size:calc(2.3vw + 4.5px)!important}}
+
+/* Header train icon: height follows the title + slogan block (set by iconfit.js) */
+html body header .brand{align-items:center!important}
+html body header .brand>img{flex:0 0 auto!important;max-width:none!important;border-radius:6px}
+@media(max-width:650.98px){html:not(.display-mode) body header .brand-title{font-size:20px!important}}
+
+/* Phones: slogan sits on its own line under the header so the icon can match the two-line title */
+.phone-slogan{display:none}
+@media(max-width:650.98px){html:not(.display-mode) .phone-slogan{display:block;margin:2px 4px 10px;font-family:var(--dm-font,"Trainspot LED","Courier New",monospace);font-size:var(--dm-min);color:var(--ink);letter-spacing:.06em;line-height:1.2}html:not(.display-mode) header .brand-thanks{display:none!important}}
+@media(max-width:360px){html body #subtitle{max-width:none!important}html body #date,html body .date{max-width:50%!important;letter-spacing:.03em!important}html:not(.display-mode) body header .brand-title{font-size:16px!important}}
+
+/* Phone bus board (v1.13.96): one row per route and destination, Citymapper style.
+   Line 1: route and destination. Line 2: next buses, e.g. "3, 16, ~29 min" (~ = timetabled). Line 3: stop and first arrival time. */
+@media(max-width:700.98px){
+ html body.bus-mode .station-strip .sub{display:none!important}
+ html body.bus-mode #board #rows .service-row{grid-template-columns:auto minmax(0,1fr) auto!important;gap:3px 12px!important;padding:11px 0!important;align-items:baseline!important}
+ html body.bus-mode #board #rows .service-row td:nth-child(1){grid-column:1!important;grid-row:1!important;font-size:25px!important}
+ html body.bus-mode #board #rows .service-row td:nth-child(2){grid-column:2 / 4!important;grid-row:1!important;min-width:0}
+ html body.bus-mode #board #rows .service-row td:nth-child(5){grid-column:2 / 4!important;grid-row:2!important;text-align:left!important;font-size:21px!important;white-space:nowrap!important;overflow:hidden}
+ html body.bus-mode #board #rows .service-row td:nth-child(5).bus-scheduled{font-size:21px!important;color:var(--ink)}
+ html body.bus-mode #board #rows .service-row td:nth-child(3){grid-column:2!important;grid-row:3!important;min-width:0;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+ html body.bus-mode #board #rows .service-row td:nth-child(4){grid-column:3!important;grid-row:3!important;text-align:right!important;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important}
+ html body.bus-mode #board #rows .service-row td:nth-child(3) .operator{display:inline!important;white-space:nowrap!important;margin-left:.4em}
+}
+/* "Calling at" ticker hidden everywhere (v1.13.91): tap or click a row to open its calling points. */
+html body .calling-ticker,html body .service-row td .calling,html body #board .calling-ticker,html body #rows .calling,html body #modeBoard .calling-ticker,html body #modeBoard .calling{display:none!important}
+
+/* Expand hint (v1.13.92): a small right-pointing triangle after the destination; points down when open. Drawn with borders so it never depends on the font. */
+html body .train-toggle:after,html body #rows .service-row .train-toggle:after{content:""!important;display:inline-block!important;width:0;height:0;margin-left:.45em;vertical-align:.06em;border-style:solid;border-width:.32em 0 .32em .5em;border-color:transparent transparent transparent currentColor;font-size:inherit!important}
+html body .train-toggle[aria-expanded=true]:after,html body #rows .service-row .train-toggle[aria-expanded=true]:after{border-width:.5em .32em 0 .32em;border-color:currentColor transparent transparent transparent}
+
+/* Bus rows: "Towards" label above the destination (v1.13.93). */
+html body.bus-mode #rows .service-row td.bus-destination .train-toggle:before{content:"Towards";display:block;font-size:var(--dm-min);line-height:1.2;color:var(--muted);letter-spacing:var(--dm-track)}
+/* Tube, DLR, tram and river rows get the same "Towards" label as buses (v1.13.94). Trains stay as they are. */
+html body #modeBoard .near-row .train-toggle:before{content:"Towards";display:block;font-size:var(--dm-min);line-height:1.2;color:var(--muted);letter-spacing:var(--dm-track)}
+
+/* Stop headers on the nearby bus board (v1.13.97). */
+html body #rows tr.stop-head td{display:block;padding:14px 2px 4px!important;font-size:calc(var(--dm-min) + 2px)!important;color:var(--ink);text-transform:uppercase;letter-spacing:var(--dm-track);border:0!important;background:none!important;text-align:left!important}
+html body #rows tr.stop-head{display:block;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
+html body #rows tr.stop-head .stop-badge{display:inline-block;min-width:1.6em;margin-right:.7em;padding:1px 5px;border:1px solid var(--ink);border-radius:5px;text-align:center}
+@media(max-width:700.98px){
+ html body.bus-mode #board #rows .service-row td:nth-child(3),html body.bus-mode #board #rows .service-row td:nth-child(4){display:none!important}
+}
+@media(min-width:701px){html body #rows tr.stop-head{display:none!important}}
+
+/* Banner when a saved board is stuck on a single stop (v1.13.98). */
+html body .bus-fix{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:10px 0;padding:10px 12px;border:1px solid var(--ink);border-radius:8px;font-family:var(--dm-font);font-size:var(--dm-min);letter-spacing:var(--dm-track);color:var(--ink)}
+html body .bus-fix button{font:inherit;color:var(--bg,#031003);background:var(--ink);border:0;border-radius:6px;padding:6px 12px;cursor:pointer;text-transform:uppercase}
+
+/* First visit: one simple welcome screen (use my location, or a postcode) */
+#locationOverlay.welcome label[for=region],#locationOverlay.welcome #region,#locationOverlay.welcome label[for=searchRadius],#locationOverlay.welcome #searchRadius,#locationOverlay.welcome #searchRadiusNote,#locationOverlay.welcome #mapFinder,#locationOverlay.welcome .privacy,#locationOverlay.welcome #locReset,#locationOverlay.welcome #saveLocalHome,#locationOverlay.welcome #fixedCurrent,#locationOverlay.welcome #followLocation span,#locationOverlay.welcome #travelState:empty{display:none!important}
+#locationOverlay.simple label[for=region],#locationOverlay.simple #region,#locationOverlay.simple label[for=searchRadius],#locationOverlay.simple #searchRadius,#locationOverlay.simple #searchRadiusNote,#locationOverlay.simple #mapFinder,#locationOverlay.simple .privacy,#locationOverlay.simple #locReset,#locationOverlay.simple #saveLocalHome,#locationOverlay.simple #fixedCurrent,#locationOverlay.simple #followLocation span,#locationOverlay.simple #travelState:empty{display:none!important}
+#locationOverlay.welcome #followLocation{text-align:center;padding:18px 12px}
+#locationOverlay.simple #followLocation{text-align:center;padding:18px 12px}
+#locationOverlay.welcome #followLocation strong{font-size:calc(var(--dm-min) + 4px)}
+#locationOverlay.welcome #locIntro{font-size:calc(var(--dm-min) + 2px)}
+#locationOverlay.welcome #locResults.hide~.actions #locApply{display:none!important}
+#locationOverlay.simple #locResults.hide~.actions #locApply{display:none!important}
+#locationOverlay.welcome #locMore{display:none!important}
+#locationOverlay:not(.simple) #locMore{display:none!important}
+/* Top location button: just the green pin, no words */
+html body #locationBtn span,html body #displayLocationBtn span{display:none!important}
+html body #locationBtn svg,html body #displayLocationBtn svg{display:inline-block!important;margin:0!important}
+html body #locationBtn,html body #displayLocationBtn{min-width:44px;padding-left:10px;padding-right:10px;color:var(--muted)}
+html body #locationBtn.located,html body #displayLocationBtn.located,html body #locationBtn.travel-active,html body #displayLocationBtn.travel-active{color:var(--ink)}
+/* My Thermos button: symbol only, at every width */
+html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label{display:none!important}
+@media(min-width:851px){html body #thermosBtn.thermos-btn{width:44px!important;padding:0!important}}

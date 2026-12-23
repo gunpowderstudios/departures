@@ -1,4 +1,4 @@
-/* My Thermos: your saved trips, with the next journeys live. Saved on this device only (localStorage). */
+/* Saved trips: your saved trips, with the next journeys live. Saved on this device only (localStorage). */
 (function(){
 'use strict';
 var key='trainspot-thermos-v1',timer=null,reqId=0,flip={};
@@ -106,7 +106,7 @@ function load(trip,box){
 }
 function render(){
  var body=$('thermosBody');body.textContent='';var list=read();
- if(!list.length){el('p','th-note','No saved trips yet. On Plan a trip, choose your stations and tap “Save to My Thermos”.',body);var a=el('a','trip-link','Plan a trip',body);a.href='trip.html';a.style.marginTop='10px';return;}
+ if(!list.length){el('p','th-note','No saved trips yet. On Plan a trip, choose your stations and tap “Add to Saved trips”.',body);var a=el('a','trip-link','Plan a trip',body);a.href='trip.html';a.style.marginTop='10px';return;}
  list.forEach(function(trip){
   var card=el('div','th-trip',undefined,body),head=el('div','th-head',undefined,card);
   var flipped=!!flip[trip.id];
@@ -116,7 +116,7 @@ function render(){
   rb.onclick=function(){flip[trip.id]=!flip[trip.id];render();};
   var acts=el('div','th-actions',undefined,card);
   var plan=el('a','trip-link th-btn','Plan this trip',acts);plan.href=trip.kind==='any'?'trip.html?mode=any&origin='+encodeURIComponent(flipped?trip.toName:trip.fromName)+'&dest='+encodeURIComponent(flipped?trip.fromName:trip.toName):'trip.html?from='+encodeURIComponent(flipped?trip.to:trip.from)+'&to='+encodeURIComponent(flipped?trip.from:trip.to);
-  var rm=el('button','th-btn','Remove',acts);rm.type='button';rm.onclick=function(){if(!confirm('Remove this trip from My Thermos?'))return;write(read().filter(function(x){return x.id!==trip.id;}));render();};
+  var rm=el('button','th-btn','Remove',acts);rm.type='button';rm.onclick=function(){if(!confirm('Remove this trip from Saved trips?'))return;write(read().filter(function(x){return x.id!==trip.id;}));render();};
   load(trip,box);
  });
 }

@@ -1,3 +1,6 @@
+/* Optional stop-board requires TRANSPORT_APP_ID and TRANSPORT_APP_KEY as Worker
+ * secrets and ENABLE_NEXTBUSES=yes. Before enabling on a public deployment,
+ * set provider usage limits and edge rate limits. Never put secrets in Pages. */
 /* Tim's Timetable feed proxy (Cloudflare Worker "tt-proxy").
  * Passes GET requests for a fixed list of public feeds, caches good answers for a short time,
  * adds the TfL key (secret TFL_KEY) and the Bus Open Data key (secret BODS_KEY, or BOD_KEY) - never in this repo - and allows only timstimetable.com.
@@ -44,6 +47,26 @@ async function buses(u, req, env, c) {
   });
   return json({ generated: new Date().toISOString(), buses: out.slice(0, 150) }, c, 15);
 }
+// Optional NextBuses. No automatic polling or client-provided credentials.
+async function stopBoard(u,env,c){
+ const code=u.pathname.split('/')[2]||'';
+ if(!/^[0-9]{3}[a-z0-9]{4,16}$/i.test(code))return json({error:'Invalid stop'},c,0);
+ if(env.ENABLE_NEXTBUSES!=='yes'||!env.TRANSPORT_APP_ID||!env.TRANSPORT_APP_KEY)return json({enabled:false},c,0);
+ const response=await fetch('https://transportapi.com/v3/uk/bus/stop/'+code+'/live.json?group=no&nextbuses=yes&limit=12',{
+ headers:{'X-App-Id':env.TRANSPORT_APP_ID,'X-App-Key':env.TRANSPORT_APP_KEY,Accept:'application/json'},cf:{cacheEverything:true,cacheTtlByStatus:{'200':30,'400-599':0}}});
+ if(!response.ok)return json({error:'No stop feed'},c,0);
+ const body=await response.json(),all=body.departures&&body.departures.all;
+ if(!Array.isArray(all))return json({error:'No stop feed'},c,0);
+ const seen=new Set(),rows=[];
+ for(const x of all){
+  const line=x.line||x.line_name, dest=x.direction||x.destination_name, planned=x.aimed_departure_time, expected=x.expected_departure_time;
+  if(!line||!dest||!(planned||expected))continue;
+  const id=JSON.stringify([line,dest,planned||expected,x.date,x.operator,x.vehicle_journey_id]);
+  if(seen.has(id))continue;seen.add(id);
+  rows.push({line,dest,scheduled:planned||null,forecast:expected||null,date:x.date||x.aimed_departure_date||'',quality:expected?'prediction':'scheduled'});
+ }
+ return json({enabled:true,rows:rows.slice(0,12)},c,30);
+}
 export default {
   async fetch(req, env) {
     const c = cors(req);
@@ -52,6 +75,11 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === '/') return new Response('tt-proxy ok', { headers: c });
     const parts = u.pathname.split('/').filter(Boolean);
+    if(parts[0]==='capabilities')return json({nextBuses:!!(env.ENABLE_NEXTBUSES==='yes'&&env.TRANSPORT_APP_ID&&env.TRANSPORT_APP_KEY)},c,300);
+    if(parts[0]==='stop-board'){
+      if(!c['Access-Control-Allow-Origin'])return new Response('Forbidden',{status:403});
+      try{return await stopBoard(u,env,c);}catch(e){return json({error:'Unavailable'},c,0);}
+    }
     if (parts[0] === 'buses') { const o0 = req.headers.get('Origin'); if (o0 && !c['Access-Control-Allow-Origin']) return new Response('Forbidden', { status: 403, headers: c }); return buses(u, req, env, c); }
     const r = ROUTES[parts[0]];
     if (!r) return new Response('Not found', { status: 404, headers: c });

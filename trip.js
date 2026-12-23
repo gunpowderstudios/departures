@@ -1,6 +1,31 @@
 /* Tim’s Timetable journey planner — no journey data is cached. */
 (function(){
 'use strict';
+
+// Clear on a deliberate tap or Tab, without erasing a suggestion that refocuses its field.
+(function(){
+ var tabbing=false;
+ document.addEventListener('keydown',function(e){tabbing=e.key==='Tab';},true);
+ document.addEventListener('keyup',function(){tabbing=false;},true);
+ ['from','to','busFrom','busTo','worldFrom','worldTo'].forEach(function(id){
+  var input=document.getElementById(id),previous='',editing=false;
+  function begin(){
+   if(editing)return;
+   editing=true;previous=input.value;input.value='';
+   var box=document.getElementById(id+'Suggestions');if(box)box.hidden=true;
+  }
+  function restore(){
+   if(previous&&!input.value)input.value=previous;
+   previous='';editing=false;
+  }
+  input.addEventListener('click',begin);
+  input.addEventListener('focus',function(){if(tabbing)begin();});
+  input.addEventListener('input',function(){editing=true;previous='';});
+  input.addEventListener('blur',restore);
+  input.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')restore();});
+ });
+})();
+
 var lastBus=null,stations=[],sequence=0,from=document.getElementById('from'),to=document.getElementById('to'),status=document.getElementById('status'),results=document.getElementById('results'),find=document.getElementById('find');
 function el(tag,cls,value,parent){var n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;if(parent)parent.appendChild(n);return n;}
 /* Offline memory: the last planned journeys are kept on this device. If there is no signal, the same search shows them again, marked as saved. */
@@ -136,6 +161,19 @@ bTo.addEventListener('input',function(){busToChoice='';if(homeBusy)stopHomeTrip(
 var busSuggestTimer={},busSuggestSerial={};
 function hideBusSuggest(input){var box=byId(input.id+'Suggestions');box.hidden=true;box.textContent='';}
 var SG_ICON={station:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.5" width="10" height="10" rx="2"/><path d="M3 7h10M5.5 14.5l1.5-3M10.5 14.5l-1.5-3"/><circle cx="5.7" cy="9.3" r=".6" fill="currentColor"/><circle cx="10.3" cy="9.3" r=".6" fill="currentColor"/></svg>',bus:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2" width="11" height="10" rx="2"/><path d="M2.5 7h11M4.5 12v2M11.5 12v2"/><circle cx="5" cy="9.6" r=".6" fill="currentColor"/><circle cx="11" cy="9.6" r=".6" fill="currentColor"/></svg>',place:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.5s4.5-4.2 4.5-7.8a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.8 4.5 7.8z"/><circle cx="8" cy="6.5" r="1.5"/></svg>'};
+/* Name matches are ranked by distance from home, so a bare "Howden Road" means the one near you. */
+var biasPt=null,homePt=null,biasFor='';
+var geoTried=false,livePt=null;
+function biasInit(){
+ if(!geoTried&&navigator.permissions&&navigator.geolocation){geoTried=true;try{navigator.permissions.query({name:'geolocation'}).then(function(p){if(p.state==='granted')navigator.geolocation.getCurrentPosition(function(g){if(g.coords&&isFinite(g.coords.latitude)&&isFinite(g.coords.longitude))livePt=[g.coords.latitude,g.coords.longitude];},function(){},{timeout:8000,maximumAge:300000});}).catch(function(){});}catch(e){}}
+ var k=home?(home.ll||home.postcode||''):'';
+ if(!k){biasFor='';homePt=null;return;}
+ if(k===biasFor)return;biasFor=k;homePt=null;
+ var m=/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/.exec(String(home.ll||''));if(m){homePt=[+m[1],+m[2]];return;}
+ if(!home.postcode)return;
+ request('https://api.postcodes.io/postcodes/'+encodeURIComponent(home.postcode.replace(/\s+/g,'')),function(err,d){var r=d&&d.result;if(!err&&r&&isFinite(r.latitude)&&isFinite(r.longitude)&&r.latitude!==null)homePt=[Number(r.latitude),Number(r.longitude)];});
+}
+function nearHome(list){biasPt=livePt||homePt;if(!biasPt||!Array.isArray(list))return list;function d(x){var la=Number(x.lat),lo=Number(x.lon);if(!isFinite(la)||!isFinite(lo))return 1e9;var dy=la-biasPt[0],dx=(lo-biasPt[1])*Math.cos(biasPt[0]*Math.PI/180);return dx*dx+dy*dy;}return list.map(function(x,i){return {x:x,i:i,d:d(x)};}).sort(function(a,b){return a.d-b.d||a.i-b.i;}).map(function(o){return o.x;});}
 function crsFor(name){var n=String(name||'').toLowerCase().replace(/\s+(rail|underground|dlr|overground|tram)?\s*station$/,'').replace(/\s*\(.*\)\s*$/,'').trim(),hit=null;for(var i=0;i<stations.length;i++){var sn=String(stations[i].stationName||'').toLowerCase();if(sn===n||sn==='london '+n||sn===n+' rail station'){hit=stations[i].crsCode;break;}}return hit;}
 function showBusSuggest(input,items){
  var box=byId(input.id+'Suggestions');box.textContent='';
@@ -154,14 +192,16 @@ function showBusSuggest(input,items){
  });
  box.hidden=!items.length;
 }
+function tagParts(rail,name){var nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'},out=[],crs=rail.indexOf('national-rail')>-1?crsFor(name):'';if(crs)out.push(crs);rail.forEach(function(x){if(x==='national-rail'&&crs)return;var n=nice[x]||x;if(out.indexOf(n)<0)out.push(n);});return out.join(' \u00b7 ');}
+function dedupeBus(){var seen={},buses=0;return function(it){if(it.kind==='station')return true;var k=String(it.name).toLowerCase();if(seen[k]||buses>=3)return false;seen[k]=1;buses++;return true;};}
 function busSuggest(input){
  var q=input.value.trim(),key=input.id,serial=(busSuggestSerial[key]=(busSuggestSerial[key]||0)+1);
  clearTimeout(busSuggestTimer[key]);
  if(q.length<2||q==='Current location'||/^(get|take) /i.test(q)||bRegion.value==='gb'||plannerMode!=='bus'){hideBusSuggest(input);return;}
- busSuggestTimer[key]=setTimeout(function(){
+ biasInit();busSuggestTimer[key]=setTimeout(function(){
   var postcode=/^[A-Za-z]{1,2}[0-9]/.test(q)&&q.replace(/\s+/g,'').length<=7;
   var url=postcode?'https://api.postcodes.io/postcodes/'+encodeURIComponent(q.replace(/\s+/g,''))+'/autocomplete?limit=6'
-   :'https://api.tfl.gov.uk/StopPoint/Search?maxResults=8&modes='+(bRegion.value==='london'?'bus':'bus,tube,dlr,overground,elizabeth-line,national-rail,tram')+'&query='+encodeURIComponent(q);
+   :'https://api.tfl.gov.uk/StopPoint/Search?maxResults=10&modes=bus,tube,dlr,overground,elizabeth-line,national-rail,tram&query='+encodeURIComponent(q);
   var stopItems=null,placeItems=postcode?[]:null;
   function merge(){
    if(serial!==busSuggestSerial[key]||input.value.trim()!==q||stopItems===null||placeItems===null)return;
@@ -171,7 +211,7 @@ function busSuggest(input){
   request(url,function(err,data){
    if(serial!==busSuggestSerial[key]||input.value.trim()!==q){return;}
    stopItems=err||!data?[]:(postcode?(Array.isArray(data.result)?data.result:[]).map(function(pc){return {label:pc,name:pc,value:pc,kind:'pc',tag:'Postcode'};})
-    :(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){var ms=m.modes||[],rail=ms.filter(function(x){return x!=='bus';}),nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'};return {label:m.name,name:m.name,value:m.name,id:String(m.id),kind:rail.length?'station':'bus',tag:rail.length?'Station \u00b7 '+((rail.indexOf('national-rail')>-1&&crsFor(m.name))||nice[rail[0]]||rail[0]):'Bus stop'};}).slice(0,5));
+    :nearHome(Array.isArray(data.matches)?data.matches:[]).filter(function(m){return m.id&&m.name;}).map(function(m){var ms=m.modes||[],rail=ms.filter(function(x){return x!=='bus';}),nice={'national-rail':'Rail','tube':'Tube','dlr':'DLR','overground':'Overground','elizabeth-line':'Elizabeth line','tram':'Tram'};return {label:m.name,name:m.name,value:m.name,id:String(m.id),kind:rail.length?'station':'bus',tag:rail.length?'Station \u00b7 '+tagParts(rail,m.name):'Bus stop'};}).filter(dedupeBus()).slice(0,6));
    merge();
   });
   // Places (towns, villages, lodges, landmarks) from OpenStreetMap via Photon, limited to Great Britain.
@@ -297,6 +337,7 @@ if(data&&choosePlaces(data,a,b)){status.textContent='Choose the matching place.'
 
 /* Typed names (for example copied over from the Trains tab) are turned into a TfL place id before the journey search, so TfL never has to guess and offer a list of unrelated places. */
 function resolvePlace(text,cb){
+ biasInit();
  var q=String(text||'').trim();
  if(!q||q==='Current location'||/^(get|take) /i.test(q)||/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(q)||(/^[A-Za-z]{1,2}[0-9]/.test(q)&&q.replace(/\s+/g,'').length<=7)){cb('');return;}
  var tries=[q],short=q.replace(/&.*$/,'').replace(/\b(rail\s+)?station\b|\binternational\b/ig,'').replace(/\s+/g,' ').trim();
@@ -304,7 +345,7 @@ function resolvePlace(text,cb){
  (function next(i){
   if(i>=tries.length){cb('');return;}
   request('https://api.tfl.gov.uk/StopPoint/Search?maxResults=5&modes=national-rail,tube,dlr,overground,elizabeth-line,tram,bus&query='+encodeURIComponent(tries[i]),function(err,data){
-   var m=!err&&data&&Array.isArray(data.matches)?data.matches.filter(function(x){return x.id&&x.name;}):[];
+   var m=!err&&data&&Array.isArray(data.matches)?nearHome(data.matches).filter(function(x){return x.id&&x.name;}):[];
    var rail=m.filter(function(x){return (x.modes||[]).some(function(k){return k!=='bus';});});
    var pick=(rail[0]||m[0]);
    if(pick)cb(String(pick.id));else next(i+1);
@@ -450,7 +491,7 @@ byId('worldPlanner').onsubmit=function(e){e.preventDefault();var a=byId('worldFr
 if(query('mode')==='world'){switchMode('world');byId('worldFrom').value=query('from');}
 if(query('mode')!=='world'&&query('mode')!=='rail'){
  setJourney(query('mode')==='bus'?'london':'mixed');
- bFrom.value=query('origin')||query('busFrom')||from.value;if(query('dest'))bTo.value=query('dest');
+ bFrom.value=query('origin')||query('busFrom')||from.value;if(query('dest'))bTo.value=query('dest');if(/^[0-9A-Za-z]{6,16}$/.test(query('osid')||''))busFromChoice=query('osid');
 }
 if(query('home')==='1'){var h1=document.querySelector('h1'),intro=document.querySelector('.intro');if(h1)h1.textContent='Get me home';if(intro)intro.textContent=home?'Your route home from where you are now.':'Set your home once and it is saved on this device. Then Get me home plans your route from wherever you are.';document.title='Get me home \u00b7 Tim\u2019s Timetable';}
 if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){takeHome.onclick();}else{var tries=0;var waitHome=setInterval(function(){if(stations.length||++tries>=30){clearInterval(waitHome);takeHome.onclick();}},200);}}
@@ -465,19 +506,19 @@ function tripShareURL(kind){
 function tripShareName(kind){if(kind==='any')return lastBus?(lastBus.fromName+' to '+lastBus.toName):'';var fa=findStation(selected(from)),fb=findStation(selected(to));return (fa?fa.stationName:selected(from))+' to '+(fb?fb.stationName:selected(to));}
 /* Open a shared link and run the search straight away. */
 if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.length||++goTries>=30){clearInterval(goTimer);find.click();}},200);}
-/* My Thermos: saved trips stay on this device (localStorage). Rail trips only: two station codes. */
+/* Saved trips stay on this device (localStorage). Rail trips only: two station codes. */
 (function(){
  var key='trainspot-thermos-v1';
  function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
- var FLASK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3H9z"/><path d="M8 5h8a1 1 0 0 1 1 1v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1Z"/><path d="M7 11h10M7 15h10"/></svg>',TICK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
- function label(b,saved){b.classList.add('with-icon');b.innerHTML=saved?TICK+' In My Thermos':FLASK+' Add to My Thermos';}
+ var FLASK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg>',TICK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+ function label(b,saved){b.classList.add('with-icon');b.innerHTML=saved?TICK+' In Saved trips':FLASK+' Add to Saved trips';}
  function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button:not(.share-btn)'),function(b){label(b,true);});}
  function saveAny(msg){
   var s=lastBus;if(!s){msg.textContent='Search for a journey first.';return;}
   if(s.gps){msg.textContent='Choose a start place first; your current location cannot be saved.';return;}
   var list=read();
-  if(list.some(function(x){return x.kind==='any'&&x.a===s.a&&x.b===s.b&&!!x.mixed===!!s.mixed;})){msg.textContent='Already in My Thermos.';mark();return;}
-  if(list.length>=12){msg.textContent='My Thermos is full (12 trips). Remove one on the main board first.';return;}
+  if(list.some(function(x){return x.kind==='any'&&x.a===s.a&&x.b===s.b&&!!x.mixed===!!s.mixed;})){msg.textContent='Already in Saved trips.';mark();return;}
+  if(list.length>=12){msg.textContent='Saved trips is full (12 trips). Remove one on the main board first.';return;}
   list.push({id:String(Date.now()),kind:'any',a:s.a,b:s.b,mixed:!!s.mixed,fromName:s.fromName||'Start',toName:s.toName||'Destination'});
   try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Added. Find it with the flask icon on the live board.';mark();}catch(e){msg.textContent='Could not save on this device.';}
  }
@@ -489,8 +530,8 @@ if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.l
   var fa=findStation(a),fb=findStation(b);
   if(!fa||!fb){msg.textContent='Pick both stations from the suggestions first.';return;}
   var list=read();
-  if(list.some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;})){msg.textContent='Already in My Thermos.';mark();return;}
-  if(list.length>=12){msg.textContent='My Thermos is full (12 trips). Remove one on the main board first.';return;}
+  if(list.some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;})){msg.textContent='Already in Saved trips.';mark();return;}
+  if(list.length>=12){msg.textContent='Saved trips is full (12 trips). Remove one on the main board first.';return;}
   list.push({id:String(Date.now()),from:fa.crsCode,to:fb.crsCode,fromName:fa.stationName,toName:fb.stationName});
   try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Added. Find it with the flask icon on the live board.';mark();}catch(e){msg.textContent='Could not save on this device.';}
  }

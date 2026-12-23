@@ -1,7 +1,7 @@
 /* Tim’s Timetable shell cache. Never cache live transport API responses. */
 'use strict';
-var CACHE='trainspotting-shell-v1.13.77';
-var STATIC=['./index.html','./global-board.js?v=1.13.27','./gtfs-reader.js?v=1.13.27','./bus-times.js?v=1.11.0','./trip.html','./trip.js?v=1.13.75','./manifest.webmanifest','./display.js?v=1.8.3','./thermos.js?v=1.2.1','./share.js?v=1.0.0','./feeds.js?v=1.1.0','./station-sounds.js?v=1.8.8','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./favicon.ico','./favicon-48.png','./retro-led.ttf','./retro-led-tight.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./station-bell.mp3','./station-click.wav','./station-preview.mp3','./retro-typing.mp3'];
+var CACHE='trainspotting-shell-v1.15.15';
+var STATIC=['./index.html','./planner-readability.css?v=1.0.0','./accessibility.css?v=1.0.0','./accessibility.js?v=1.0.0','./tablet.html','./make-your-own/','./led.html','./led-preview.js?v=1.0.0','./led/font.json','./og-image-v2.png','./map.html','./rail-map.js?v=1.15.7','./map-world.json','./map-uk.json','./map-hubs.json','./iconfit.js?v=1.0.0','./dotmatrix.css?v=1.15.15','./transport-engine.js?v=1.14.7','./global-board.js?v=1.14.1','./gtfs-reader.js?v=1.13.27','./bus-times.js?v=1.11.0','./trip.html','./trip.js?v=1.15.15','./manifest.webmanifest','./display.js?v=1.8.3','./thermos.js?v=1.2.2','./share.js?v=1.0.0','./feeds.js?v=1.1.0','./station-sounds.js?v=1.8.9','./trainspotting.png','./icon-512.png','./apple-touch-icon.png','./favicon.png','./stations.json','./favicon.ico','./favicon-48.png','./retro-led.ttf','./retro-led-tight.ttf','./retro-key.wav','./retro-space.wav','./station-silence.wav','./station-chime.mp3','./station-bell.mp3','./station-click.wav','./station-preview.mp3','./retro-typing.mp3'];
 var scope=self.registration.scope;
 self.addEventListener('install',function(event){
  event.waitUntil(caches.open(CACHE).then(function(cache){
@@ -19,8 +19,13 @@ self.addEventListener('fetch',function(event){
  if(r.method!=='GET'||r.url.indexOf(scope)!==0||r.headers.get('range'))return;
  var path=new URL(r.url).pathname;
  var tripPath=new URL('./trip.html',scope).pathname;
- var isNav=r.mode==='navigate'&&(path===new URL(scope).pathname||path===new URL('./index.html',scope).pathname||path===tripPath);
- var navKey=new URL(path===tripPath?'./trip.html':'./index.html',scope).href;
+ var mapPath=new URL('./map.html',scope).pathname;
+ var tabletPath=new URL('./tablet.html',scope).pathname;
+ var makePath=new URL('./make-your-own/',scope).pathname;
+ var ledPath=new URL('./led.html',scope).pathname;
+ var makeIndex=new URL('./make-your-own/index.html',scope).pathname;
+ var isNav=r.mode==='navigate'&&(path===new URL(scope).pathname||path===new URL('./index.html',scope).pathname||path===tripPath||path===mapPath||path===tabletPath||path===makePath||path===makeIndex||path===ledPath);
+ var navKey=new URL(path===tripPath?'./trip.html':path===mapPath?'./map.html':path===tabletPath?'./tablet.html':path===makePath||path===makeIndex?'./make-your-own/':path===ledPath?'./led.html':'./index.html',scope).href;
  var staticAsset=STATIC.some(function(path){return new URL(path,scope).href===r.url;});
  if(!isNav&&!staticAsset)return;
  // Sounds, fonts and images are the same for a whole release, so serve them straight from the cache: no waiting on the network.

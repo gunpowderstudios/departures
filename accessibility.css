@@ -1,0 +1,16 @@
+/* Optional accessible typography; the green LED default is unchanged. */
+html.readable-text{--dm-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--dm-min:16px;--dm-body:18px;--dm-track:0;--dm-track-head:0;--dm-word:0}
+html.readable-text body,html.readable-text body *{font-family:var(--dm-font)!important;letter-spacing:normal!important;word-spacing:normal!important;text-shadow:none!important}
+html.readable-text body .clock,html.readable-text body .clock *,html.readable-text body #clock,html.readable-text body #clock *,html.readable-text body #seconds{font-family:var(--dm-font)!important;font-variant-numeric:tabular-nums}
+html.readable-text body button,html.readable-text body input,html.readable-text body select{font-size:max(16px,1em)}
+html.readable-text body .service-row td .calling,html.readable-text body #board .calling-ticker{font-size:16px!important}
+html.readable-text body .map-station text{font-family:var(--dm-font)!important;font-size:15px;font-weight:600}
+html.readable-text body .brand-title,html.readable-text body h1,html.readable-text body h2,html.readable-text body th{font-weight:600!important}
+html.readable-text body .notice,html.readable-text body #warning{font-size:16px;line-height:1.5}
+html.readable-text body #board .train-toggle{line-height:1.35}
+html.readable-text body .muted,html.readable-text body .operator{opacity:1}
+html.readable-text body .about-link a{color:var(--ink,#8bff54)}
+/* A focus ring remains visible for keyboard users. */
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+html.readable-text body .brand,html.readable-text body .brand *,html.readable-text body .mobile-thanks,html.readable-text body .mobile-thanks *{font-family:var(--dm-font)!important;text-shadow:none!important}

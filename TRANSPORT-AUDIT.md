@@ -1,0 +1,45 @@
+# Transport reliability audit — 23 December 2026
+
+Baseline: v1.14.2 (9fbf328). This pass preserves the existing static site, dot-matrix UI, sound, location and trip-planner work. It is a targeted reliability pass, not a rewrite.
+
+## Findings and changes in v1.14.3
+
+- Shared links for UK boards were applied only if the recipient had previously selected Great Britain. Board URLs now select the network explicitly, support the existing international station adapters, and clear unrelated saved destinations/routes. Explicit network changes clear the old link. Automatic-follow reloads use history state to distinguish a locally generated URL from an externally opened link.
+- Regional bus links use the public rail station as a reproducible search anchor; London combined-bus links now reopen nearby routes around that station rather than silently sharing just one route. This is an approximation of the original view, not a private GPS position or an exact snapshot of every local stop. Exact individual route links retain stop IDs.
+- Nearby map lookup previously launched proxy, direct Overpass and a mirror even though the shared request engine already retries the direct feed. It now requests the primary through the engine and delays the mirror unless needed. Late responses from abandoned searches do not repopulate a cleared regional area.
+- Cached departures could run through the normal live success path. Offline results now disable the live countdown and audio, retain the cached update timestamp and show a saved-data warning. Invalid numeric forecasts and invalid vehicle coordinates are rejected at the data boundary.
+- Shell cache and engine asset version aligned with the page release.
+- Existing regression coverage extended and a CI workflow added to run it on changes.
+
+## Follow-up — v1.15.8
+
+- Clear text option uses conventional typography sitewide without changing the retro default. System reduced-motion users and clear-text users bypass the character typing animation. Table headers have column semantics; focused calling-point controls are restored on a refresh, and keyboard Tab stays inside an open dialog.
+- Rate-limit responses are checked before JSON parsing, so an HTML 429 response cannot trigger a direct-provider retry. Retry-After seconds and dates are handled conservatively.
+- Limited and timetable-only boards identify unavailable live predictions immediately. An offline or stale board retains its last-update context and stops showing live countdowns. ETA-only international predictions no longer imply on-time performance without a confirmed timetable.
+- Ireland: Irish Rail provides public XML station and departure operations (https://api.irishrail.ie/realtime/index.htm). Before connecting it, verify terms, browser cross-origin access or a deployed proxy route, and the distinction between scheduled-only and real-time records. Ireland and unconnected European regions still use the mapped-stop fallback; no claims of live coverage are made.
+- Existing automated transport tests pass; device accessibility and live-feed verification remain open.
+
+## Remaining priorities
+
+| Priority | Existing behaviour | Next engineering task |
+| --- | --- | --- |
+| P0 | TfL supplies London forecasts; BODS supplies vehicle positions outside London in England. | Obtain licensed stop-level timetable and real-time predictions for regional buses. NaPTAN stop IDs and GTFS/SIRI ET mappings are needed. Positions alone cannot establish arrival or calling times. |
+| P0 | Regional map stops use Overpass; lookup may be unavailable; optional NextBuses requires enabled Worker secrets. | Add a cached authoritative stop index for GB and verify NextBuses availability and terms before enabling it. Never invent an arrival time. |
+| P1 | Native UK trains, TfL, international adapters, and mapped/position-only boards have separate paths. | Gradually adopt one service schema and shared renderer while retaining source-specific status and columns. |
+| P1 | Worker caches responses; browser cache coalesces discovery calls; live boards and planner use separate request paths. | Instrument request counts in tests, add bounded concurrency and TTL policies to timetable and prediction fetches, and assess edge rate limits. CORS is not authentication. Do not enable paid quotas without approval. |
+| P1 | Explicit supported-network adapters exist; some locations only have map/GTFS fallback. | Add additional regions one at a time with provider licensing, fixtures and time-zone checks. There is no verified universal live feed today. |
+| P2 | UK journey planning and region-specific fallback links. | Test journeys with multi-mode transfers and local stop identifiers; make provider limits apparent. |
+| P2 | PWA shell and auto-updates. | Test a real old iPad (installed and browser), sleep/wake, intermittent network and update while following. |
+
+## Acceptance checklist
+
+Run `node tests/transport.cjs` from the repository root. CI runs the same fixture checks and parses the core scripts. These tests use local sample data, not live services. Manually test each location before claiming live coverage:
+
+- Norwood Junction / Crystal Palace: rail forecasts, route 410 in both directions, combined nearby buses, individual route links, offline reload, full-screen controls.
+- Brighton, Birmingham, Manchester: named nearby stops, feeds distinguish vehicle positions from stop predictions, regional links in a clean browser.
+- Edinburgh and rural Britain: correct nearby railway and bus-stop discovery; no England-only BODS positions represented as live Scottish services.
+- Belgium, Berlin, Switzerland, Norway, Hong Kong: open a shared link from a previously selected UK network and vice versa; verify local clocks, service direction and mode filters.
+- Unsupported region: mapped stops or imported schedules clearly labelled; no false live predictions.
+- Tablet and phone: verify install, follow-location reload, manual network changes, sound quiet hours, offline indicators, and automatic updates.
+
+Worker deployment is separate from GitHub Pages. No Worker configuration or feed credentials changed in this pass. Live API checks and physical device tests remain outstanding.
