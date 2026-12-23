@@ -19,6 +19,7 @@ Live departure boards and a journey planner in a 1980s dot-matrix style. Live at
 | `map.html`, `rail-map.js` | Railway map. Data in `map-*.json`. |
 | `about.html`, `make-your-own/index.html`, `led.html` | Content pages. `make-your-own/` uses `<base href="../">`. `tablet.html` only redirects to it. |
 | `thermos.js` | Saved trips. Older code and storage keys still say "thermos"; users see "Saved trips". |
+| `theme.js` | The **Theme** setting (`html[data-theme]`, stored as `tt-theme`), on every page. Also swaps the dot-matrix font for themes that have their own. |
 | `display.js` | Display (full-screen) mode and the cog menu. |
 | `sw.js` | Service worker: `CACHE` name plus `STATIC` list of cached files. |
 | `dotmatrix.css` | Dot-matrix font settings and minimum text sizes (`--dm-*` variables). |
@@ -48,11 +49,13 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 - **Plain Node scripts:** `node tests/transport.cjs`, `node tests/rail-map.cjs` and `node tests/map-gestures.cjs`. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
 - **Browser smoke test:** `node tests/ui-smoke.cjs`. It covers every page at 7 widths and checks:
   - no script errors and no sideways scroll;
-  - only `retro-led-tight.ttf` is loaded;
+  - only the theme's own font is loaded (`retro-led-tight.ttf`, or `doto-400.ttf` and `doto-400-mixed.ttf` in theme 2);
   - the live board header stays on one row;
   - the Departures button sits beside the title;
   - buttons are 44px or 30px tall;
   - page titles are 30px.
+
+  It checks theme 1; run `THEME=2 node tests/ui-smoke.cjs` for theme 2. `WIDTHS=360,390` limits the widths, so runs can go side by side.
 
   It needs Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
 
@@ -76,9 +79,11 @@ The yellow typing flash on new departures stays.
 
 **Font**
 
-- There's one dot-matrix font: `retro-led-tight.ttf`, used under the names "Trainspot LED", "LED" and "Matrix". Don't add another font file.
+- There's one dot-matrix font: `retro-led-tight.ttf`, used under the names "Trainspot LED", "LED" and "Matrix". Don't add another font file, except for a theme.
+- Theme 2 uses Doto 400 (`doto-400.ttf`, licence in `doto-OFL.txt`) instead. Our copy is modified so lowercase letters draw as capitals and the colon is plain dots rather than two crosses, like the default font, and the space is half width; a fresh download from Google Fonts won't do that. `theme.js` points the same three names at it, so write CSS with those names as usual.
+- In theme 2, board information (statuses, calling points, operators, station name, the "Next Train" label) is in upper and lower case, using `doto-400-mixed.ttf` as "Doto Mixed" (end of `ui.css`). Destinations, the time to the next train, buttons, headings and other labels stay in capitals.
 - It has one weight. Always use `font-weight:400` and `font-synthesis:none`, because a faked bold smears the dots.
-- Letter spacing: `.05em` for headlines and `.08em` for other dot-matrix text (as in `dotmatrix.css`).
+- Letter spacing: `.05em` for headlines and `.08em` for other dot-matrix text (as in `dotmatrix.css`). Theme 2 uses normal spacing (end of `ui.css`).
 
 **Headlines** (in `ui.css`)
 
