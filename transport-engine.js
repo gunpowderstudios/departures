@@ -84,5 +84,16 @@ function vehicles(list,origin,stops,distance,now){
  });
  return out.sort(function(a,b){return a.d-b.d;});
 }
-root.TTTransport={read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
+// A selected station owns its entire transport context. No previous area's stop IDs can leak.
+function stationContext(code,name,point,result){
+ var c={station:code,destination:'',railFavourites:[{code:code,name:name||code}],regionalPoint:null,busRoute:'',busRoutes:[],busStops:{},busStopIds:{},stopLetters:{},stopNames:{},transit:{}};
+ if(coordinates(point))c.regionalPoint={lat:point.lat,lon:point.lon,label:name||code};
+ if(!result)return c;
+ c.transit=result.transit||{};
+ (result.rail||[]).forEach(function(r){if(r.code!==code&&c.railFavourites.length<5)c.railFavourites.push({code:r.code,name:r.name});});
+ (result.bus||[]).forEach(function(b){if(!b.route||c.busRoutes.indexOf(b.route)>=0)return;c.busRoutes.push(b.route);c.busStops[b.route]=b.name;c.busStopIds[b.route]=(b.ids||[]).slice();Object.keys(b.letters||{}).forEach(function(id){c.stopLetters[id]=b.letters[id];});Object.keys(b.names||{}).forEach(function(id){c.stopNames[id]=b.names[id];});});
+ c.busRoute=c.busRoutes.filter(function(r){return r!=='tram';})[0]||c.busRoutes[0]||'';
+ return c;
+}
+root.TTTransport={stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
 })(window);

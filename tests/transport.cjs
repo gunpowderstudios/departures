@@ -72,3 +72,11 @@ console.log('Transport regression tests passed.');
 const place=(name,country,countrycode,coordinates)=>({properties:{name,country,countrycode},geometry:{coordinates}});
 assert.deepEqual(engine.places({features:[place('Cork','Ireland','IE',[-8.4756,51.8985]),place('Cork','Ireland','IE',[-8.4756,51.8985]),place('Cork','Canada','CA',[-63,45]),place('Invalid','Ireland','IE',[null,53])]}).map(p=>[p.label,p.country]),[['Cork, Ireland','IE'],['Cork, Canada','CA']]);
 assert.deepEqual(engine.places(null),[]);
+
+// Map navigation replaces every location-specific transport field before any new lookup.
+const edb=engine.stationContext('EDB','Edinburgh',{lat:55.951902,lon:-3.19042},{rail:[{code:'HYM',name:'Haymarket'}],bus:[{route:'100',name:'Edinburgh stop',ids:['EDB1'],letters:{EDB1:'A'},names:{EDB1:'Edinburgh stop'}}],transit:{Trams:[{sid:'OLD'}]}});
+const ox=engine.stationContext('OXF','Oxford',{lat:51.753549,lon:-1.270037});
+const switched={...edb,...ox};assert.equal(switched.station,'OXF');assert.equal(switched.regionalPoint.label,'Oxford');assert.deepEqual(switched.busRoutes,[]);assert.deepEqual(switched.busStops,{});assert.deepEqual(switched.busStopIds,{});assert.deepEqual(switched.stopLetters,{});assert.deepEqual(switched.stopNames,{});assert.deepEqual(switched.transit,{});assert.deepEqual(switched.railFavourites,[{code:'OXF',name:'Oxford'}]);
+const loaded=engine.stationContext('OXF','Oxford',{lat:51.753549,lon:-1.270037},{rail:[{code:'OXF',name:'Oxford'},{code:'DID',name:'Didcot Parkway'}],bus:[],transit:{}});assert.equal(loaded.regionalPoint.lon,-1.270037);assert.equal(loaded.busRoute,'');assert.deepEqual(loaded.railFavourites.map(r=>r.code),['OXF','DID']);
+const london=engine.stationContext('VIC','London Victoria',{lat:51.495,lon:-0.145},{bus:[{route:'tram',name:'Tram',ids:[]},{route:'24',name:'Victoria',ids:['VIC1']}]});assert.equal(london.busRoute,'24');assert.deepEqual(london.busStopIds['24'],['VIC1']);
+console.log('Map location context checks passed.');

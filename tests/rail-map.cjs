@@ -18,3 +18,5 @@ for(const ni of h.northernIreland){const [x,y]=m.projectCountry(onlyUK[0],true).
 for(const region of ['uk','europe']){const shape=m.regionShape(countries,region),proj=m.projectCountry(shape,true),hubs=region==='uk'?h.stations.concat(h.northernIreland,h.ireland):h.europe;assert.ok(shape.polygons.length>1);for(const hub of hubs){const [x,y]=proj.project(hub.lon,hub.lat);assert.ok(x>=0&&x<=760&&y>=0&&y<=740,hub.name);assert.ok(m.stationURL(hub).startsWith('./?'));}}
 assert.match(m.stationURL(h.ireland[0]), /mapPlace=IE-DUBLIN/);
 assert.match(m.stationURL(h.europe.find(s=>s.network==='berlin')), /network=berlin&station=900003201/);
+
+require('./map-gestures.cjs');

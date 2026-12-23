@@ -826,7 +826,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh times ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.6</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.7</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -838,7 +838,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.6</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.7</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -879,7 +879,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London transport</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locMore" type="button">More options</button><button id="locReset" type="button">Restore defaults</button><button id="saveLocalHome" style="display:none" type="button">Save as Home</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions"><button id="locCancel" type="button">Done</button></div></div></div></div>
 <div class="overlay" id="thermosOverlay" role="dialog" aria-modal="true" aria-labelledby="thermosTitle"><div class="settings"><h2 id="thermosTitle">SAVED TRIPS</h2><p>Your saved trips, with the next journeys live. Saved on this device only.</p><div id="thermosBody"></div><div class="actions"><button id="thermosClose" type="button">Done</button></div></div></div>
 <script src="feeds.js?v=1.1.0"></script>
-<script src="transport-engine.js?v=1.14.5"></script>
+<script src="transport-engine.js?v=1.14.6"></script>
 <script src="global-board.js?v=1.14.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.9"></script>
@@ -2094,7 +2094,7 @@ function drawTabs(){
   }
   makeTab(k,function(){picked=k;pickedStop='';drawTabs();},picked===k);
  });
- if(foreign)makeTab('Saved board',mainBoard,false);
+ // The home logo and location control return to the normal board; no extra transport tab.
  strip.parentNode.classList.toggle('wide-nav',!!strip.querySelector('.autoTab')||nativeTram);
  strip.classList.toggle('has-extra',!!strip.querySelector('.autoTab')||nativeTram);
  ['trainTab','busTab','tramTab'].forEach(function(id,i){
@@ -2319,6 +2319,22 @@ function londonModes(lat,lon,done){
  window.addEventListener('online',resume);
 })();
 
+function applyStationContext(next){Object.keys(next).forEach(function(k){config[k]=next[k];});}
+function refreshSharedStation(st,wantBuses){
+ var code=st.crsCode,name=st.stationName,point={lat:Number(st.lat),lon:Number(st.long)},generation=locToken;
+ if(st.lat==null||st.long==null||!isFinite(point.lat)||!isFinite(point.lon)){sharedRegionalPending=false;warning('Station location unavailable.');return;}
+ stationName=name;applyStationContext(TTTransport.stationContext(code,name,point));busFilter='';save();
+ if(wantBuses)picked='Buses';
+ findMapStops(config.regionalPoint);makeQuick();header();
+ nearbyGB(point.lat,point.lon,function(result){
+  sharedRegionalPending=false;
+  if(generation!==locToken||travelActive||foreign||network!=='gb'||config.station!==code||mode!=='train')return;
+  var showingBuses=picked==='Buses';
+  applyStationContext(TTTransport.stationContext(code,name,point,result));busFilter='';save();
+  if(showingBuses&&config.busRoutes.some(function(r){return r!=='tram';})){clearExtra();mode='bus';reset();}
+  else{makeQuick();header();}
+ });
+}
 /* Apply explicit shared boards after normal preferences have loaded. */
 var sharedApplied=!!shared||!!mapPlace,sharedRegionalPending=!!(shared&&shared.regional),mapPlacePending=!!mapPlace;
 if(shared){
@@ -2327,7 +2343,7 @@ if(shared){
   config.station=shared.station;
   config.railFavourites=[{code:shared.station,name:shared.name||shared.station}].concat(config.railFavourites.filter(function(x){return x.code!==shared.station;})).slice(0,5);
   mode='train';
-  if(network==='gb'){config.regionalPoint=null;config.busRoutes=[];config.busRoute='';config.transit={};config.busStops={};config.busStopIds={};config.stopLetters={};config.stopNames={};config.railFavourites=[{code:shared.station,name:shared.name||shared.station}];}
+  if(network==='gb'){applyStationContext(TTTransport.stationContext(shared.station,shared.name));}
  }else if(shared.bus){
   config.busRoute=shared.bus;config.busRoutes=[shared.bus];config.regionalPoint=null;config.transit={};busFilter=shared.bus;
   config.busStops={};config.busStopIds={};config.stopNames={};config.stopLetters={};
@@ -2379,21 +2395,18 @@ if(mapPlace){
   findMapStops({lat:p.lat,lon:p.lon,label:p.name,country:p.country,mapCode:p.code},true);
   connection('Mapped stops only','');put('provider','OpenStreetMap');$('provider').href='https://www.openstreetmap.org/copyright';
  });
-}else{reset();if(shared&&shared.station&&network==='gb'&&!shared.regional){
- locRequest('stations.json',function(err,data){var st=!err&&Array.isArray(data)&&data.find(function(x){return x.crsCode===shared.station;});if(st&&!travelActive&&config.station===shared.station&&mode==='train'){config.railFavourites[0].name=st.stationName;stationName=st.stationName;refreshFixedModes(st.lat,st.long);}});
-}}
-if(sharedRegionalPending){
- locRequest('stations.json',function(err,data){
-  var st=!err&&Array.isArray(data)&&data.find(function(x){return x.crsCode===shared.station;});
-  if(!st||st.lat==null||st.long==null||!isFinite(Number(st.lat))||!isFinite(Number(st.long))){sharedRegionalPending=false;warning('Shared bus location unavailable.');return;}
-  // Rebuild nearby transport around the public station, never a previous user's location.
-  nearbyGB(Number(st.lat),Number(st.long),function(r){
-   if(!sharedRegionalPending||travelActive||config.station!==shared.station||mode!=='train'){sharedRegionalPending=false;return;}
-   sharedRegionalPending=false;
-   if(r.bus.some(function(b){return b.route!=='tram';})){config.busRoutes=r.bus.map(function(b){return b.route;});config.busRoute=config.busRoutes[0];config.busStops={};config.busStopIds={};config.stopLetters={};config.stopNames={};r.bus.forEach(function(b){config.busStops[b.route]=b.name;config.busStopIds[b.route]=b.ids;Object.keys(b.letters||{}).forEach(function(id){config.stopLetters[id]=b.letters[id];config.stopNames[id]=b.names[id];});});config.transit=r.transit||{};mode='bus';busFilter='';reset();return;}
-   config.regionalPoint={lat:Number(st.lat),lon:Number(st.long),label:st.stationName};mapped={};picked='Buses';drawTabs();findMapStops(config.regionalPoint);
+}else{
+ reset();
+ if(shared&&shared.station&&network==='gb'){
+  var generation=locToken;
+  locRequest('stations.json',function(err,data){
+   if(generation!==locToken||travelActive||foreign||config.station!==shared.station||mode!=='train'){sharedRegionalPending=false;return;}
+   var st=!err&&Array.isArray(data)&&data.find(function(x){return x.crsCode===shared.station;});
+   if(!st){sharedRegionalPending=false;warning('Station location unavailable. Nearby connections cannot be shown.');return;}
+   stationData=data;
+   refreshSharedStation(st,!!shared.regional);
   });
- });
+ }
 }
 setInterval(function(){if(!sharedRegionalPending&&!mapPlacePending)syncBoardURL();},1000);if(network==='gb'&&!sharedApplied&&!travelDefault&&config.regionalPoint)findMapStops(config.regionalPoint);if(misplacedPostcode){save();showLocation(false,misplacedPostcode);}else if(!sharedApplied&&network==='gb'&&!returningUser){showLocation(true);}else if(!sharedApplied&&network!=='localfeed'&&travelDefault&&navigator.geolocation){startupFix=true;toggleTravel();}else if(!sharedApplied&&!homeFallback()&&!returningUser){showLocation(true);}
 })();
