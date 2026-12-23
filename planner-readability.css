@@ -1,0 +1,84 @@
+/* Readable forms and journey results. The live departure boards keep their LED font. */
+html body.trip-page,html body.trip-page *,html body #locationOverlay,html body #locationOverlay *{
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;
+ letter-spacing:normal!important;word-spacing:normal!important;text-shadow:none!important;
+ font-synthesis:weight style; text-transform:none!important;
+}
+html body.trip-page{font-size:18px;line-height:1.5;color:#e0f2dc}
+html body.trip-page .brand,html body.trip-page .brand *{
+ font-family:"Trainspot LED","Courier New",monospace!important;letter-spacing:.025em!important;color:#80ff48!important;
+}
+html body.trip-page .brand small{font-size:14px!important;line-height:1.25}
+html body.trip-page .brand{font-size:19px!important}
+html body.trip-page h1{font-size:34px;line-height:1.15;font-weight:700;color:#80ff48;margin:26px 0 10px}
+html body.trip-page h2{font-size:22px;line-height:1.3;font-weight:700;color:#b6ff95}
+html body.trip-page p,html body.trip-page .hint,html body.trip-page .small,html body.trip-page .muted{line-height:1.5}
+html body.trip-page .intro,html body.trip-page .hint,html body.trip-page .small,html body.trip-page .muted{color:#bed2b9}
+html body.trip-page .hint,html body.trip-page .small,html body.trip-page .example,html body.trip-page .route-line,html body.trip-page .connection,html body.trip-page footer{font-size:16px}
+html body.trip-page label{font-size:17px;font-weight:600;color:#c6f9b2;margin-bottom:6px}
+html body.trip-page button,html body.trip-page input,html body.trip-page select{font-size:18px!important;line-height:1.25;min-height:48px}
+html body.trip-page input,html body.trip-page select{color:#e0f2dc;background:#080e0b;border-color:#57795a}
+html body.trip-page input::placeholder,html body #locationOverlay input::placeholder{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;opacity:.85}
+html body.trip-page input::placeholder{color:#9eafa0}
+html body.trip-page .primary,html body.trip-page .transport-picker button[aria-pressed=true],html body.trip-page .guide-start,html body.trip-page .guide-btn:not(.guide-stop){color:#071007!important;font-weight:700}
+html body.trip-page .transport-picker{gap:8px}
+html body.trip-page .transport-picker button{flex:1 1 auto;min-width:0}
+html body.trip-page .panel,html body.trip-page .journey{padding:20px;border-color:#385b3b}
+html body.trip-page .back{font-size:16px;font-weight:600}
+html body.trip-page .suggest button{font-size:17px!important;min-height:48px}
+html body.trip-page .suggest .sg-tag{font-size:13px}
+html body.trip-page .summary{gap:8px 18px;align-items:baseline}
+html body.trip-page .times{font-family:"Trainspot LED","Courier New",monospace!important;color:#80ff48;font-size:32px;line-height:1.2;letter-spacing:.02em!important;white-space:nowrap}
+html body.trip-page .tripmeta{font-size:17px;font-weight:600;color:#c6f9b2}
+html body.trip-page .tripmeta.cancel{color:#ff9f96}
+html body.trip-page .leg{line-height:1.5}
+html body.trip-page .leg h3{font-weight:700;font-size:19px;line-height:1.35;color:#b6ff95}
+html body.trip-page .leg p{font-size:17px;line-height:1.45}
+html body.trip-page .leg p.small{font-size:16px}
+html body.trip-page .transfer{font-size:17px;font-weight:600}
+html body.trip-page .best-tag{font-size:16px!important;font-weight:700!important;line-height:1.25}
+html body.trip-page .guide-start{font-size:18px!important;min-height:48px;margin:12px 0}
+html body.trip-page .guide-btn{font-size:18px!important;font-weight:700!important}
+html body.trip-page .guide-title{font-size:27px!important;font-weight:700!important}
+html body.trip-page .guide-count,html body.trip-page .guide-alert,html body.trip-page .guide-next{font-size:16px!important}
+html body.trip-page .guide-sub,html body.trip-page .guide-info{font-size:18px}
+@media(min-width:820px){
+ html body.trip-page .journey .leg{grid-template-columns:minmax(0,1fr) auto;column-gap:18px;row-gap:5px}
+ html body.trip-page .journey .leg h3{grid-column:1;grid-row:auto;margin:0 0 2px}
+ html body.trip-page .journey .leg p{grid-column:1}
+ html body.trip-page .journey .leg p.dur{grid-column:2;grid-row:1}
+}
+@media(max-width:620px){
+ html body.trip-page .panel,html body.trip-page .journey{padding:14px}
+ html body.trip-page h1{font-size:28px}
+ html body.trip-page .brand{font-size:16px!important}
+ html body.trip-page .brand small{font-size:12px!important}
+ html body.trip-page .transport-picker button{flex:1 1 44%;font-size:17px!important}
+ html body.trip-page .times{font-size:27px}
+ html body.trip-page .options .field{flex:1 1 130px;min-width:0}
+ html body.trip-page .guide-row{flex-wrap:wrap}
+ html body.trip-page .guide-btn{min-width:0}
+}
+
+/* The location picker uses the same readable treatment, including on old tablets. */
+html body #locationOverlay .settings{max-width:600px;width:100%;padding:24px;font-size:18px;line-height:1.5}
+html body #locationOverlay h2{font-size:26px;line-height:1.2;font-weight:700;color:var(--ink);margin:0 0 18px}
+html body #locationOverlay h3{font-size:19px;font-weight:700;line-height:1.3}
+html body #locationOverlay label{font-size:17px;font-weight:600;line-height:1.3;color:var(--white);margin-top:16px}
+html body #locationOverlay p,html body #locationOverlay li,html body #locationOverlay .loc-status,html body #locationOverlay .loc-credit{font-size:16px!important;line-height:1.5}
+html body #locationOverlay input,html body #locationOverlay select,html body #locationOverlay button{font-size:17px!important;line-height:1.3;min-height:48px}
+html body #locationOverlay input,html body #locationOverlay select{border-color:var(--muted)}
+html body #locationOverlay button{font-weight:600;white-space:normal}
+html body #locationOverlay .location-modes strong{font-size:19px;font-weight:700;line-height:1.3}
+html body #locationOverlay .location-modes span{font-size:16px;line-height:1.45}
+html body #locationOverlay .location-modes button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+html body #locationOverlay .privacy summary,html body #locationOverlay #mapFinder summary{font-size:16px;line-height:1.4;font-weight:600}
+html body #locationOverlay #travelState{margin:10px 0 14px}
+html body #locationOverlay #locCancel{min-width:100px}
+html body.retro #locationOverlay .settings{color:#e1f5df}
+html body.retro #locationOverlay label,html body.retro #locationOverlay input,html body.retro #locationOverlay select{color:#e1f5df}
+@media(max-width:620px){
+ html body #locationOverlay .settings{padding:18px}
+ html body #locationOverlay h2{font-size:24px}
+ html body #locationOverlay .actions button{flex:1 1 auto}
+}
