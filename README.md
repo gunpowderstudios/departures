@@ -36,6 +36,10 @@ If location is blocked or unavailable, search by station, stop, town or postcode
 
 The board marks timetable-only platforms as "Plan", does not label unknown forecasts as on time, and flags stale or impaired data. The countdown only uses confirmed forecasts. Always check National Rail or your operator before travelling.
 
+## Experimental railway map
+
+Open **Map** to explore a green dot-matrix country outline. It uses local Natural Earth / World Atlas 1:110m boundary data (generalised public-domain geography). The initial clickable hubs and schematic corridor links cover Great Britain; the other country outlines are previews, not live coverage. Station names and CRS coordinates come from `stations.json`. The map makes no live requests itself, and device location, if allowed, is used locally to select the country. Run `node tests/rail-map.cjs` to check geometry and station links.
+
 ## Use it as a display
 
 Open the site in Safari on an iPad and use Share → Add to Home Screen. The cog opens display mode (full screen, keeps the screen awake, dims at night). On an iPad, set Auto-Lock to Never in Settings → Display & Brightness if available. Press `F` on a keyboard to toggle full screen.
