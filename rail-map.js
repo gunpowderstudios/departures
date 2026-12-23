@@ -21,7 +21,7 @@ function arrangeLabels(nodes,min,max,gap){nodes.sort(function(a,b){return a.y-b.
 function stationURL(s){if(s.mapped||s.operator)return './?mapPlace='+encodeURIComponent(s.code);return './?'+(s.network?'network='+encodeURIComponent(s.network)+'&':'')+'station='+encodeURIComponent(s.code)+'&n='+encodeURIComponent(s.name);}
 function regionShape(countries,region){var ids=region==='europe'?['826','372','578','250','752','616','040','348','642','440','428','233','276','100','300','008','191','756','442','056','528','620','724','380','208','705','246','703','203','070','807','688','499']:['826','372'];return {id:region,polygons:countries.filter(function(c){return ids.indexOf(c.id)>=0;}).reduce(function(a,c){return a.concat(c.polygons.filter(function(p){return region!=='europe'||p[0].every(function(v){return v[0]>=-25&&v[0]<=33&&v[1]>=34&&v[1]<=72;});}));},[])};}
 var api={decode:decode,countryAt:countryAt,projectCountry:projectCountry,arrangeLabels:arrangeLabels,stationURL:stationURL,regionShape:regionShape};if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}root.TTRailMap=api;
-var doc=root.document,$=function(s){return doc.getElementById(s);},svg=$('map'),countries=[],data=null,current=null,query={},region='uk';
+var doc=root.document,$=function(s){return doc.getElementById(s);},svg=$('map'),countries=[],data=null,current=null,query={},region='uk',cluster=null;
 try{new URLSearchParams(root.location.search).forEach(function(v,k){query[k]=v;});}catch(e){}
 function make(tag,attrs,host){var el=doc.createElementNS(NS,tag);Object.keys(attrs||{}).forEach(function(k){el.setAttribute(k,attrs[k]);});(host||svg).appendChild(el);return el;}
 function get(url,done){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onload=function(){try{if(x.status!==200)throw Error();done(null,JSON.parse(x.responseText));}catch(e){done('Could not load '+url);}};x.onerror=x.ontimeout=function(){done('Could not load '+url);};x.send();}
@@ -32,28 +32,52 @@ function drawLand(country,proj){
  make('path',{d:path,fill:'none',stroke:'#2b5731','stroke-width':3.7,'stroke-linecap':'round'});
 }
 function hubs(all){return region==='europe'?data.europe:data.stations.concat(all?data.terminals:[],data.northernIreland||[],data.ireland||[]);}
-function drawHubs(proj){
- var nodes=hubs(false).map(function(s){var p=proj.project(s.lon,s.lat);return {s:s,x:p[0],y:p[1],side:p[0]<380?'left':'right'};}),by={};nodes.forEach(function(n){by[n.s.code]=n;});
- (region==='uk'?data.corridors:[]).forEach(function(c){var p=c.map(function(code){return by[code];}).filter(Boolean);if(p.length>1)make('polyline',{points:p.map(function(n){return n.x.toFixed(1)+','+n.y.toFixed(1);}).join(' '),fill:'none',stroke:'#5bbb3e','stroke-width':3,'stroke-dasharray':'0.1 7','stroke-linecap':'round','stroke-linejoin':'round'});});
- ['left','right'].forEach(function(side){var group=nodes.filter(function(n){return n.side===side;});arrangeLabels(group,22,715,23);group.forEach(function(n){
+function drawNode(n,side,onOpen,label){
   var anchor=side==='left'?23:737,edge=side==='left'?176:584,leader=side==='left'?n.x-7:n.x+7;
-  var a=make('a',{'class':'map-station'+(n.s.mapped?' operator':''),'aria-label':(n.s.mapped?'Open nearby mapped transport at ':'Open departures at ')+n.s.name,tabindex:'0'});a.setAttributeNS(XLINK,'xlink:href',stationURL(n.s));a.setAttribute('href',stationURL(n.s));
+  var a=make('a',{'class':'map-station'+(n.s.mapped?' operator':''),'aria-label':label||((n.s.mapped?'Open nearby mapped transport at ':'Open departures at ')+n.s.name),tabindex:'0'});a.setAttributeNS(XLINK,'xlink:href',stationURL(n.s));a.setAttribute('href',stationURL(n.s));
+  if(onOpen)a.addEventListener('click',function(e){if(e.defaultPrevented)return;e.preventDefault();onOpen(n);});
   var title=make('title',{},a);title.textContent=n.s.name;
   make('path',{d:'M'+leader+' '+n.y+' L'+edge+' '+n.labelY,fill:'none',stroke:'#396b3b','stroke-width':'1.3'},a);
-  make('circle',{cx:n.x,cy:n.y,r:8,fill:'#0c1d0e',stroke:n.s.mapped?'#59864a':'#85ff50','stroke-width':'1.8'},a);
+  make('circle',{cx:n.x,cy:n.y,r:onOpen?10:8,fill:'#0c1d0e',stroke:n.s.mapped?'#59864a':'#85ff50','stroke-width':onOpen?2.6:1.8},a);
   make('circle',{cx:n.x,cy:n.y,r:4.8,fill:'#a0ff72','class':'core'},a);
   make('circle',{cx:n.x,cy:n.y,r:15,fill:'transparent','class':'hit'},a);
   var t=make('text',{x:anchor,y:n.labelY+5,'text-anchor':side==='left'?'start':'end'},a);t.textContent=n.s.label;
   make('rect',{x:side==='left'?15:584,y:n.labelY-13,width:161,height:25,fill:'transparent'},a);
+}
+function drawHubs(proj){
+ var nodes=hubs(false).map(function(s){var p=proj.project(s.lon,s.lat);return {s:s,x:p[0],y:p[1],side:p[0]<380?'left':'right'};}),by={};nodes.forEach(function(n){by[n.s.code]=n;});
+ (region==='uk'?data.corridors:[]).forEach(function(c){var p=c.map(function(code){return by[code];}).filter(Boolean);if(p.length>1)make('polyline',{points:p.map(function(n){return n.x.toFixed(1)+','+n.y.toFixed(1);}).join(' '),fill:'none',stroke:'#5bbb3e','stroke-width':3,'stroke-dasharray':'0.1 7','stroke-linecap':'round','stroke-linejoin':'round'});});
+ ['left','right'].forEach(function(side){var group=nodes.filter(function(n){return n.side===side;});arrangeLabels(group,22,715,23);group.forEach(function(n){
+  var cl=data.clusters&&data.clusters[n.s.code];
+  drawNode(n,side,cl?function(){openCluster(n.s.code,n);}:null,cl?'Show '+cl.label+' stations':null);
  });});
 }
+// Tap a main city (London, Manchester…) to zoom in and see its other mainline stations.
+function clusterNodes(cl){
+ var st=cl.stations,la=st.map(function(x){return x.lat;}),lo=st.map(function(x){return x.lon;}),mid=(Math.min.apply(0,la)+Math.max.apply(0,la))/2,cx=(Math.min.apply(0,lo)+Math.max.apply(0,lo))/2,cos=Math.cos(mid*Math.PI/180);
+ var spanX=Math.max(.02,(Math.max.apply(0,lo)-Math.min.apply(0,lo))*cos),spanY=Math.max(.02,Math.max.apply(0,la)-Math.min.apply(0,la)),scale=Math.min(270/spanX,640/spanY);
+ return st.map(function(x){var s={code:x.code,name:x.name,label:x.name.replace(/^London /,'').replace(' International',''),lat:x.lat,lon:x.lon};return {s:s,x:380+(x.lon-cx)*cos*scale,y:370-(x.lat-mid)*scale};});
+}
+function drawCluster(code){
+ var cl=data.clusters[code],nodes=clusterNodes(cl);nodes.forEach(function(n){n.side=n.x<380?'left':'right';});
+ ['left','right'].forEach(function(side){var group=nodes.filter(function(n){return n.side===side;});arrangeLabels(group,22,715,23);group.forEach(function(n){drawNode(n,side,null);});});
+ return cl;
+}
+function openCluster(code,n){
+ var from={x:view.x,y:view.y,w:view.w},w=152,to={x:Math.max(0,Math.min(760-w,n.x-w/2)),y:Math.max(0,Math.min(740-w*740/760,n.y-w*740/760/2)),w:w},t0=Date.now(),dur=380;
+ function step(){var k=Math.min(1,(Date.now()-t0)/dur);k=k*k*(3-2*k);view.w=from.w+(to.w-from.w)*k;view.x=from.x+(to.x-from.x)*k;view.y=from.y+(to.y-from.y)*k;updateView();if(k<1)root.requestAnimationFrame?root.requestAnimationFrame(step):setTimeout(step,16);else finish();}
+ function finish(){cluster=code;while(svg.firstChild)svg.removeChild(svg.firstChild);var cl=drawCluster(code);resetView();$('clusterBack').hidden=false;$('filter').value='';stationList();setStatus(cl.title+'. Select a station to open its departures.');var f=svg.querySelector('a');if(f&&f.focus)try{f.focus({preventScroll:true});}catch(e){}}
+ step();
+}
+function closeCluster(){if(!cluster)return;show(region);}
 function stationList(){
- var box=$('stationList');box.textContent='';$('filter').hidden=false;$('stationTitle').textContent='Main stations';
- var q=$('filter').value.toLowerCase().trim(),stations=hubs(true).filter(function(s){return !q||[s.name,s.label,s.code].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return a.name.localeCompare(b.name);});
+ var box=$('stationList');box.textContent='';$('filter').hidden=false;$('stationTitle').textContent=cluster?data.clusters[cluster].title:'Main stations';
+ var q=$('filter').value.toLowerCase().trim(),stations=(cluster?data.clusters[cluster].stations:hubs(true)).filter(function(s){return !q||[s.name,s.label,s.code].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return a.name.localeCompare(b.name);});
  stations.forEach(function(s){var a=doc.createElement('a');a.className='station-link';a.href=stationURL(s);a.textContent=s.name;var small=doc.createElement('small');small.textContent=s.mapped?'Mapped stops ›':'Departures ›';a.appendChild(small);box.appendChild(a);});
  if(!stations.length){var p=doc.createElement('p');p.textContent='No matching main stations.';box.appendChild(p);}
 }
 function show(which){
+ cluster=null;$('clusterBack').hidden=true;
  region=which==='europe'?'europe':'uk';current=regionShape(countries,region);
  $('title').textContent=region==='europe'?'Europe · Railway map':'UK & Ireland · Railway map';
  $('ukTab').setAttribute('aria-pressed',String(region==='uk'));$('europeTab').setAttribute('aria-pressed',String(region==='europe'));
@@ -63,7 +87,7 @@ function show(which){
  try{var q=new URLSearchParams();if(region==='europe')q.set('region','europe');if(query.back)q.set('back',query.back);history.replaceState(null,'','map.html'+(q.toString()?'?'+q.toString():''));}catch(e){}
 }
 $('ukTab').onclick=function(){if(data)show('uk');};$('europeTab').onclick=function(){if(data)show('europe');};
-$('filter').oninput=stationList;
+$('filter').oninput=stationList;$('clusterBack').onclick=closeCluster;if(doc.addEventListener)doc.addEventListener('keydown',function(e){if(e.key==='Escape'&&cluster)closeCluster();});
 // Zoom and pan the map without changing the board or intercepting a station tap.
 var view={x:0,y:0,w:760,h:740},points={},gesture=null,blockClickUntil=0,lastTap=0,lastTapPos=null;
 function updateView(){
