@@ -42,6 +42,8 @@ Open **Map** to explore a green dot-matrix country outline. It uses local Natura
 
 ## Use it as a display
 
+See the [old tablet setup guide](tablet.html) for easy iPad and Android instructions, screen timeout settings and safe charging.
+
 Open the site in Safari on an iPad and use Share → Add to Home Screen. The cog opens display mode (full screen, keeps the screen awake, dims at night). On an iPad, set Auto-Lock to Never in Settings → Display & Brightness if available. Press `F` on a keyboard to toggle full screen.
 
 The cog also has **Check for updates**, which fetches the newest version from the server, clears the cached copy and reloads. It is handy on older tablets that hold on to an old version.
