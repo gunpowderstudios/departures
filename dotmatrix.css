@@ -177,3 +177,8 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
  html body.bus-mode #board #rows .service-row td .t-more{display:block;white-space:nowrap;font-size:14px;color:var(--muted);margin-top:2px}
  html body.bus-mode #rows .service-row td.bus-destination{font-size:20px!important}
 }
+
+/* A bus due in 2 minutes or less flashes its time. */
+@keyframes ttflash{0%,55%{opacity:1}56%,100%{opacity:.12}}
+.soon-flash{animation:ttflash 1s steps(1,end) infinite}
+@media(prefers-reduced-motion:reduce){.soon-flash{animation:none}}
