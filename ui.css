@@ -37,7 +37,6 @@ html:not(.display-mode) body #displayTopDock header .trip-link:not(#x1):not(#x2)
 /* One logo on every page: 36px train. On phones "TIM'S / TIMETABLE" sits on two lines the same height as the train; wider screens keep one line. */
 html body header .brand{display:flex;align-items:center;gap:10px;font-size:17px!important;line-height:1.06!important}
 html body header .brand img,html body header .brand .train-icon,html body .brand img.train-icon{width:36px!important;height:36px!important;flex:0 0 36px}
-@media(max-width:700.98px){html body header .brand img,html body header .brand .train-icon,html body .brand img.train-icon{width:44px!important;height:44px!important;flex:0 0 44px}}
 html body header .brand .brand-title{font-size:17px!important;line-height:1.06!important;display:block;letter-spacing:.05em}
 @media(max-width:700.98px){html body header .brand small,html body header .brand .brand-thanks{display:none!important}}
 @media(min-width:701px){html body header .brand,html body header .brand .brand-title{font-size:19px!important}html body header .brand br{display:none}}
