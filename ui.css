@@ -41,12 +41,11 @@ html body header .brand .brand-title{font-size:17px!important;line-height:1.06!i
 @media(max-width:700.98px){html body header .brand small,html body header .brand .brand-thanks{display:none!important}}
 @media(min-width:701px){html body header .brand,html body header .brand .brand-title{font-size:19px!important}html body header .brand br{display:none}}
 
-/* Phones: a line of dots across the very top (sits under the iPhone status bar gradient and pushes the header down a little). */
+/* Phones: a line of dots across the very top, the same dot size and spacing as the train in the logo, as wide as the panels. */
 @media(max-width:700.98px){
- html:not(.display-mode) body::before{content:"";display:block;height:8px;margin:calc(env(safe-area-inset-top,0px) + 10px) 0 6px;background-image:radial-gradient(circle,#80ff48 1.7px,transparent 2.2px);background-size:8px 8px;background-position:center;opacity:.75}
+ html:not(.display-mode) body::before{content:"";display:block;height:3.75px;margin:calc(env(safe-area-inset-top,0px) + 12px) 21px 10px;background-image:radial-gradient(circle,#80ff48 1.5px,transparent 1.7px);background-size:3.75px 3.75px;background-position:0 0;animation:dotsweep 1.6s steps(93,end) .2s 1 both}
 }
-
 /* The sweep: dots appear from left to right once when the live board opens on a phone. */
 @keyframes dotsweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@media(max-width:700.98px){html.dots-sweep body::before{animation:dotsweep 1.6s steps(48,end) .2s 1 both}}
-@media(prefers-reduced-motion:reduce){html.dots-sweep body::before{animation:none}}
+@media(prefers-reduced-motion:reduce){html body::before{animation:none!important}}
+@media(max-width:360.98px){html:not(.display-mode) body::before{margin-left:16px;margin-right:16px}}
