@@ -782,9 +782,29 @@ html:not(.display-mode) .mobile-thanks,html:not(.display-mode) .mobile-thanks *{
 .regional-head,.regional-row{grid-template-columns:22% 51% 27%;padding:10px 0}
 .regional-head span:nth-child(3){display:none}
 .regional-row span:nth-child(3){grid-column:2/4;grid-row:2;color:var(--muted);font-size:16px;margin-top:4px}
-.regional-row span:nth-child(3):before{content:"Near "}
+.positions .regional-row span:nth-child(3):before{content:"Near "}
+.predictions .regional-row span:nth-child(3):before{content:"Arrives "}
 .regional-row span:last-child{grid-column:3;grid-row:1}
 .regional-head{font-size:15px}
+}
+</style><style>
+#modeBoard .mapped-stops a{padding:8px 0;border:0;font:inherit}
+#modeBoard .mapped-stops .regional-row{cursor:pointer}
+#modeBoard .regional-list .train-toggle{font:inherit;color:inherit;letter-spacing:inherit;text-align:left}
+#modeBoard .regional-row:hover,#modeBoard .regional-row:focus-within{background:var(--line)}
+body.retro #modeBoard .regional-row,body.retro #board .service-row td{font-family:"Trainspot LED Tight","Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.035em;text-shadow:0 0 5px rgba(100,255,70,.18)}
+body.retro #modeBoard h1,body.retro #modeBoard .regional-head,body.retro #board thead th{font-family:"Trainspot LED",monospace;text-transform:uppercase;letter-spacing:.035em}
+body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;font-size:clamp(15px,1.65vw,22px);color:var(--white)}
+#board tbody .service-row,#modeBoard .regional-row{background-color:var(--panel);border-bottom:1px solid var(--line)}
+@media(min-width:721px){
+#modeBoard .predictions>div[role=row]{grid-template-columns:23% 43% 17% 17%}
+#modeBoard .mapped-stops>div[role=row]{grid-template-columns:19% 41% 24% 16%}
+#modeBoard .regional-list>div[role=row]>span:nth-child(3){text-align:center}
+}
+@media(max-width:720px){
+#modeBoard .mapped-stops>div[role=row]{grid-template-columns:28% 47% 25%}
+#modeBoard .regional-head span{letter-spacing:0;font-size:14px}
+#modeBoard .regional-row span:nth-child(3){font-family:"Trainspot LED",monospace}
 }
 </style></head>
 <body>
@@ -814,7 +834,7 @@ html:not(.display-mode) .mobile-thanks,html:not(.display-mode) .mobile-thanks *{
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.116</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.13.117</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -2016,6 +2036,15 @@ function drawTabs(){
 }
 function cleanBusName(s){return String(s||'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();}
 // Live bus positions near the nearest mapped stops (England, Bus Open Data Service). Positions, not timetables: shows which buses are close and whether they are getting closer.
+function transportRow(grid,cells,head){
+ var row=el('div','',grid);row.className=head?'regional-head':'regional-row';row.setAttribute('role','row');
+ cells.forEach(function(value){el('span',value||'–',row).setAttribute('role',head?'columnheader':'cell');});
+ return row;
+}
+function transportList(parent,label,columns,kind){
+ var grid=el('div','',parent);grid.className='regional-list '+(kind||'positions');grid.setAttribute('role','table');grid.setAttribute('aria-label',label);
+ transportRow(grid,columns,true);return grid;
+}
 function liveBusPanel(parent,list,gen){
  var g=(!foreign&&network==='gb'&&config.regionalPoint)||lastGeo,stops=list.filter(function(r){return isFinite(r.lat)&&isFinite(r.lon);}).slice(0,6);
  if(!g||!stops.length||!window.__ttBuses)return;
@@ -2039,14 +2068,9 @@ function liveBusPanel(parent,list,gen){
     items.sort(function(x,y){return x.d-y.d;});
     if(!items.length)el('p','No live buses reported within about 1 km right now. Live bus data covers England only.',body);
     if(items.length){
-     var grid=el('div','',body);grid.className='regional-list';grid.setAttribute('role','table');grid.setAttribute('aria-label','Nearby bus positions');
-     function line(cells,head){
-      var row=el('div','',grid);row.className=head?'regional-head':'regional-row';row.setAttribute('role','row');
-      cells.forEach(function(value){el('span',value,row).setAttribute('role',head?'columnheader':'cell');});
-     }
-     line(['Route','Towards','Nearest stop','Distance'],true);
+     var grid=transportList(body,'Nearby bus positions',['Route','Towards','Nearest stop','Distance']);
      items.slice(0,Number(config.count)||8).forEach(function(i){
-      line([i.line||'–',i.dest||'–',i.stop==='selected location'?'Your search area':i.stop,distLabel(i.d)]);
+      transportRow(grid,[i.line||'–',i.dest||'–',i.stop==='selected location'?'Your search area':i.stop,distLabel(i.d)]);
      });
     }
    }
@@ -2074,8 +2098,14 @@ function openMode(k,list){
    links=el('details','',extra);links.className='regional-links';
    el('summary','Nearby stops and timetables ('+list.length+')',links);
   }
-  el('p',list.some(function(r){return r.atco;})?'Select Times for the stop timetable on bustimes.org. Other links open Google Maps.':'Select a stop to open Google Maps.',links);
-  list.forEach(function(r){var a=el('a',r.name+' · '+distLabel(r.d)+(r.atco?' · Times':' · Map')+' ↗',links);a.href=r.atco?'https://bustimes.org/stops/'+r.atco:r.href;a.target='_blank';a.rel='noopener';});
+  var stopsGrid=transportList(links,k+' nearby stops',['Distance','Stop','Source','Open'],'mapped-stops');
+  list.forEach(function(r){
+   var row=transportRow(stopsGrid,[distLabel(r.d),r.name,r.atco?'Bus Times':'Google Maps','–']);
+   var action=row.children[3];action.textContent='';
+   var a=el('a',r.atco?'Times ↗':'Map ↗',action);a.href=r.atco?'https://bustimes.org/stops/'+r.atco:r.href;a.target='_blank';a.rel='noopener';
+   a.setAttribute('aria-label',(r.atco?'Timetable for ':'Map for ')+r.name);
+   row.onclick=function(e){if(e.target!==a)a.click();};
+  });
   var credit=el('a','© OpenStreetMap contributors',links);credit.href='https://www.openstreetmap.org/copyright';credit.target='_blank';credit.rel='noopener';return;
  }
  var choice=list.filter(function(r){return r.sid===pickedStop;})[0]||list[0];pickedStop=choice.sid;
@@ -2092,13 +2122,13 @@ function openMode(k,list){
    var items=(Array.isArray(data)?data:[]).filter(function(x){return (!x.modeName||x.modeName===choice.mode)&&Date.parse(x.expectedArrival)>Date.now()-30000;}).sort(function(a,b){return Date.parse(a.expectedArrival)-Date.parse(b.expectedArrival);});
    body.textContent='';
    note.textContent=err?'TfL unavailable · Retrying shortly':items.length?'TfL predictions · Updated '+ukTime(Date.now()):'No predictions available · Check TfL';
+   var grid=items.length?transportList(body,k+' arrivals',['Route','Towards','Arrives','Due'],'predictions'):null;
    items.slice(0,config.count).forEach(function(x){
-    var line=el('div','',body);line.className='near-row';
-    el('span',x.lineName||x.lineId||k,line);
-    var dest=el('span',busHeading(String(x.destinationName||x.towards||'').replace(/ Underground Station$/i,'')),line);
-    stopDisclosure(line,dest,[choice.sid,x.lineId,x.vehicleId&&x.vehicleId!=='000'?x.vehicleId:x.id||x.expectedArrival,x.destinationName].join('|'),[],{line:x.lineId,sid:choice.sid,prediction:x},body);
+    var when=Date.parse(x.expectedArrival),mins=Math.floor((when-Date.now())/60000);
+    var line=transportRow(grid,[x.lineName||x.lineId||k,busHeading(String(x.destinationName||x.towards||'').replace(/ Underground Station$/i,''))||'–',ukTime(when),mins<1?'Due':mins+' min']);
+    var dest=line.children[1];
+    stopDisclosure(line,dest,[choice.sid,x.lineId,x.vehicleId&&x.vehicleId!=='000'?x.vehicleId:x.id||x.expectedArrival,x.destinationName].join('|'),[],{line:x.lineId,sid:choice.sid,prediction:x},grid);
     if(x.platformName&&x.platformName!=='null')el('small',x.platformName,dest);
-    var mins=Math.floor((Date.parse(x.expectedArrival)-Date.now())/60000);el('span',mins<1?'Due':mins+' min',line);
    });
    extraTimer=setTimeout(poll,30000);
   });
