@@ -493,6 +493,7 @@ if(query('mode')!=='world'&&query('mode')!=='rail'){
  setJourney(query('mode')==='bus'?'london':'mixed');
  bFrom.value=query('origin')||query('busFrom')||from.value;if(query('dest'))bTo.value=query('dest');if(/^[0-9A-Za-z]{6,16}$/.test(query('osid')||''))busFromChoice=query('osid');
 }
+if(query('home')==='1'){var h1=document.querySelector('h1'),intro=document.querySelector('.intro');if(h1)h1.textContent='Get me home';if(intro)intro.textContent=home?'Your route home from where you are now.':'Set your home once and it is saved on this device. Then Get me home plans your route from wherever you are.';document.title='Get me home \u00b7 Tim\u2019s Timetable';}
 if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){takeHome.onclick();}else{var tries=0;var waitHome=setInterval(function(){if(stations.length||++tries>=30){clearInterval(waitHome);takeHome.onclick();}},200);}}
 
 
@@ -509,7 +510,9 @@ if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.l
 (function(){
  var key='trainspot-thermos-v1';
  function read(){try{var l=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
- function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button'),function(b){b.textContent='✓ In Saved trips';});}
+ var FLASK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg>',TICK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+ function label(b,saved){b.classList.add('with-icon');b.innerHTML=saved?TICK+' In Saved trips':FLASK+' Add to Saved trips';}
+ function mark(){[].forEach.call(document.querySelectorAll('#saveTrip,.thermos-row button:not(.share-btn)'),function(b){label(b,true);});}
  function saveAny(msg){
   var s=lastBus;if(!s){msg.textContent='Search for a journey first.';return;}
   if(s.gps){msg.textContent='Choose a start place first; your current location cannot be saved.';return;}
@@ -533,14 +536,18 @@ if(query('go')==='1'){var goTries=0,goTimer=setInterval(function(){if(stations.l
   try{localStorage.setItem(key,JSON.stringify(list));msg.textContent='Added. Find it with the flask icon on the live board.';mark();}catch(e){msg.textContent='Could not save on this device.';}
  }
  byId('saveTrip').onclick=function(){saveTrip(byId('saveMsg'));};
+ function railSaved(){try{var fa=findStation(selected(from)),fb=findStation(selected(to));return !!(fa&&fb)&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;});}catch(e){return false;}}
+ function refreshSave(){var b=byId('saveTrip');if(b){label(b,railSaved());byId('saveMsg').textContent='';}}
+ [from,to].forEach(function(i){i.addEventListener('input',refreshSave);i.addEventListener('change',refreshSave);});
+ refreshSave();
  window.__thermosRow=function(kind){
   if(results.querySelector('.thermos-row'))return;
-  var row=el('div','thermos-row'),b=el('button','','☆ Save this trip'),m=el('span','hint');b.type='button';m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
+  var row=el('div','thermos-row'),b=el('button','with-icon',''),m=el('span','hint');b.type='button';label(b,false);m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
   b.onclick=function(){saveTrip(m,kind);};
   var sh=el('button','share-btn','Share');sh.type='button';sh.insertAdjacentHTML('afterbegin',(window.__shareIcon||'')+' ');sh.title='Share this trip with a friend';row.insertBefore(sh,m);row.insertBefore(document.createTextNode(' '),m);
   sh.onclick=function(){var u=tripShareURL(kind);if(!u){m.textContent='Choose a start place first; your current location cannot be shared.';return;}window.__share(u,'Journey on Tim\u2019s Timetable','Journey: '+tripShareName(kind),m);};
   results.insertBefore(row,results.firstChild);
-  try{if(kind==='any'){if(lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b;}))b.textContent='✓ In Saved trips';}else{var fa=findStation(selected(from)),fb=findStation(selected(to));if(fa&&fb&&read().some(function(x){return x.from===fa.crsCode&&x.to===fb.crsCode;}))b.textContent='✓ In Saved trips';}}catch(e){}
+  try{var saved=false;if(kind==='any'){saved=!!lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b&&!!x.mixed===!!lastBus.mixed;});}else{saved=railSaved();refreshSave();}label(b,saved);}catch(e){}
  };
 })();
 })();

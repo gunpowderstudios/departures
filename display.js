@@ -58,7 +58,7 @@ function scheduleDock(){
  },8000);
 }
 function showDock(){
- dockVisible=true;root.classList.add('dock-visible');el(display?'displayMenuBtn':'settingsBtn').setAttribute('aria-expanded','true');scheduleDock();
+ dockVisible=true;root.classList.add('dock-visible');var dm=el('displayMenu');if(dm){dm.style.top='';if(!display){var cog=el('settingsBtn');if(cog&&cog.getBoundingClientRect){var r=cog.getBoundingClientRect();if(r.bottom>0)dm.style.top=Math.round(r.bottom+8)+'px';}}}el(display?'displayMenuBtn':'settingsBtn').setAttribute('aria-expanded','true');scheduleDock();
 }
 // The cog is the only entry to the display controls; nearby buttons stay live.
 el('displayMenuBtn').onclick=el('settingsBtn').onclick=function(){if(dockVisible)hideDock();else showDock();};
@@ -71,7 +71,7 @@ document.addEventListener('click',function(e){
  }
  hideDock();
 },true);
-[['menuLive','liveBtn'],['menuRefresh','refreshBtn'],['menuPrev','prevPage'],['menuNext','nextPage'],['menuLocation','locationBtn']].forEach(function(pair){
+[['menuLive','liveBtn'],['menuPrev','prevPage'],['menuNext','nextPage'],['menuLocation','locationBtn']].forEach(function(pair){
  el(pair[0]).onclick=function(){if(pair[0]==='menuLocation')hideDock();el(pair[1]).onclick();};
 });
 var openSettings=el('menuSettings').onclick;el('menuSettings').onclick=function(){hideDock();openSettings();};
