@@ -1,7 +1,7 @@
 /* Experimental country map. No live feed requests: station links open the existing board. */
 (function(root){
 'use strict';
-var NS='http://www.w3.org/2000/svg',XLINK='http://www.w3.org/1999/xlink';
+var VH=740,NS='http://www.w3.org/2000/svg',XLINK='http://www.w3.org/1999/xlink';
 function decode(topology){
  var t=topology.transform,arcs=topology.arcs.map(function(a){var x=0,y=0;return a.map(function(p){x+=p[0];y+=p[1];return [x*t.scale[0]+t.translate[0],y*t.scale[1]+t.translate[1]];});});
  function ring(ids){var points=[];ids.forEach(function(id){var a=id<0?arcs[~id].slice().reverse():arcs[id];points=points.concat(points.length?a.slice(1):a);});return points;}
@@ -13,14 +13,14 @@ function countryAt(countries,lat,lon){return countries.filter(function(c){return
 function bounds(polygons){var b=[Infinity,Infinity,-Infinity,-Infinity];polygons.forEach(function(p){p.forEach(function(r){r.forEach(function(v){b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1]);});});});return b;}
 function projectCountry(c,hubs){
  var b=bounds(c.polygons),mid=(b[1]+b[3])/2,cos=Math.max(.15,Math.cos(mid*Math.PI/180)),spanX=Math.max(.01,(b[2]-b[0])*cos),spanY=Math.max(.01,b[3]-b[1]);
- var scale=Math.min((hubs?390:660)/spanX,650/spanY),cx=(b[0]+b[2])/2;
- function project(lon,lat){return [380+(lon-cx)*cos*scale,370-(lat-mid)*scale];}
+ var scale=Math.min((hubs?390:660)/spanX,(VH-90)/spanY),cx=(b[0]+b[2])/2;
+ function project(lon,lat){return [380+(lon-cx)*cos*scale,VH/2-(lat-mid)*scale];}
  return {project:project,bounds:b,scale:scale,cos:cos,mid:mid,cx:cx};
 }
 function arrangeLabels(nodes,min,max,gap){nodes.sort(function(a,b){return a.y-b.y;});nodes.forEach(function(n,i){n.labelY=Math.max(n.y,i?nodes[i-1].labelY+gap:min);});for(var i=nodes.length-1;i>=0;i--)nodes[i].labelY=Math.min(nodes[i].labelY,i===nodes.length-1?max:nodes[i+1].labelY-gap);}
 function placeLabels(nodes,o){
  // Put each name beside its dot; try nearby spots first, then a short leader line. Big stations place first.
- o=o||{};var fs=o.fs||19,cw=fs*.72,W=o.W||760,H=o.H||740,k=fs/13,placed=[],rects=[];
+ o=o||{};var fs=o.fs||19,cw=fs*.72,W=o.W||760,H=o.H||VH,k=fs/13,placed=[],rects=[];
  function over(a,b,m){m=m||0;return !(a[2]+m<=b[0]||b[2]+m<=a[0]||a[3]+m<=b[1]||b[3]+m<=a[1]);}
  var order=nodes.slice().sort(function(a,b){return (b.major?1:0)-(a.major?1:0)||a.y-b.y;});
  order.forEach(function(n){
@@ -49,7 +49,7 @@ function get(url,done){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeo
 function setStatus(msg){$('status').textContent=msg;}
 function drawLand(country,proj){
  var polygons=country.polygons.map(function(p){return p.map(function(r){return r.map(function(v){return proj.project(v[0],v[1]);});});});
- var path='',step=7;for(var y=18;y<740;y+=step){for(var x=18;x<760;x+=step){if(polygons.some(function(p){return contains([x,y],p);}))path+='M'+x+' '+y+'h0.01 ';}}
+ var path='',step=7;for(var y=18;y<VH;y+=step){for(var x=18;x<760;x+=step){if(polygons.some(function(p){return contains([x,y],p);}))path+='M'+x+' '+y+'h0.01 ';}}
  make('path',{d:path,fill:'none',stroke:'#2a6a2e','stroke-width':3.7,'stroke-linecap':'round'});
 }
 function hubs(all){return region==='europe'?data.europe:data.stations.concat(all?data.terminals:[],data.northernIreland||[],data.ireland||[]);}
@@ -90,7 +90,7 @@ function drawHubs(proj){
 function clusterNodes(cl){
  var st=cl.stations,la=st.map(function(x){return x.lat;}),lo=st.map(function(x){return x.lon;}),mid=(Math.min.apply(0,la)+Math.max.apply(0,la))/2,cx=(Math.min.apply(0,lo)+Math.max.apply(0,lo))/2,cos=Math.cos(mid*Math.PI/180);
  var spanX=Math.max(.02,(Math.max.apply(0,lo)-Math.min.apply(0,lo))*cos),spanY=Math.max(.02,Math.max.apply(0,la)-Math.min.apply(0,la)),scale=Math.min(520/spanX,620/spanY);
- return st.map(function(x){var s={code:x.code,name:x.name,label:x.name.replace(/^London /,'').replace(' International',''),lat:x.lat,lon:x.lon};return {s:s,x:380+(x.lon-cx)*cos*scale,y:370-(x.lat-mid)*scale};});
+ return st.map(function(x){var s={code:x.code,name:x.name,label:x.name.replace(/^London /,'').replace(' International',''),lat:x.lat,lon:x.lon};return {s:s,x:380+(x.lon-cx)*cos*scale,y:VH/2-(x.lat-mid)*scale};});
 }
 function drawCluster(code){
  var cl=data.clusters[code],nodes=clusterNodes(cl);nodes.forEach(function(n){n.side=n.x<380?'left':'right';});
@@ -98,7 +98,7 @@ function drawCluster(code){
  return cl;
 }
 function openCluster(code,n){
- var from={x:view.x,y:view.y,w:view.w},w=152,to={x:Math.max(0,Math.min(760-w,n.x-w/2)),y:Math.max(0,Math.min(740-w*740/760,n.y-w*740/760/2)),w:w},t0=Date.now(),dur=380;
+ var from={x:view.x,y:view.y,w:view.w},w=152,to={x:Math.max(0,Math.min(760-w,n.x-w/2)),y:Math.max(0,Math.min(VH-w*VH/760,n.y-w*VH/760/2)),w:w},t0=Date.now(),dur=380;
  function step(){var k=Math.min(1,(Date.now()-t0)/dur);k=k*k*(3-2*k);view.w=from.w+(to.w-from.w)*k;view.x=from.x+(to.x-from.x)*k;view.y=from.y+(to.y-from.y)*k;updateView();if(k<1)root.requestAnimationFrame?root.requestAnimationFrame(step):setTimeout(step,16);else finish();}
  function finish(){cluster=code;while(svg.firstChild)svg.removeChild(svg.firstChild);var cl=drawCluster(code);resetView();$('clusterBack').hidden=false;$('filter').value='';stationList();setStatus(cl.title+'. Select a station to open its departures.');var f=svg.querySelector('a');if(f&&f.focus)try{f.focus({preventScroll:true});}catch(e){}}
  step();
@@ -123,15 +123,16 @@ function show(which){
 $('ukTab').onclick=function(){if(data)show('uk');};$('europeTab').onclick=function(){if(data)show('europe');};
 $('filter').oninput=stationList;$('clusterBack').onclick=closeCluster;if(doc.addEventListener)doc.addEventListener('keydown',function(e){if(e.key==='Escape'&&cluster)closeCluster();});
 // Zoom and pan the map without changing the board or intercepting a station tap.
-var view={x:0,y:0,w:760,h:740},points={},gesture=null,blockClickUntil=0,lastTap=0,lastTapPos=null;
+try{if(root.innerWidth<800){VH=1000;svg.setAttribute('viewBox','0 0 760 1000');}}catch(e){}
+var view={x:0,y:0,w:760,h:VH},points={},gesture=null,blockClickUntil=0,lastTap=0,lastTapPos=null;
 function updateView(){
- view.w=Math.max(152,Math.min(760,view.w));view.h=view.w*740/760;
- view.x=Math.max(0,Math.min(760-view.w,view.x));view.y=Math.max(0,Math.min(740-view.h,view.y));
+ view.w=Math.max(152,Math.min(760,view.w));view.h=view.w*VH/760;
+ view.x=Math.max(0,Math.min(760-view.w,view.x));view.y=Math.max(0,Math.min(VH-view.h,view.y));
  svg.setAttribute('viewBox',[view.x,view.y,view.w,view.h].join(' '));
  $('zoomIn').disabled=view.w<=152.01;$('zoomOut').disabled=view.w>=759.99;
  $('resetMap').disabled=view.w>=759.99&&view.x===0&&view.y===0;
 }
-function resetView(){view={x:0,y:0,w:760,h:740};updateView();}
+function resetView(){view={x:0,y:0,w:760,h:VH};updateView();}
 function mapPoint(p){var r=svg.getBoundingClientRect(),scale=Math.min(r.width/view.w,r.height/view.h);return {x:view.x+(p.x-r.left-(r.width-view.w*scale)/2)/scale,y:view.y+(p.y-r.top-(r.height-view.h*scale)/2)/scale};}
 function zoomBy(factor,p){var r=svg.getBoundingClientRect();p=p||{x:r.left+r.width/2,y:r.top+r.height/2};var before=mapPoint(p),ratio=Math.max(152,Math.min(760,view.w/factor))/view.w;view.x=before.x-(before.x-view.x)*ratio;view.y=before.y-(before.y-view.y)*ratio;view.w*=ratio;view.h*=ratio;updateView();}
 function values(){return Object.keys(points).map(function(k){return points[k];});}
