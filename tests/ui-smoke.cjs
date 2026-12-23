@@ -1,0 +1,69 @@
+// Browser smoke test for the pages and their shared UI rules (see CLAUDE.md).
+// Run with: node tests/ui-smoke.cjs
+// Needs Playwright and Chrome (not a repo dependency): npm i -g playwright, or set PLAYWRIGHT_PATH to a playwright folder.
+// It serves the repo itself on a free port, so no other server is needed.
+'use strict';
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+let pw;
+try{pw=require(process.env.PLAYWRIGHT_PATH||'playwright');}catch(e){
+  console.error('Playwright not found. Install it (npm i -g playwright) or set PLAYWRIGHT_PATH to its folder, e.g. ~/.npm/_npx/<id>/node_modules/playwright');
+  process.exit(2);
+}
+const root=path.resolve(__dirname,'..');
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.png':'image/png','.ico':'image/x-icon','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const server=http.createServer((req,res)=>{
+  let p=decodeURIComponent(req.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
+  const f=path.join(root,p);
+  if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
+  res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
+});
+const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
+const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];
+const HEADER=['homeBtn','tripBtn','thermosBtn','mapBtn','locationBtn','liveBtn','headerSound','shareBtn','settingsBtn'];
+
+server.listen(0,'127.0.0.1',async()=>{
+  const base='http://127.0.0.1:'+server.address().port+'/';
+  let browser;
+  try{browser=await pw.chromium.launch({channel:'chrome'});}catch(e){browser=await pw.chromium.launch();}
+  try{
+    for(const width of [360,390,600,700,701,1000,1280]){
+      for(const page of PAGES){
+        const where=(page||'index.html')+' @'+width;
+        const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+        await ctx.addInitScript(()=>localStorage.setItem('trainspot-v11',JSON.stringify({station:'NWD',locationConfigured:true,returningUser:true})));
+        const p=await ctx.newPage();const errors=[],fonts=new Set();
+        p.on('pageerror',e=>errors.push(e.message));
+        p.on('response',r=>{if(/\.ttf(\?|$)/.test(r.url()))fonts.add(r.url().split('/').pop().split('?')[0]+(r.ok()?'':' ('+r.status()+')'));});
+        await p.goto(base+page,{waitUntil:'load'});await p.waitForTimeout(2000);
+        await p.evaluate(()=>document.querySelectorAll('.overlay.open').forEach(o=>o.className='overlay'));
+        // Live data can fail offline; only report script errors that are not network related.
+        errors.filter(m=>!/fetch|network|Failed to load|NetworkError/i.test(m)).forEach(m=>fail(where,'script error: '+m));
+        if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))fail(where,'scrolls sideways');
+        for(const f of fonts)if(f!=='retro-led-tight.ttf')fail(where,'loads font '+f+' (only retro-led-tight.ttf should be used)');
+        const r=await p.evaluate(({HEADER})=>{
+          const out={};
+          if(document.getElementById('settingsBtn')){
+            const tops=HEADER.map(id=>{const e=document.getElementById(id);if(!e)return null;const b=e.getBoundingClientRect();return b.width?Math.round(b.top+b.height/2):null;}).filter(v=>v!==null);
+            out.headerRow=Math.max(...tops)-Math.min(...tops)<=4;
+          }
+          const back=document.querySelector('header a.back');
+          if(back){const a=back.getBoundingClientRect(),br=document.querySelector('header .brand').getBoundingClientRect();out.backBeside=a.top<br.bottom;out.backH=Math.round(a.height);}
+          out.badButtons=[...document.querySelectorAll('body.sub-page button:not([class^="k-"]):not([role=option]),body.sub-page a.button,header a.back')]
+            .filter(e=>e.getClientRects().length&&!e.closest('.overlay'))
+            .map(e=>[e.id||e.textContent.trim().slice(0,20),Math.round(e.getBoundingClientRect().height)])
+            .filter(([,h])=>h!==44&&h!==30);
+          const h1=document.querySelector('h1:not(#stationName)');if(h1)out.h1=getComputedStyle(h1).fontSize;
+          return out;
+        },{HEADER});
+        if(r.headerRow===false)fail(where,'live board header buttons are not on one row');
+        if(r.backBeside===false)fail(where,'Departures button is not beside the title');
+        if(r.backH&&r.backH!==44)fail(where,'Departures button is '+r.backH+'px tall, expected 44');
+        r.badButtons.forEach(([n,h])=>fail(where,'button "'+n+'" is '+h+'px tall, expected 44 (default) or 30 (small)'));
+        if(r.h1&&r.h1!=='30px')fail(where,'page title is '+r.h1+', expected 30px');
+        await ctx.close();
+      }
+    }
+  }finally{await browser.close();server.close();}
+  if(failures.length){console.error(failures.length+' UI check(s) failed:\n- '+failures.join('\n- '));process.exit(1);}
+  console.log('UI smoke checks passed: '+PAGES.length+' pages at 7 widths, no script errors, no sideways scroll, one dot-matrix font, header on one row, button sizes, title size.');
+});
