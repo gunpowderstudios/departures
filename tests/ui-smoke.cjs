@@ -1,7 +1,7 @@
 // Browser smoke test for the pages and their shared UI rules (see CLAUDE.md).
 // Run with: node tests/ui-smoke.cjs
 // Needs Playwright and Chrome (not a repo dependency): npm i -g playwright, or set PLAYWRIGHT_PATH to a playwright folder.
-// THEME=2 checks another theme (default 1). WIDTHS=360,390 checks only those widths, so runs can be split up.
+// THEME=2 or THEME=3 checks another theme (default 1). WIDTHS=360,390 checks only those widths, so runs can be split up.
 // It serves the repo itself on a free port, so no other server is needed.
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
-const THEME=process.env.THEME||'1',FONT=THEME==='2'?'doto-400.ttf':'retro-led-tight.ttf',ALLOWED=THEME==='2'?[FONT,'doto-400-mixed.ttf']:[FONT];
+const THEME=process.env.THEME||'1',ALLOWED={1:['retro-led-tight.ttf'],2:['doto-400.ttf','doto-400-mixed.ttf'],3:['bitcount-250.ttf','bitcount-250-mixed.ttf']}[THEME],FONT=ALLOWED[0];
 const WIDTHS=(process.env.WIDTHS||'360,390,600,700,701,1000,1280').split(',').map(Number);
 const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
 const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];

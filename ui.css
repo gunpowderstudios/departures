@@ -41,17 +41,27 @@ html body header .brand .brand-title{font-size:17px!important;line-height:1.06!i
 @media(max-width:700.98px){html body header .brand small,html body header .brand .brand-thanks{display:none!important}}
 @media(min-width:701px){html body header .brand,html body header .brand .brand-title{font-size:19px!important}html body header .brand br{display:none}}
 
-/* Theme 2 (Doto): normal letter and word spacing. Doto is fixed-width, so the extra spacing the default font needs makes it too wide.
+/* Themes 2 (Doto) and 3 (Bitcount) share these rules: theme.js sets data-look="mixed" for both.
+   Normal letter and word spacing: these fonts are wider, so the extra spacing the default font needs makes them too wide.
    The :not(#…) parts only raise specificity, so this wins over every page's own spacing. */
-html[data-theme="2"] body,html[data-theme="2"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6),html[data-theme="2"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::before,html[data-theme="2"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::after{letter-spacing:normal!important;word-spacing:normal!important}
+html[data-look="mixed"] body,html[data-look="mixed"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6),html[data-look="mixed"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::before,html[data-look="mixed"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::after{letter-spacing:normal!important;word-spacing:normal!important}
 
-/* Theme 2: board information (statuses, calling points, operators, station name, the "Next Train" label) in upper and lower case.
-   "Doto Mixed" has lowercase letters; the names used everywhere else draw capitals, so destinations, buttons, headings and labels stay in capitals. */
-html[data-theme="2"]:not(.readable-text) body #stationName,html[data-theme="2"]:not(.readable-text) body #nextLabel,html[data-theme="2"]:not(.readable-text) body #board .service-row td,html[data-theme="2"]:not(.readable-text) body #board .service-row td *,html[data-theme="2"]:not(.readable-text) body #rows .stop-panel,html[data-theme="2"]:not(.readable-text) body #rows .stop-panel *:not(button),html[data-theme="2"]:not(.readable-text) body #modeBoard .regional-row,html[data-theme="2"]:not(.readable-text) body #modeBoard .regional-row *,html[data-theme="2"]:not(.readable-text) body #modeBoard .near-row,html[data-theme="2"]:not(.readable-text) body #modeBoard .near-row *{font-family:"Doto Mixed","Trainspot LED","Courier New",monospace!important;text-transform:none!important}
-html[data-theme="2"]:not(.readable-text) body #board .service-row .destination-name:not(#x1),html[data-theme="2"]:not(.readable-text) body #board .service-row .destination-name:not(#x1) *,html[data-theme="2"]:not(.readable-text) body #modeBoard .destination-name:not(#x1),html[data-theme="2"]:not(.readable-text) body #modeBoard .regional-row>span:nth-child(2):not(#x1),html[data-theme="2"]:not(.readable-text) body #modeBoard .near-row>span:nth-child(2):not(#x1){font-family:"Trainspot LED","Courier New",monospace!important}
+/* Themes 2 and 3: board information (statuses, calling points, operators, the "Next Train" label) in upper and lower case.
+   "Board Mixed" has lowercase letters; the names used everywhere else draw capitals, so the station name, destinations, buttons, headings and labels stay in capitals. */
+html[data-look="mixed"]:not(.readable-text) body #nextLabel,html[data-look="mixed"]:not(.readable-text) body #board .service-row td,html[data-look="mixed"]:not(.readable-text) body #board .service-row td *,html[data-look="mixed"]:not(.readable-text) body #rows .stop-panel,html[data-look="mixed"]:not(.readable-text) body #rows .stop-panel *:not(button),html[data-look="mixed"]:not(.readable-text) body #modeBoard .regional-row,html[data-look="mixed"]:not(.readable-text) body #modeBoard .regional-row *,html[data-look="mixed"]:not(.readable-text) body #modeBoard .near-row,html[data-look="mixed"]:not(.readable-text) body #modeBoard .near-row *{font-family:"Board Mixed","Trainspot LED","Courier New",monospace!important;text-transform:none!important}
+html[data-look="mixed"]:not(.readable-text) body #board .service-row .destination-name:not(#x1),html[data-look="mixed"]:not(.readable-text) body #board .service-row .destination-name:not(#x1) *,html[data-look="mixed"]:not(.readable-text) body #modeBoard .destination-name:not(#x1),html[data-look="mixed"]:not(.readable-text) body #modeBoard .regional-row>span:nth-child(2):not(#x1),html[data-look="mixed"]:not(.readable-text) body #modeBoard .near-row>span:nth-child(2):not(#x1){font-family:"Trainspot LED","Courier New",monospace!important}
 /* "On time" reads "On Time", and "Next train" reads "Next Train". Status is trains only: bus times are "3 min". */
-html[data-theme="2"]:not(.readable-text) body #nextLabel:not(#x1){text-transform:capitalize!important}
-html[data-theme="2"]:not(.readable-text) body:not(.bus-mode) #board .service-row td:last-child{text-transform:capitalize!important}
-/* Theme 2 on phones: bus destinations a little smaller, because Doto is wider and long names such as Wallington lost their last letter. */
-@media(max-width:700.98px){html[data-theme="2"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:18px!important}}
-@media(max-width:389.98px){html[data-theme="2"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:16px!important}}
+html[data-look="mixed"]:not(.readable-text) body #nextLabel:not(#x1){text-transform:capitalize!important}
+html[data-look="mixed"]:not(.readable-text) body:not(.bus-mode) #board .service-row td:last-child{text-transform:capitalize!important}
+/* Themes 2 and 3 on phones: bus destinations a little smaller, because the fonts are wider and long names such as Wallington lost their last letter. */
+@media(max-width:700.98px){html[data-look="mixed"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:18px!important}}
+@media(max-width:389.98px){html[data-look="mixed"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:16px!important}}
+
+/* Name of the current theme, small, at the top right of the header on every page. It sits in the empty strip above the header (16px at its narrowest), so it moves nothing. */
+html body header{position:relative}
+html body header::after{content:"Theme 1";position:absolute;top:-15px;right:0;font:400 12px/14px var(--dm-font,"Trainspot LED","Courier New",monospace);color:#b9d9b6;text-transform:none;white-space:nowrap;pointer-events:none}
+html[data-theme="2"] body header::after{content:"Theme 2 (Doto)"}
+html[data-theme="3"] body header::after{content:"Theme 3 (Bitcount)"}
+
+/* Theme 2 on the narrowest phones: Doto's letters are spaced a touch wider than Bitcount's, so bus destinations go down one more size to fit. */
+@media(max-width:389.98px){html[data-theme="2"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1):not(#x2){font-size:15px!important}}
