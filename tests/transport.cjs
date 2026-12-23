@@ -80,3 +80,11 @@ const switched={...edb,...ox};assert.equal(switched.station,'OXF');assert.equal(
 const loaded=engine.stationContext('OXF','Oxford',{lat:51.753549,lon:-1.270037},{rail:[{code:'OXF',name:'Oxford'},{code:'DID',name:'Didcot Parkway'}],bus:[],transit:{}});assert.equal(loaded.regionalPoint.lon,-1.270037);assert.equal(loaded.busRoute,'');assert.deepEqual(loaded.railFavourites.map(r=>r.code),['OXF','DID']);
 const london=engine.stationContext('VIC','London Victoria',{lat:51.495,lon:-0.145},{bus:[{route:'tram',name:'Tram',ids:[]},{route:'24',name:'Victoria',ids:['VIC1']}]});assert.equal(london.busRoute,'24');assert.deepEqual(london.busStopIds['24'],['VIC1']);
 console.log('Map location context checks passed.');
+
+assert.equal(engine.retrySeconds('120',now),120);assert.equal(engine.retrySeconds('',now),120);assert.equal(engine.retrySeconds(new Date(now+180000).toUTCString(),now),180);assert.equal(engine.retrySeconds('1',now),60);
+const etaOnly=board.service('1','Central',null,new Date(now+120000).toISOString(),'X',false,[],'bus','Test','ETA');assert.equal(etaOnly.hasSchedule,false);assert.equal(etaOnly.forecast,etaOnly.scheduled);
+const confirmed=board.service('1','Central',new Date(now+120000).toISOString(),new Date(now+120000).toISOString(),'X',false,[],'bus','Test','SCHED');assert.equal(confirmed.hasSchedule,true);
+
+// Clear text is opt-in and persisted without changing the default retro style.
+const flags=new Set(),prefs=new Map();const doc={documentElement:{classList:{toggle:(key,on)=>on?flags.add(key):flags.delete(key),contains:key=>flags.has(key)}}};const storage={getItem:k=>prefs.get(k)||null,setItem:(k,v)=>prefs.set(k,v)};const ui={addEventListener:()=>{}};new Function('window','document','localStorage',require('node:fs').readFileSync('accessibility.js','utf8'))(ui,doc,storage);assert.equal(ui.TTReadable.get(),false);ui.TTReadable.set(true);assert.ok(flags.has('readable-text'));assert.equal(storage.getItem('tt-readable-text'),'on');ui.TTReadable.set(false);assert.ok(!flags.has('readable-text'));
+console.log('Clear text preference checks passed.');

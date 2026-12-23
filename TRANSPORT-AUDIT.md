@@ -11,6 +11,14 @@ Baseline: v1.14.2 (9fbf328). This pass preserves the existing static site, dot-m
 - Shell cache and engine asset version aligned with the page release.
 - Existing regression coverage extended and a CI workflow added to run it on changes.
 
+## Follow-up — v1.15.8
+
+- Clear text option uses conventional typography sitewide without changing the retro default. System reduced-motion users and clear-text users bypass the character typing animation. Table headers have column semantics; focused calling-point controls are restored on a refresh, and keyboard Tab stays inside an open dialog.
+- Rate-limit responses are checked before JSON parsing, so an HTML 429 response cannot trigger a direct-provider retry. Retry-After seconds and dates are handled conservatively.
+- Limited and timetable-only boards identify unavailable live predictions immediately. An offline or stale board retains its last-update context and stops showing live countdowns. ETA-only international predictions no longer imply on-time performance without a confirmed timetable.
+- Ireland: Irish Rail provides public XML station and departure operations (https://api.irishrail.ie/realtime/index.htm). Before connecting it, verify terms, browser cross-origin access or a deployed proxy route, and the distinction between scheduled-only and real-time records. Ireland and unconnected European regions still use the mapped-stop fallback; no claims of live coverage are made.
+- Existing automated transport tests pass; device accessibility and live-feed verification remain open.
+
 ## Remaining priorities
 
 | Priority | Existing behaviour | Next engineering task |

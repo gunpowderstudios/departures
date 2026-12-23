@@ -49,9 +49,9 @@ function search(key,q,geo,done){
  done('Choose a network.');
 }
 function service(line,dest,planned,actual,track,cancelled,stops,kind,agency,uid){
- var sched=Date.parse(planned),when=Date.parse(actual);
+ var sched=Date.parse(planned),when=Date.parse(actual),hasSchedule=isFinite(sched);
  if(!isFinite(sched))sched=when;if(!isFinite(sched))return null;
- return {line:line||'',dest:dest||'—',scheduled:sched,forecast:isFinite(when)?when:null,track:track||'',cancelled:!!cancelled,stops:stops||[],kind:kind||'',agency:agency||'',uid:uid||''};
+ return {line:line||'',dest:dest||'—',hasSchedule:hasSchedule,scheduled:sched,forecast:isFinite(when)?when:null,track:track||'',cancelled:!!cancelled,stops:stops||[],kind:kind||'',agency:agency||'',uid:uid||''};
 }
 function board(key,id,done){
  function send(list){done(null,root.TTTransport.services(list,Date.now()));}

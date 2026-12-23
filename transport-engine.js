@@ -95,5 +95,6 @@ function stationContext(code,name,point,result){
  c.busRoute=c.busRoutes.filter(function(r){return r!=='tram';})[0]||c.busRoutes[0]||'';
  return c;
 }
-root.TTTransport={stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
+function retrySeconds(value,now){var v=String(value||'').trim();if(/^\d+$/.test(v))return Math.max(60,Math.min(86400,Number(v)));var t=Date.parse(v);return isFinite(t)?Math.max(60,Math.min(86400,Math.ceil((t-now)/1000))):120;}
+root.TTTransport={retrySeconds:retrySeconds,stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
 })(window);

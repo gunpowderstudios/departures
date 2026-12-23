@@ -81,6 +81,10 @@ Stations, stops and preferences are saved in your browser. A manually selected r
 
 Repository Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
 
+## Accessibility and data confidence
+
+The original green dot-matrix design remains the default. Settings → Clear text mode uses a conventional sans-serif typeface across the site, preserves larger labels and disables the typing effect. Keyboard focus is retained across service refreshes where possible, and system reduced-motion settings are respected. Live forecasts, scheduled times, cached data and unavailable feeds are labelled separately. ETA-only services do not imply punctuality.
+
 ## Development checks
 
 Run `node tests/transport.cjs` from the repository root. See [the transport audit and acceptance checklist](TRANSPORT-AUDIT.md) for known coverage limitations and real-device checks.
