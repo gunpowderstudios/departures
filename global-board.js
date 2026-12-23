@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 var localWorker=null,localInfo=null,onSearch,onBoard,selected,cache=[],hkList=null,providers={
+ belgium:{name:'Belgium · SNCB/NMBS',zone:'Europe/Brussels',home:'BE.NMBS.008821006',label:'Antwerp-Central',credit:'iRail · SNCB/NMBS',url:'https://irail.be/',example:'Brussels, Antwerp, Gent'},
  localfeed:{name:'Local timetable',zone:'UTC',credit:'GTFS Schedule',url:'https://mobilitydatabase.org/',example:'Search this timetable'},
  berlin:{name:'Berlin & Brandenburg',zone:'Europe/Berlin',home:'900003201',label:'Berlin Hauptbahnhof',credit:'BVG · transport.rest',url:'https://v6.bvg.transport.rest/',example:'Alexanderplatz'},
  norway:{name:'Norway',zone:'Europe/Oslo',home:'NSR:StopPlace:59872',label:'Oslo S',credit:'Entur',url:'https://entur.no/',example:'Oslo S'},
@@ -20,6 +21,15 @@ function point(code,name,lat,lon,zone){return {code:String(code||''),name:name||
 function clean(list){var used=Object.create(null);return list.filter(function(x){if(!x.code||!x.name||used[x.code])return false;used[x.code]=true;return true;}).slice(0,10);}
 function search(key,q,geo,done){
  var enc=encodeURIComponent(q),lat=geo&&geo.lat.toFixed(3),lon=geo&&geo.lon.toFixed(3);
+ if(key==='belgium')return root.TTTransport.read('https://api.irail.be/stations/?format=json&lang=en',function(err,data){
+  if(err||!data||!Array.isArray(data.station))return done(err||'Station list unavailable.');
+  var query=q.toLowerCase().replace(/[- ]/g,'');
+  var found=data.station.filter(function(x){return /^BE\.NMBS\./.test(x.id)&&x.name&&x.locationX&&x.locationY&&(geo||[x.name,x.standardname].join(' ').toLowerCase().replace(/[- ]/g,'').indexOf(query)>=0);}).map(function(x){
+   var p=point(x.id,x.name,x.locationY,x.locationX);if(geo)p.rank=Math.pow(p.lat-geo.lat,2)+0.4*Math.pow(p.lon-geo.lon,2);return p;
+  });
+  if(geo)found=found.filter(function(p){return p.rank<0.0324;}).sort(function(a,b){return a.rank-b.rank;});
+  done(null,clean(found));
+ });
  if(key==='localfeed'){if(!localWorker||!localInfo)return done('Load a GTFS ZIP first.');onSearch=done;localWorker.postMessage({q:q,geo:geo});return;}
  if(key==='berlin')return get(bvg+(geo?'locations/nearby?latitude='+lat+'&longitude='+lon+'&distance=1800':'locations?query='+enc+'&poi=false&addresses=false')+'&results=10',function(err,a){
   if(err||!Array.isArray(a))return done(err||'No stops found.');
@@ -44,10 +54,18 @@ function service(line,dest,planned,actual,track,cancelled,stops,kind,agency,uid)
  return {line:line||'',dest:dest||'—',scheduled:sched,forecast:isFinite(when)?when:null,track:track||'',cancelled:!!cancelled,stops:stops||[],kind:kind||'',agency:agency||'',uid:uid||''};
 }
 function board(key,id,done){
- function send(list){done(null,list.filter(function(d){return d&&(d.forecast||d.scheduled)>Date.now()-30000;}).sort(function(a,b){return (a.forecast||a.scheduled)-(b.forecast||b.scheduled);}).slice(0,60));}
+ function send(list){done(null,root.TTTransport.services(list,Date.now()));}
+ if(key==='belgium')return root.TTTransport.read('https://api.irail.be/liveboard/?format=json&lang=en&arrdep=departure&id='+encodeURIComponent(id),function(err,data){
+  if(err||!data||!data.departures)return done(err||'No Belgian rail data returned.');
+  send((data.departures.departure||[]).map(function(x){
+   var t=Number(x.time)*1000;if(!isFinite(t)||String(x.left)==='1')return null;
+   var delay=Number(x.delay),real=x.delay!=null&&isFinite(delay);
+   return service(String(x.vehicle||'').split('.').pop(),x.station,new Date(t).toISOString(),real?new Date(t+delay*1000).toISOString():null,x.platform,String(x.canceled)==='1',[],'rail','SNCB/NMBS',x.departureConnection);
+  }));
+ });
  if(key==='localfeed'){
   if(!localWorker||!localInfo)return done('Choose your local timetable again.');
-  if(selected===id&&cache.length){send(cache);return;}
+  if(selected===id&&cache.length&&cache.some(function(r){return r&&r.scheduled>Date.now()+3600000;})){send(cache);return;}
   selected=id;cache=[];onBoard=function(err,list){if(err)return done(err);cache=list;send(list);};localWorker.postMessage({id:id});return;
  }
  if(key==='berlin')return get(bvg+'stops/'+encodeURIComponent(id)+'/departures?duration=100&results=40&stopovers=true',function(err,data){
