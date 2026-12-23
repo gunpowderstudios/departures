@@ -31,10 +31,12 @@ button,select,input,label,.back,.primary{font-family:LED,"Courier New",monospace
 .brand{font-size:19px}.brand small{font-size:var(--dm-min)}.brand img{width:42px;height:42px}@media(max-width:620px){.brand{font-size:16px}.brand small{font-size:var(--dm-min)}}
 @media(max-width:400px){.back{font-size:var(--dm-min);padding:8px 10px}.brand img{width:36px;height:36px}.brand small{font-size:var(--dm-min)}}
 </style>
-<link rel="stylesheet" href="dotmatrix.css?v=1.15.28"><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><link rel="stylesheet" href="headings.css?v=1.0.0">
+<link rel="stylesheet" href="dotmatrix.css?v=1.15.28"><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><link rel="stylesheet" href="ui.css?v=1.0.2">
+<style>/* Phones: title (two lines if needed) and the Departures button share the top row, as on the railway map */
+@media(max-width:560px){header{flex-wrap:nowrap!important}header .brand{min-width:0;line-height:1.15}header .brand img{flex:none}header .brand small{display:none!important}}</style>
 </head>
-<body><main>
-<header><a class="brand" href="./"><img src="trainspotting.png" alt=""><span>TIM’S TIMETABLE<small>A Live Transport Matrix · Free &amp; open source</small></span></a><a class="back" href="./">Live board</a></header>
+<body class="sub-page"><main>
+<header><a class="brand" href="./"><img src="trainspotting.png" alt=""><span>TIM’S TIMETABLE<small>A Live Transport Matrix · Free &amp; open source</small></span></a><a class="back" href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Departures</a></header>
 <h1>ABOUT</h1>
 <p>Tim’s Timetable is a free live transport board in the style of the dot-matrix departure displays of the 1980s. It finds nearby transport, with live departures where the local data provider supports them. Where live forecasts are unavailable, the board identifies scheduled times, mapped stops or vehicle positions.</p>
 <h2>WHERE IT WORKS</h2>

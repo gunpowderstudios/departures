@@ -107,7 +107,7 @@ function closeCluster(){if(!cluster)return;show(region);}
 function stationList(){
  var box=$('stationList');box.textContent='';$('filter').hidden=false;$('stationTitle').textContent=cluster?data.clusters[cluster].title:'Main stations';
  var q=$('filter').value.toLowerCase().trim(),stations=(cluster?data.clusters[cluster].stations:hubs(true)).filter(function(s){return !q||[s.name,s.label,s.code].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return a.name.localeCompare(b.name);});
- stations.forEach(function(s){var a=doc.createElement('a');a.className='station-link';a.href=stationURL(s);a.textContent=s.name;var small=doc.createElement('small');small.textContent=s.mapped?'Mapped stops ›':'Departures ›';a.appendChild(small);box.appendChild(a);});
+ stations.forEach(function(s){var a=doc.createElement('a');a.className='station-link'+(s.mapped?' mapped':'');a.href=stationURL(s);a.setAttribute('aria-label',(s.mapped?'Open nearby mapped transport at ':'Open departures at ')+s.name);var nm=doc.createElement('span');nm.textContent=s.name;a.appendChild(nm);var ch=doc.createElementNS('http://www.w3.org/2000/svg','svg');ch.setAttribute('class','chev');ch.setAttribute('aria-hidden','true');ch.setAttribute('viewBox','0 0 24 24');ch.setAttribute('fill','none');ch.setAttribute('stroke','currentColor');ch.setAttribute('stroke-width','2');ch.setAttribute('stroke-linecap','round');ch.setAttribute('stroke-linejoin','round');var pa=doc.createElementNS('http://www.w3.org/2000/svg','path');pa.setAttribute('d','m9 18 6-6-6-6');ch.appendChild(pa);a.appendChild(ch);box.appendChild(a);});
  if(!stations.length){var p=doc.createElement('p');p.textContent='No matching main stations.';box.appendChild(p);}
 }
 function show(which){
