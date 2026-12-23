@@ -128,3 +128,14 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
 .soon-row{display:flex;justify-content:flex-end;margin:6px 0 4px}
 #soonBtn{min-height:36px;padding:4px 12px;font-size:var(--dm-min,14px);letter-spacing:.06em;text-transform:uppercase}
 #soonBtn.on{background:#80ff48!important;color:#071007!important;border-color:#80ff48!important}
+
+/* planner: When row and "Did you mean" hint */
+.sg-hint{padding:6px 10px;color:var(--muted,#6aa150);font-size:var(--dm-min,14px);letter-spacing:.06em;text-transform:uppercase}
+
+/* Where to? live suggestions */
+.where-suggest{margin-top:6px;border:1px solid var(--line,#1f4d1f);border-radius:10px;background:var(--panel,#061106);max-height:280px;overflow:auto}
+.where-suggest button{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line,#1f4d1f);border-radius:0;background:transparent;color:inherit;font:inherit}
+.where-suggest button:last-child{border-bottom:0}
+.where-suggest button:hover,.where-suggest button:focus{background:rgba(128,255,72,.14);outline:none}
+.where-suggest .wn{min-width:0;overflow-wrap:anywhere}.where-suggest .wt{flex:none;color:var(--muted,#6aa150);font-size:var(--dm-min,14px);text-transform:uppercase;letter-spacing:.06em}
+.where-suggest .wh{padding:6px 12px;color:var(--muted,#6aa150);font-size:var(--dm-min,14px);text-transform:uppercase;letter-spacing:.06em}
