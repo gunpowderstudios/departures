@@ -3,7 +3,6 @@
    - Everything is in the dot-matrix (LED) font: change --dm-font to change it all.
    - Nothing is smaller than --dm-min. Dots turn to mush below about 14px, so small text is for nobody.
    - The font only comes in one weight: never let the browser fake a bold, it smears the dots. */
-@font-face{font-family:"Trainspot LED Fixed";src:url("retro-led.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"Trainspot LED Tight";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"Trainspot LED";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:LED;src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}   /* (the older name the About and Trip pages use) */
@@ -30,7 +29,7 @@ html body p,html body li,html body label,html body td,html body th,html body but
 html body h1,html body h2,html body .brand-title,html body #stationName,html body .guide-title{letter-spacing:var(--dm-track-head)!important;word-spacing:var(--dm-word)}
 /* times and the clock stay tight so 17:34 does not fall apart */
 html body .clock,html body .clock *,html body #clock,html body #seconds,html body #nextTime,html body .times,html body .times *,html body .time,html body .departs{letter-spacing:.02em!important;word-spacing:0}
-html body .clock,html body .clock *,html body #clock,html body #clock *,html body #seconds{font-family:"Trainspot LED Fixed","Trainspot LED",monospace!important}
+html body .clock,html body .clock *,html body #clock,html body #clock *,html body #seconds{font-family:"Trainspot LED","Courier New",monospace!important}
 @media(max-width:360px){html body p,html body li,html body label,html body td,html body th,html body button,html body input,html body select,html body a,html body small,html body span,html body div,html body h3{letter-spacing:.05em!important}}
 
 /* Never split a word: no hyphenation, no breaking inside words. Lines may wrap between words only. */

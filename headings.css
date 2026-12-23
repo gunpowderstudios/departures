@@ -1,0 +1,10 @@
+/* One size for headlines across the app.
+   Page titles (h1) and popup titles: 30px. Section headings within a page (h2): 22px.
+   The live board's station name (#stationName) is part of the display, not a headline, so it keeps its own size.
+   The :not(#…) parts only raise specificity, so these win over each page's own heading sizes. */
+html body h1:not(#stationName){font-size:30px!important;line-height:calc(1.1em + 2px)!important}
+html body h2:not(#no-id){font-size:22px!important}
+html body .overlay h2:not(#no-id){font-size:30px!important}
+/* Same letter spacing on every page's headlines as on the live board (dotmatrix.css --dm-track-head and --dm-word).
+   Left off when the Readable text setting is on. */
+html:not(.readable-text) body h1:not(#stationName),html:not(.readable-text) body h2:not(#no-id),html:not(.readable-text) body h3:not(#no-id){letter-spacing:.05em!important;word-spacing:.15em}

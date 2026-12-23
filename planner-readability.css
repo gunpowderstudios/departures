@@ -82,3 +82,6 @@ html body.retro #locationOverlay label,html body.retro #locationOverlay input,ht
  html body #locationOverlay h2{font-size:24px}
  html body #locationOverlay .actions button{flex:1 1 auto}
 }
+/* Headlines stay in the dot-matrix font, like the Settings and Saved trips popups: Plan a trip, Get me home, Find local transport */
+html:not(.readable-text) body.trip-page main h1,html:not(.readable-text) body #locationOverlay .settings h2{font-family:"Trainspot LED","Courier New",monospace!important;font-weight:400!important;letter-spacing:.05em!important;text-transform:uppercase!important;font-synthesis:none}
+html body #locationOverlay .settings h2{font-size:30px!important}
