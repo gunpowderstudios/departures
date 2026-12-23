@@ -40,3 +40,8 @@ html body header .brand img,html body header .brand .train-icon,html body .brand
 html body header .brand .brand-title{font-size:17px!important;line-height:1.06!important;display:block;letter-spacing:.05em}
 @media(max-width:700.98px){html body header .brand small,html body header .brand .brand-thanks{display:none!important}}
 @media(min-width:701px){html body header .brand,html body header .brand .brand-title{font-size:19px!important}html body header .brand br{display:none}}
+
+/* Phones: a line of dots across the very top (sits under the iPhone status bar gradient and pushes the header down a little). */
+@media(max-width:700.98px){
+ html:not(.display-mode) body::before{content:"";display:block;height:8px;margin:calc(env(safe-area-inset-top,0px) + 10px) 0 6px;background-image:radial-gradient(circle,#80ff48 1.7px,transparent 2.2px);background-size:8px 8px;background-position:center;opacity:.75}
+}
