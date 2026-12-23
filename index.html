@@ -859,6 +859,34 @@ html body.bus-mode #rows .service-row td.bus-destination .train-toggle:before{co
  html body #board[data-layout="rail"] #widths col:nth-child(5){width:18%!important}
 }
 </style>
+<style>
+/* Phone header: keep brand and LIVE/cog in the first row, never under one another. */
+@media(max-width:700px){
+ html:not(.display-mode) body main #displayTopDock header{display:flex!important;flex-wrap:wrap!important;gap:5px!important;overflow:visible!important;width:100%}
+ html:not(.display-mode) body main #displayTopDock header>.brand{order:1!important;flex:1 1 0!important;min-width:0;max-width:100%;gap:6px!important;overflow:hidden}
+ html:not(.display-mode) body main #displayTopDock header>.brand .train-icon{width:28px!important;height:28px!important;flex:0 0 28px!important;margin:0!important}
+ html:not(.display-mode) body main #displayTopDock header>.brand .brand-title{display:block!important;min-width:0;max-width:100%;font-size:16px!important;font-size:clamp(15px,4vw,20px)!important;line-height:1.12!important;letter-spacing:.02em!important;white-space:normal!important;overflow-wrap:normal!important}
+ html:not(.display-mode) body main #displayTopDock header>.brand .brand-thanks{display:none!important}
+ html:not(.display-mode) body main #displayTopDock header>#liveBtn{order:2!important;flex:0 0 auto!important;margin:0!important;font-size:16px!important;padding:0 10px!important;min-height:44px;white-space:nowrap}
+ html:not(.display-mode) body main #displayTopDock header>#settingsBtn{order:3!important;flex:0 0 44px!important;margin:0!important;min-height:44px}
+ html:not(.display-mode) body main #displayTopDock header>.top-tabs{order:4!important;flex:1 0 100%!important;min-width:0;width:100%!important;margin:3px 0!important}
+ html:not(.display-mode) body main #displayTopDock header>.trip-actions{display:contents!important}
+ html:not(.display-mode) body main #displayTopDock header #mapBtn{order:7!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;min-height:44px!important;height:44px!important;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center}
+ html:not(.display-mode) body main #displayTopDock header #tripBtn{min-width:50px!important;flex:1 1 50px!important;padding:0 5px!important}
+}
+@media(max-width:380px){
+ html:not(.display-mode) body main #displayTopDock header>.brand .brand-title{font-size:15px!important}
+ html:not(.display-mode) body main #displayTopDock header>#liveBtn{font-size:15px!important;padding:0 8px!important}
+ /* On very narrow phones, keep every shortcut large enough to tap; wrap cleanly. */
+ html:not(.display-mode) body main #displayTopDock header #homeBtn,
+ html:not(.display-mode) body main #displayTopDock header #tripBtn,
+ html:not(.display-mode) body main #displayTopDock header #thermosBtn,
+ html:not(.display-mode) body main #displayTopDock header #mapBtn,
+ html:not(.display-mode) body main #displayTopDock header #shareBtn,
+ html:not(.display-mode) body main #displayTopDock header #locationBtn,
+ html:not(.display-mode) body main #displayTopDock header #headerSound{flex:1 1 calc((100% - 15px) / 4)!important;min-width:44px!important}
+}
+</style>
 </head>
 <body>
 <main>
@@ -875,7 +903,7 @@ html body.bus-mode #rows .service-row td.bus-destination .train-toggle:before{co
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh times ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.14</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.15</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -887,7 +915,7 @@ html body.bus-mode #rows .service-row td.bus-destination .train-toggle:before{co
 <table id="board" tabindex="-1" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th scope="col" id="col1">Time</th><th scope="col" id="destinationHead">Destination</th><th scope="col" id="col3">Plat.</th><th scope="col" id="arrHead">Arrives</th><th scope="col" id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.14</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.15</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
