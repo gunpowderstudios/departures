@@ -139,3 +139,4 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
 .where-suggest button:hover,.where-suggest button:focus{background:rgba(128,255,72,.14);outline:none}
 .where-suggest .wn{min-width:0;overflow-wrap:anywhere}.where-suggest .wt{flex:none;color:var(--muted,#6aa150);font-size:var(--dm-min,14px);text-transform:uppercase;letter-spacing:.06em}
 .where-suggest .wh{padding:6px 12px;color:var(--muted,#6aa150);font-size:var(--dm-min,14px);text-transform:uppercase;letter-spacing:.06em}
+.soon-row{gap:8px}#soonReset{min-height:36px;padding:4px 12px;font-size:var(--dm-min,14px);letter-spacing:.06em;text-transform:uppercase}#soonReset:disabled{opacity:.4}
