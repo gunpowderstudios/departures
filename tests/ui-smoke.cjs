@@ -4,11 +4,20 @@
 // It serves the repo itself on a free port, so no other server is needed.
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-let pw;
-try{pw=require(process.env.PLAYWRIGHT_PATH||'playwright');}catch(e){
-  console.error('Playwright not found. Install it (npm i -g playwright) or set PLAYWRIGHT_PATH to its folder, e.g. ~/.npm/_npx/<id>/node_modules/playwright');
-  process.exit(2);
+if(Number(process.versions.node.split('.')[0])<20){console.error('Needs Node 20 or later (this is '+process.version+').');process.exit(2);}
+// Find Playwright: PLAYWRIGHT_PATH, a local install, or a global one (npm i -g playwright).
+function findPlaywright(){
+  const tries=[process.env.PLAYWRIGHT_PATH,'playwright'];
+  const sh=c=>{try{return require('node:child_process').execSync(c,{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch(e){return '';}};
+  const root=sh('npm root -g');if(root)tries.push(path.join(root,'playwright'));
+  // The playwright command points into its package folder, wherever npm put it (asdf, Homebrew, nvm…).
+  const cli=sh('command -v playwright');if(cli){try{tries.push(path.dirname(fs.realpathSync(cli)));}catch(e){}}
+  tries.push('/opt/homebrew/lib/node_modules/playwright','/usr/local/lib/node_modules/playwright');
+  for(const t of tries.filter(Boolean)){try{return require(t);}catch(e){}}
+  return null;
 }
+const pw=findPlaywright();
+if(!pw){console.error('Playwright not found. Install it with: npm i -g playwright (or set PLAYWRIGHT_PATH to its folder).');process.exit(2);}
 const root=path.resolve(__dirname,'..');
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.png':'image/png','.ico':'image/x-icon','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const server=http.createServer((req,res)=>{

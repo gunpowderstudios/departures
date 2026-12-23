@@ -34,7 +34,7 @@ For a new CSS or JS file, check that it's linked with a `?v=` number and is in t
 
 ## 3. Test
 
-Run these with Node 18 or later. Some machines have an old default `node`; check `node --version`.
+Run these with Node 18 or later (the browser test needs Node 20 or later). Some machines have an old default `node`; check `node --version`. The repo's `.tool-versions` asks asdf for Node 24.
 
 ```sh
 node tests/transport.cjs && node tests/rail-map.cjs && node tests/map-gestures.cjs

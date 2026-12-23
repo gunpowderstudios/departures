@@ -54,7 +54,7 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
   - buttons are 44px or 30px tall;
   - page titles are 30px.
 
-  It needs Playwright and Chrome, which aren't repo dependencies. Install with `npm i -g playwright`, or point `PLAYWRIGHT_PATH` at a playwright folder.
+  It needs Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
 
 ## Design rules
 
