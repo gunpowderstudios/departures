@@ -826,7 +826,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <div class="menu-grid"><button type="button" id="menuLive">LIVE ↻</button><button type="button" id="menuRefresh">Refresh times ↻</button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.14.1</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.14.2</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -838,7 +838,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 <table id="board" aria-label="Train departures"><colgroup id="widths"><col style="width:18%"><col style="width:45%"><col style="width:13%"><col style="width:24%"></colgroup><thead><tr><th id="col1">Time</th><th>Destination</th><th id="col3">Plat.</th><th id="arrHead">Arrives</th><th id="col4">Expected</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="notice">Connecting to live railway data…</td></tr></tbody></table>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button">Refresh ↻</button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.14.1</span></p>
+<p class="about-link"><a href="about.html">About</a> · <span class="version-stamp" aria-label="App version">v1.14.2</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -2282,19 +2282,35 @@ try{
   if(sname)config.busStops[sbus]=sname;if(sids.length){config.busStopIds[sbus]=sids;config.stopNames=config.stopNames||{};if(sname)sids.forEach(function(id){config.stopNames[id]=sname;});}
   mode='bus';config.locationConfigured=true;sharedApplied=true;
  }
- if(sharedApplied){save();travelDefault=false;try{history.replaceState(null,'',location.pathname);}catch(e){}}
+ if(sharedApplied){travelDefault=false;}
 }catch(e){}
-$('shareBtn').onclick=function(){
- var base=location.origin+location.pathname.replace(/[^\/]*$/,''),enc=encodeURIComponent,url,label;
- if(mode==='bus'&&config.busRoute&&config.busRoute!=='tram'){
-  var bn=config.busStops[config.busRoute]||busName||'',bi=(config.busStopIds[config.busRoute]||[]).join(',');
-  url=base+'?bus='+enc(config.busRoute)+'&n='+enc(bn)+(bi?'&ids='+enc(bi):'');label='Bus '+config.busRoute+(bn?' from '+bn:'');
- }else{
-  url=base+'?station='+enc(config.station)+'&n='+enc(stationName||config.station);label=(stationName||config.station)+' departures';
+function boardURL(){
+ var u=new URL(location.pathname,location.origin);
+ if(network!=='gb'||foreign)return u.href;
+ if(picked==='Buses'&&config.regionalPoint&&/^[A-Z]{3}$/.test(config.station)){
+  u.searchParams.set('station',config.station);u.searchParams.set('mode','buses');
+ }else if(!picked&&mode==='bus'&&config.busRoute&&config.busRoute!=='tram'){
+  u.searchParams.set('bus',config.busRoute);
+  var ids=(config.busStopIds[config.busRoute]||[]).join(',');
+  if(ids)u.searchParams.set('ids',ids);
+  var name=config.busStops[config.busRoute]||busName||'';if(name)u.searchParams.set('n',name);
+ }else if(!picked&&mode==='train'&&/^[A-Z]{3}$/.test(config.station)){
+  u.searchParams.set('station',config.station);
  }
- window.__share(url,'Tim\u2019s Timetable',label+' on Tim\u2019s Timetable',$('updateStatus'));
+ return u.href;
+}
+function syncBoardURL(){try{var url=boardURL();if(url!==location.href)history.replaceState(null,'',url);}catch(e){}}
+$('shareBtn').onclick=function(){
+ window.__share(boardURL(),'Tim’s Timetable','Live transport on Tim’s Timetable',$('updateStatus'));
 };
-if(migrateCalling)save();makeQuick();theme();setInterval(tick,1000);reset();if(network==='gb'&&!sharedApplied&&!travelDefault&&config.regionalPoint)findMapStops(config.regionalPoint);if(misplacedPostcode){save();showLocation(false,misplacedPostcode);}else if(!sharedApplied&&network==='gb'&&!returningUser){showLocation(true);}else if(!sharedApplied&&network!=='localfeed'&&travelDefault&&navigator.geolocation){startupFix=true;toggleTravel();}else if(!sharedApplied&&!homeFallback()&&!returningUser){showLocation(true);}
+if(migrateCalling)save();makeQuick();theme();setInterval(tick,1000);reset();if(sharedApplied&&sst&&sq.get('mode')==='buses'){
+ locRequest('stations.json',function(err,data){
+  var st=!err&&Array.isArray(data)&&data.find(function(x){return x.crsCode===sst;});
+  if(!st||st.lat==null||st.long==null||!isFinite(Number(st.lat))||!isFinite(Number(st.long))){warning('Shared bus location unavailable.');return;}
+  config.busRoutes=[];config.busRoute='';config.transit={};config.regionalPoint={lat:Number(st.lat),lon:Number(st.long),label:st.stationName};mapped={};picked='Buses';drawTabs();findMapStops(config.regionalPoint);
+ });
+}
+setInterval(function(){if(!(sharedApplied&&sst&&sq.get('mode')==='buses'&&!config.regionalPoint))syncBoardURL();},1000);if(network==='gb'&&!sharedApplied&&!travelDefault&&config.regionalPoint)findMapStops(config.regionalPoint);if(misplacedPostcode){save();showLocation(false,misplacedPostcode);}else if(!sharedApplied&&network==='gb'&&!returningUser){showLocation(true);}else if(!sharedApplied&&network!=='localfeed'&&travelDefault&&navigator.geolocation){startupFix=true;toggleTravel();}else if(!sharedApplied&&!homeFallback()&&!returningUser){showLocation(true);}
 })();
 
 </script>
