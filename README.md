@@ -42,7 +42,7 @@ The board marks timetable-only platforms as "Plan", does not label unknown forec
 
 ## Experimental railway map
 
-Open **Map** to explore a green dot-matrix outline of the United Kingdom. It uses a small local UK-only subset of Natural Earth / World Atlas 1:110m boundary data. Great Britain has clickable live departure hubs and schematic corridors. Belfast and Derry/Londonderry link to the official Translink train timetables until a live Northern Ireland provider is integrated. The original world data is retained for possible future expansion but is not loaded by the UK map. Station names and CRS coordinates come from `stations.json` for Great Britain. No location permission or live feed requests are needed to open the map. Run `node tests/rail-map.cjs` to check geometry and station links.
+The UK tab includes Great Britain, Northern Ireland and the Republic of Ireland; Europe shows selected continental hubs. Bright dots open the corresponding live board where an existing provider is connected. Muted dots open the same app’s nearby mapped stops view without claiming live predictions. Regional outlines use Natural Earth / World Atlas 1:110m data, and selected rail corridors are schematic rather than exact track routes. The map is not a live vehicle tracker.
 
 ## Use it as a display
 

@@ -18,9 +18,10 @@ function projectCountry(c,hubs){
  return {project:project,bounds:b,scale:scale,cos:cos,mid:mid,cx:cx};
 }
 function arrangeLabels(nodes,min,max,gap){nodes.sort(function(a,b){return a.y-b.y;});nodes.forEach(function(n,i){n.labelY=Math.max(n.y,i?nodes[i-1].labelY+gap:min);});for(var i=nodes.length-1;i>=0;i--)nodes[i].labelY=Math.min(nodes[i].labelY,i===nodes.length-1?max:nodes[i+1].labelY-gap);}
-function stationURL(s){if(s.operator==='translink')return 'https://www.translink.co.uk/timetables?page=1&transportMode=Train';return './?station='+encodeURIComponent(s.code)+'&n='+encodeURIComponent(s.name);}
-var api={decode:decode,countryAt:countryAt,projectCountry:projectCountry,arrangeLabels:arrangeLabels,stationURL:stationURL};if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}root.TTRailMap=api;
-var doc=root.document,$=function(s){return doc.getElementById(s);},svg=$('map'),countries=[],data=null,current=null,query={};
+function stationURL(s){if(s.mapped||s.operator)return './?mapPlace='+encodeURIComponent(s.code);return './?'+(s.network?'network='+encodeURIComponent(s.network)+'&':'')+'station='+encodeURIComponent(s.code)+'&n='+encodeURIComponent(s.name);}
+function regionShape(countries,region){var ids=region==='europe'?['826','372','578','250','752','616','040','348','642','440','428','233','276','100','300','008','191','756','442','056','528','620','724','380','208','705','246','703','203','070','807','688','499']:['826','372'];return {id:region,polygons:countries.filter(function(c){return ids.indexOf(c.id)>=0;}).reduce(function(a,c){return a.concat(c.polygons.filter(function(p){return region!=='europe'||p[0].every(function(v){return v[0]>=-25&&v[0]<=33&&v[1]>=34&&v[1]<=72;});}));},[])};}
+var api={decode:decode,countryAt:countryAt,projectCountry:projectCountry,arrangeLabels:arrangeLabels,stationURL:stationURL,regionShape:regionShape};if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}root.TTRailMap=api;
+var doc=root.document,$=function(s){return doc.getElementById(s);},svg=$('map'),countries=[],data=null,current=null,query={},region='uk';
 try{new URLSearchParams(root.location.search).forEach(function(v,k){query[k]=v;});}catch(e){}
 function make(tag,attrs,host){var el=doc.createElementNS(NS,tag);Object.keys(attrs||{}).forEach(function(k){el.setAttribute(k,attrs[k]);});(host||svg).appendChild(el);return el;}
 function get(url,done){var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onload=function(){try{if(x.status!==200)throw Error();done(null,JSON.parse(x.responseText));}catch(e){done('Could not load '+url);}};x.onerror=x.ontimeout=function(){done('Could not load '+url);};x.send();}
@@ -30,15 +31,16 @@ function drawLand(country,proj){
  var path='',step=7;for(var y=18;y<740;y+=step){for(var x=18;x<760;x+=step){if(polygons.some(function(p){return contains([x,y],p);}))path+='M'+x+' '+y+'h0.01 ';}}
  make('path',{d:path,fill:'none',stroke:'#2b5731','stroke-width':3.7,'stroke-linecap':'round'});
 }
+function hubs(all){return region==='europe'?data.europe:data.stations.concat(all?data.terminals:[],data.northernIreland||[],data.ireland||[]);}
 function drawHubs(proj){
- var nodes=data.stations.concat(data.northernIreland||[]).map(function(s){var p=proj.project(s.lon,s.lat);return {s:s,x:p[0],y:p[1],side:p[0]<380?'left':'right'};}),by={};nodes.forEach(function(n){by[n.s.code]=n;});
- data.corridors.forEach(function(c){var p=c.map(function(code){return by[code];}).filter(Boolean);if(p.length>1)make('polyline',{points:p.map(function(n){return n.x.toFixed(1)+','+n.y.toFixed(1);}).join(' '),fill:'none',stroke:'#5bbb3e','stroke-width':3,'stroke-dasharray':'0.1 7','stroke-linecap':'round','stroke-linejoin':'round'});});
+ var nodes=hubs(false).map(function(s){var p=proj.project(s.lon,s.lat);return {s:s,x:p[0],y:p[1],side:p[0]<380?'left':'right'};}),by={};nodes.forEach(function(n){by[n.s.code]=n;});
+ (region==='uk'?data.corridors:[]).forEach(function(c){var p=c.map(function(code){return by[code];}).filter(Boolean);if(p.length>1)make('polyline',{points:p.map(function(n){return n.x.toFixed(1)+','+n.y.toFixed(1);}).join(' '),fill:'none',stroke:'#5bbb3e','stroke-width':3,'stroke-dasharray':'0.1 7','stroke-linecap':'round','stroke-linejoin':'round'});});
  ['left','right'].forEach(function(side){var group=nodes.filter(function(n){return n.side===side;});arrangeLabels(group,22,715,23);group.forEach(function(n){
   var anchor=side==='left'?23:737,edge=side==='left'?176:584,leader=side==='left'?n.x-7:n.x+7;
-  var a=make('a',{'class':'map-station'+(n.s.operator?' operator':''),'aria-label':(n.s.operator?'Open Translink timetables for ':'Open live departures at ')+n.s.name,tabindex:'0'});if(n.s.operator){a.setAttribute('target','_blank');a.setAttribute('rel','noopener');}a.setAttributeNS(XLINK,'xlink:href',stationURL(n.s));a.setAttribute('href',stationURL(n.s));
+  var a=make('a',{'class':'map-station'+(n.s.mapped?' operator':''),'aria-label':(n.s.mapped?'Open nearby mapped transport at ':'Open departures at ')+n.s.name,tabindex:'0'});a.setAttributeNS(XLINK,'xlink:href',stationURL(n.s));a.setAttribute('href',stationURL(n.s));
   var title=make('title',{},a);title.textContent=n.s.name;
   make('path',{d:'M'+leader+' '+n.y+' L'+edge+' '+n.labelY,fill:'none',stroke:'#396b3b','stroke-width':'1.3'},a);
-  make('circle',{cx:n.x,cy:n.y,r:8,fill:'#0c1d0e',stroke:n.s.operator?'#59864a':'#85ff50','stroke-width':'1.8'},a);
+  make('circle',{cx:n.x,cy:n.y,r:8,fill:'#0c1d0e',stroke:n.s.mapped?'#59864a':'#85ff50','stroke-width':'1.8'},a);
   make('circle',{cx:n.x,cy:n.y,r:4.8,fill:'#a0ff72','class':'core'},a);
   make('circle',{cx:n.x,cy:n.y,r:15,fill:'transparent','class':'hit'},a);
   var t=make('text',{x:anchor,y:n.labelY+5,'text-anchor':side==='left'?'start':'end'},a);t.textContent=n.s.label;
@@ -46,22 +48,26 @@ function drawHubs(proj){
  });});
 }
 function stationList(){
- var box=$('stationList');box.textContent='';var isGB=current&&current.id==='826';$('filter').hidden=!isGB;$('stationTitle').textContent=isGB?'Main stations':'Station coverage';
- if(!isGB){var p=doc.createElement('p');p.textContent='Country map preview. Clickable railway hubs are currently available for Great Britain.';box.appendChild(p);return;}
- var q=$('filter').value.toLowerCase().trim(),stations=data.stations.concat(data.terminals,data.northernIreland||[]).filter(function(s){return !q||[s.name,s.label,s.code].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return a.name.localeCompare(b.name);});
- stations.forEach(function(s){var a=doc.createElement('a');a.className='station-link';a.href=stationURL(s);a.textContent=s.name;var small=doc.createElement('small');small.textContent=s.operator?'Translink ↗':s.code+' ›';if(s.operator){a.target='_blank';a.rel='noopener';}a.appendChild(small);box.appendChild(a);});
+ var box=$('stationList');box.textContent='';$('filter').hidden=false;$('stationTitle').textContent='Main stations';
+ var q=$('filter').value.toLowerCase().trim(),stations=hubs(true).filter(function(s){return !q||[s.name,s.label,s.code].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return a.name.localeCompare(b.name);});
+ stations.forEach(function(s){var a=doc.createElement('a');a.className='station-link';a.href=stationURL(s);a.textContent=s.name;var small=doc.createElement('small');small.textContent=s.mapped?'Mapped stops ›':'Departures ›';a.appendChild(small);box.appendChild(a);});
  if(!stations.length){var p=doc.createElement('p');p.textContent='No matching main stations.';box.appendChild(p);}
 }
-function show(country){
- if(!country)return;current=country;$('title').textContent='United Kingdom · Railway map';setStatus('Choose a bright green station for live departures. Belfast and Derry open Translink timetables until their live feed is connected.');
- while(svg.firstChild)svg.removeChild(svg.firstChild);var p=projectCountry(country,true);drawLand(country,p);drawHubs(p);stationList();
- try{history.replaceState(null,'','map.html'+(query.back?'?back='+encodeURIComponent(query.back):''));}catch(e){}
+function show(which){
+ region=which==='europe'?'europe':'uk';current=regionShape(countries,region);
+ $('title').textContent=region==='europe'?'Europe · Railway map':'UK & Ireland · Railway map';
+ $('ukTab').setAttribute('aria-pressed',String(region==='uk'));$('europeTab').setAttribute('aria-pressed',String(region==='europe'));
+ $('corridorLegend').hidden=region==='europe';$('filter').value='';
+ setStatus('Select a station to open it in Tim’s Timetable. Bright dots have departure feeds; muted dots show mapped stops only.');
+ while(svg.firstChild)svg.removeChild(svg.firstChild);var p=projectCountry(current,true);drawLand(current,p);drawHubs(p);stationList();
+ try{var q=new URLSearchParams();if(region==='europe')q.set('region','europe');if(query.back)q.set('back',query.back);history.replaceState(null,'','map.html'+(q.toString()?'?'+q.toString():''));}catch(e){}
 }
+$('ukTab').onclick=function(){if(data)show('uk');};$('europeTab').onclick=function(){if(data)show('europe');};
 $('filter').oninput=stationList;$('zoom').onclick=function(){var on=$('mapScroll').classList.toggle('enlarged');$('zoom').textContent=on?'Fit map':'Enlarge map';$('zoom').setAttribute('aria-pressed',String(on));};
 if(query.back&&/^\?[^#]{0,600}$/.test(query.back))$('backBoard').href='./'+query.back;
-get('map-uk.json',function(err,world){if(err){setStatus(err+'. Please try again.');return;}try{countries=decode(world);}catch(e){setStatus('Map data unavailable.');return;}
+get('map-world.json',function(err,world){if(err){setStatus(err+'. Please try again.');return;}try{countries=decode(world);}catch(e){setStatus('Map data unavailable.');return;}
  get('map-hubs.json',function(err,hubs){if(err){setStatus(err+'. Please try again.');return;}data=hubs;
- show(countries.filter(function(c){return c.id==='826';})[0]);
+ show(query.region);
  });
 });
 })(typeof window!=='undefined'?window:this);

@@ -13,4 +13,8 @@ const n=[{y:4},{y:4},{y:6}];m.arrangeLabels(n,20,100,22);assert.ok(n[1].labelY-n
 console.log('Railway map checks passed: country lookup, projected locations, station codes, corridors and links.');
 const onlyUK=m.decode(JSON.parse(fs.readFileSync('map-uk.json','utf8')));
 assert.equal(onlyUK.length,1);assert.equal(onlyUK[0].id,'826');assert.equal(m.countryAt(onlyUK,51.8985,-8.4756),undefined);
-for(const ni of h.northernIreland){const [x,y]=m.projectCountry(onlyUK[0],true).project(ni.lon,ni.lat);assert.ok(x>=0&&x<=760&&y>=0&&y<=740);assert.match(m.stationURL(ni),/^https:\/\/www\.translink\.co\.uk\//);}
+for(const ni of h.northernIreland){const [x,y]=m.projectCountry(onlyUK[0],true).project(ni.lon,ni.lat);assert.ok(x>=0&&x<=760&&y>=0&&y<=740);assert.match(m.stationURL(ni),/^\.\/\?mapPlace=NI-/);}
+
+for(const region of ['uk','europe']){const shape=m.regionShape(countries,region),proj=m.projectCountry(shape,true),hubs=region==='uk'?h.stations.concat(h.northernIreland,h.ireland):h.europe;assert.ok(shape.polygons.length>1);for(const hub of hubs){const [x,y]=proj.project(hub.lon,hub.lat);assert.ok(x>=0&&x<=760&&y>=0&&y<=740,hub.name);assert.ok(m.stationURL(hub).startsWith('./?'));}}
+assert.match(m.stationURL(h.ireland[0]), /mapPlace=IE-DUBLIN/);
+assert.match(m.stationURL(h.europe.find(s=>s.network==='berlin')), /network=berlin&station=900003201/);
