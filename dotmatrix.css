@@ -145,3 +145,6 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
  html:not(.display-mode) body header #thermosBtn.thermos-btn.trip-link .thermos-label,html:not(.display-mode) body header #tripBtn.trip-link .plan-label{display:none!important}
  html:not(.display-mode) body header #thermosBtn.thermos-btn.trip-link,html:not(.display-mode) body header #tripBtn.trip-link.with-icon{width:44px!important;min-width:44px!important;padding:0!important;justify-content:center}
 }
+
+/* planner: next departure line on each journey */
+.journey .nextline{margin:2px 0 8px;color:#80ff48;font-size:var(--dm-min,14px);letter-spacing:.04em}
