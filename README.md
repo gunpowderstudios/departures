@@ -25,8 +25,9 @@ If location is blocked or unavailable, it says so and lets you search by station
 
 | Where you are | What you get |
 | --- | --- |
-| Great Britain | Live train departures and, in London, live bus arrivals, plus a journey planner (next 24 hours) |
+| Great Britain | Live train departures; London bus arrivals; mapped stops elsewhere and nearby BODS vehicle positions in England (not stop predictions); journey planner where supported |
 | Switzerland | Public transport departures |
+| Belgium | SNCB/NMBS rail departures via iRail |
 | Berlin and Brandenburg | BVG departures |
 | Norway | Entur departures |
 | Hong Kong | KMB and Long Win bus arrivals |
@@ -55,7 +56,7 @@ Your position is only used in your browser, but finding nearby stops means askin
 - **Trip planner:** as you type in the bus and all-transport boxes, stop names go to TfL and postcodes go to Postcodes.io.
 - **Other networks:** the network's own open API (BVG, Entur, Swiss Transport API, KMB).
 
-Only the stations and stops you choose are saved in your browser. Coordinates and postcodes are not stored. Importing a GTFS ZIP keeps the file on your device.
+Stations, stops and preferences are saved in your browser. A manually selected regional area can retain rounded search coordinates locally, and a postcode saved as Home is kept on the device. Shared regional boards use a public station as their search anchor rather than including private GPS coordinates. Importing a GTFS ZIP keeps the file on your device.
 
 ## Data sources and credits
 
@@ -69,6 +70,10 @@ Only the stations and stops you choose are saved in your browser. Coordinates an
 ## Publishing your own copy
 
 Repository Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
+
+## Development checks
+
+Run `node tests/transport.cjs` from the repository root. See [the transport audit and acceptance checklist](TRANSPORT-AUDIT.md) for known coverage limitations and real-device checks.
 
 ## Licence
 

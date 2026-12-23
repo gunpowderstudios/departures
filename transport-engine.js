@@ -2,6 +2,21 @@
 (function(root){
 'use strict';
 var pending=Object.create(null),cache=Object.create(null),order=[];
+function number(v){return typeof v==='number'&&isFinite(v);}
+function coordinates(p){return p&&number(p.lat)&&number(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;}
+function sharedLink(search,networks){
+ try{
+  var q=new URLSearchParams(search),network=q.get('network')||'gb',station=q.get('station')||'',bus=q.get('bus')||'',name=(q.get('n')||'').slice(0,100);
+  if(network==='gb'){
+   station=station.toUpperCase();
+   if(/^[A-Z]{3}$/.test(station))return {network:network,station:station,name:name,regional:q.get('mode')==='buses'};
+   if(/^[a-z0-9]{1,5}$/i.test(bus))return {network:network,bus:bus.toLowerCase(),name:name,ids:(q.get('ids')||'').split(',').filter(function(x,i,a){return /^[a-z0-9]{5,20}$/i.test(x)&&a.indexOf(x)===i;}).slice(0,6)};
+  }else if(network!=='localfeed'&&Object.prototype.hasOwnProperty.call(networks,network)&&/^[a-z0-9.:_-]{1,80}$/i.test(station)){
+   return {network:network,station:station,name:name};
+  }
+ }catch(e){}
+ return null;
+}
 function read(url,cb){
  var item=cache[url];
  if(item&&item.until>Date.now()){setTimeout(function(){cb(null,JSON.parse(item.raw));},0);return;}
@@ -34,16 +49,18 @@ function read(url,cb){
 function services(list,now){
  var seen=Object.create(null);
  return list.filter(function(d){
-  if(!d||!isFinite(d.scheduled)||(d.forecast||d.scheduled)<now-30000)return false;
+  if(!d||!number(d.scheduled))return false;
+  if(!number(d.forecast))d.forecast=null;
+  if((d.cancelled||d.forecast===null?d.scheduled:d.forecast)<now-30000)return false;
   d.quality=d.cancelled?'cancelled':d.forecast!=null?'prediction':'scheduled';
   var key=JSON.stringify([d.uid,d.kind,d.line,d.dest,d.scheduled,d.track,d.agency,d.quality,d.forecast]);
   if(seen[key])return false;seen[key]=true;return true;
- }).sort(function(a,b){return (a.forecast||a.scheduled)-(b.forecast||b.scheduled);}).slice(0,60);
+ }).sort(function(a,b){return (a.cancelled||a.forecast===null?a.scheduled:a.forecast)-(b.cancelled||b.forecast===null?b.scheduled:b.forecast);}).slice(0,60);
 }
 function vehicles(list,origin,stops,distance,now){
  var latest=Object.create(null);
  list.forEach(function(b){
-  if(!b||!isFinite(b.lat)||!isFinite(b.lon))return;
+  if(!coordinates(b))return;
   var t=Date.parse(b.at),key=JSON.stringify([b.op,b.id||[b.lat,b.lon,b.dest],b.line]);
   if(!isFinite(t)||now-t>180000||t-now>60000||latest[key]&&latest[key].t>=t)return;
   latest[key]={t:t,b:b};
@@ -52,10 +69,10 @@ function vehicles(list,origin,stops,distance,now){
  Object.keys(latest).forEach(function(k){
   var b=latest[k].b,d=distance(b.lat,b.lon,origin.lat,origin.lon);if(!(d<=1200))return;
   var name='–',min=250;
-  stops.forEach(function(s){var m=distance(b.lat,b.lon,s.lat,s.lon);if(m<=min){min=m;name=s.name;}});
+  stops.forEach(function(s){if(!coordinates(s)||!s.name)return;var m=distance(b.lat,b.lon,s.lat,s.lon);if(m<=min){min=m;name=s.name;}});
   out.push({line:b.line,dest:b.dest,d:d,stop:name,quality:'position'});
  });
  return out.sort(function(a,b){return a.d-b.d;});
 }
-root.TTTransport={read:read,services:services,vehicles:vehicles};
+root.TTTransport={read:read,services:services,vehicles:vehicles,sharedLink:sharedLink};
 })(window);
