@@ -177,3 +177,15 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
  html body.bus-mode #board #rows .service-row td .t-more{display:block;white-space:nowrap;font-size:14px;color:var(--muted);margin-top:2px}
  html body.bus-mode #rows .service-row td.bus-destination{font-size:20px!important}
 }
+
+/* Disruption notice under the station name on the live board. */
+#disruptionNote{display:block;width:100%;box-sizing:border-box;margin:8px 0 10px;padding:9px 12px;border:1px solid var(--bad,#ff6b5a);border-radius:8px;color:var(--bad,#ff6b5a);font-size:14px;line-height:1.3;letter-spacing:.08em}
+#disruptionNote[hidden]{display:none}
+html:not(.readable-text) #disruptionNote{text-transform:uppercase}
+#disruptionNote strong{font-weight:400;font-synthesis:none;display:block}
+#disruptionNote .dn-more{color:var(--muted)}
+#disruptionNote .dn-reason{display:block;margin-top:3px;color:var(--ink)}
+#disruptionNote a{display:inline-block;margin-top:4px;color:var(--ink)}
+
+/* Clock digits sit in equal-width cells, so the narrow 1 never makes the time shift sideways. */
+.clock i.dg{display:inline-block;width:.665em;text-align:center;font-style:normal;letter-spacing:0;margin:0}
