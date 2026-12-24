@@ -1,0 +1,70 @@
+/* Service disruption notice on the live train board.
+   Reads TfL line status (which also covers National Rail operators), and shows one short line
+   under the station name when the train operators serving the station are not on Good Service. */
+(function(){
+ var URL='https://api.tfl.gov.uk/Line/Mode/national-rail,overground,elizabeth-line,dlr,tube/Status';
+ var DETAILS='https://www.nationalrail.co.uk/status-and-disruptions/';
+ var box,lines=null,lastLoad=0;
+ function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+ function operatorsOnBoard(){
+  var seen={},out=[];
+  Array.prototype.forEach.call(document.querySelectorAll('#rows .operator'),function(el){
+   if(el.className.indexOf('replacement')>=0)return;
+   var n=norm(el.textContent);if(n&&!seen[n]){seen[n]=1;out.push(n);}
+  });
+  return out;
+ }
+ function matches(op,line){
+  var name=norm(line.name),mode=line.modeName;
+  if(name&&(op===name||op.indexOf(name)>=0||name.indexOf(op)>=0))return true;
+  if(mode==='overground'&&op.indexOf('overground')>=0)return true;
+  if(mode==='elizabeth-line'&&op.indexOf('elizabeth')>=0)return true;
+  return false;
+ }
+ function worst(line){
+  var list=line.lineStatuses||[],w=null;
+  list.forEach(function(s){if(s.statusSeverity===10)return;if(!w||s.statusSeverity<w.statusSeverity)w=s;});
+  return w;
+ }
+ function clip(t,n){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t;}
+ function ensureBox(){
+  if(box)return box;
+  var board=document.getElementById('board');if(!board||!board.parentNode)return null;
+  box=document.createElement('div');box.id='disruptionNote';box.setAttribute('role','status');box.hidden=true;
+  board.parentNode.insertBefore(box,board);return box;
+ }
+ function render(){
+  var b=ensureBox();if(!b)return;
+  if(!lines||document.body.classList.contains('bus-mode')){b.hidden=true;return;}
+  var ops=operatorsOnBoard(),found=[];
+  lines.forEach(function(line){
+   var s=worst(line);if(!s)return;
+   if(ops.some(function(op){return matches(op,line);}))found.push({line:line,status:s});
+  });
+  if(!found.length){b.hidden=true;return;}
+  found.sort(function(a,c){return a.status.statusSeverity-c.status.statusSeverity;});
+  var f=found[0],reason=String(f.status.reason||(f.status.disruption&&f.status.disruption.description)||'');
+  var link=/https?:\/\/\S+/.exec(reason);
+  var text=reason.replace(/https?:\/\/\S+/g,'').replace(/^[^:]*:\s*/,'');
+  b.textContent='';
+  var head=document.createElement('strong');head.textContent=f.line.name+' · '+f.status.statusSeverityDescription;b.appendChild(head);
+  if(found.length>1){var more=document.createElement('span');more.className='dn-more';more.textContent=' +'+(found.length-1)+' more';b.appendChild(more);}
+  if(clip(text,10)){var p=document.createElement('span');p.className='dn-reason';p.textContent=clip(text,150);b.appendChild(p);}
+  var a=document.createElement('a');a.href=link?link[0]:DETAILS;a.target='_blank';a.rel='noopener';a.textContent='Details';b.appendChild(a);
+  b.hidden=false;
+ }
+ function load(){
+  if(document.hidden||!window.TTTransport)return;
+  lastLoad=Date.now();
+  window.TTTransport.read(URL,function(err,data){
+   if(err||!Array.isArray(data))return;
+   lines=data;render();
+  });
+ }
+ function tick(){
+  if(!lines||Date.now()-lastLoad>300000)load();else render();
+ }
+ setInterval(tick,15000);
+ setTimeout(tick,2500);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(tick,500);});
+})();
