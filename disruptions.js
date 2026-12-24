@@ -14,10 +14,23 @@
   });
   return out;
  }
+ // London Overground is one operator but six lines, so tell them apart by where this station's trains go.
+ var OG={windrush:['croydon','crystal palace','new cross','highbury','dalston','surrey quays','clapham junction','whitechapel','shadwell','canada water'],
+  mildmay:['richmond','stratford','willesden','gunnersbury','kew','acton central','south acton'],
+  lioness:['watford','euston','harrow','wembley'],suffragette:['barking','gospel oak','walthamstow','upper holloway'],
+  weaver:['cheshunt','enfield','chingford','hackney downs','liverpool street'],liberty:['romford','upminster','emerson park','harold wood']};
+ function destinations(){
+  var out=[];Array.prototype.forEach.call(document.querySelectorAll('#rows .service-row td:nth-child(2)'),function(td){out.push(norm(td.textContent));});
+  return out;
+ }
+ function overgroundServes(lineName){
+  var words=OG[lineName];if(!words)return false;
+  return destinations().some(function(d){return words.some(function(w){return d.indexOf(w)>=0;});});
+ }
  function matches(op,line){
   var name=norm(line.name),mode=line.modeName;
   if(name&&(op===name||op.indexOf(name)>=0||name.indexOf(op)>=0))return true;
-  if(mode==='overground'&&op.indexOf('overground')>=0)return true;
+  if(mode==='overground'&&op.indexOf('overground')>=0)return overgroundServes(name);
   if(mode==='elizabeth-line'&&op.indexOf('elizabeth')>=0)return true;
   return false;
  }
