@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
-const THEME=process.env.THEME||'1',ALLOWED={1:['retro-led-tight.ttf'],2:['doto-400.ttf','doto-400-mixed.ttf'],3:['bitcount-250.ttf','bitcount-250-mixed.ttf']}[THEME],FONT=ALLOWED[0];
+const THEME=process.env.THEME||'1',ALLOWED={1:['retro-led-tight.ttf'],2:['doto-400.ttf','doto-400-mixed.ttf'],3:['doto-400.ttf','doto-400-mixed.ttf']}[THEME],FONT=ALLOWED[0];
 const WIDTHS=(process.env.WIDTHS||'360,390,600,700,701,1000,1280').split(',').map(Number);
 const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
 const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];

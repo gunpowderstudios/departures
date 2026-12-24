@@ -814,7 +814,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 #modeBoard .no-stops>div[role=row]{grid-template-columns:17% 63% 20%}
 #modeBoard .no-stops>div[role=row]>span:last-child{display:block;grid-column:3;grid-row:1;text-align:right;color:inherit;font:inherit}
 @media(max-width:720px){#modeBoard .no-stops>div[role=row]{grid-template-columns:20% 51% 29%}}
-</style><style>.stop-times .regional-row span:nth-child(3):before{content:""}@media(max-width:720px){.stop-times .regional-row span:nth-child(3):before{content:"Scheduled "}}</style><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><script src="theme.js?v=1.3.1"></script><style>
+</style><style>.stop-times .regional-row span:nth-child(3):before{content:""}@media(max-width:720px){.stop-times .regional-row span:nth-child(3):before{content:"Scheduled "}}</style><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><script src="theme.js?v=1.3.2"></script><style>
 /* Compact departure board on landscape tablets, independent of device model. */
 @media (min-width:721px) and (max-width:1200px) and (orientation:landscape){
  html body #board[data-layout="bus"] #widths col:nth-child(1){width:10%!important}
@@ -1053,7 +1053,7 @@ html body #board #rows{border:1px solid rgba(140,172,139,.3);border-radius:10px;
 html body #board #rows .stop-panel{padding-bottom:0!important}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
-<link rel="stylesheet" href="ui.css?v=1.0.19">
+<link rel="stylesheet" href="ui.css?v=1.0.20">
 </head>
 <body>
 <main>
@@ -1088,7 +1088,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
 <label for="destination">Only trains calling at (optional)</label><div class="station-autocomplete"><input id="destination" maxlength="80" placeholder="Start typing a destination…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationOptions"><div id="destinationOptions" class="station-options" role="listbox" aria-label="Destination suggestions"></div></div>
-<label for="theme">Theme</label><select id="theme"><option value="1" selected>Theme 1 (default)</option><option value="2">Theme 2 (Doto)</option><option value="3">Theme 3 (Bitcount)</option></select>
+<label for="theme">Theme</label><select id="theme"><option value="1" selected>Theme 1 (default)</option><option value="2">Theme 2 (Doto)</option><option value="3">Theme 3</option></select>
 <label class="check"><input id="readableText" type="checkbox">Clear text mode (easier to read)</label>
 <label for="count">Departures shown</label><select id="count"><option value="4">4 departures</option><option value="6">6 departures</option><option value="8" selected>8 departures</option><option value="10">10 departures</option></select>
 <label class="check"><input id="calling" type="checkbox">Show scrolling calling points (trains and buses)</label><label class="check"><input id="dim" type="checkbox" checked>Dim display between 21:00 and 06:00</label>

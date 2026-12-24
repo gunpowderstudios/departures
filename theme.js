@@ -1,10 +1,10 @@
 /* Theme choice, shared by every page. Sets data-theme on <html>: "1" is the default look; style the others with html[data-theme="2"] and html[data-theme="3"].
-   Themes 2 and 3 differ only in font, so both also get data-look="mixed", which ui.css uses for their shared rules.
+   Theme 3 looks the same as theme 2 for now, until it gets a design of its own. Both also get data-look="mixed", which ui.css uses for their shared rules.
    A theme can also swap the dot-matrix font: FONTS maps a theme to a font file, which takes over the names every page already uses for that font.
    EXTRA adds fonts under names of their own, for the parts a theme styles differently (see ui.css). */
 (function(){
 'use strict';
-var key='tt-theme',root=document.documentElement,FONTS={'2':'doto-400.ttf','3':'bitcount-250.ttf'},EXTRA={'2':{'Board Mixed':'doto-400-mixed.ttf'},'3':{'Board Mixed':'bitcount-250-mixed.ttf'}},NAMES=['Trainspot LED','Trainspot LED Tight','LED','Matrix'],faces=null;
+var key='tt-theme',root=document.documentElement,FONTS={'2':'doto-400.ttf','3':'doto-400.ttf'},EXTRA={'2':{'Board Mixed':'doto-400-mixed.ttf'},'3':{'Board Mixed':'doto-400-mixed.ttf'}},NAMES=['Trainspot LED','Trainspot LED Tight','LED','Matrix'],faces=null;
 // Resolve files next to this script, because make-your-own/ is a folder down.
 var base=document.currentScript?document.currentScript.src.replace(/[^\/]*$/,''):'./';
 function valid(v){return v==='2'||v==='3'?v:'1';}

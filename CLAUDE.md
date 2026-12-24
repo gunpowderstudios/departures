@@ -50,7 +50,7 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 - **Plain Node scripts:** `node tests/transport.cjs`, `node tests/rail-map.cjs` and `node tests/map-gestures.cjs`. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
 - **Browser smoke test:** `node tests/ui-smoke.cjs`. It covers every page at 7 widths and checks:
   - no script errors and no sideways scroll;
-  - only the theme's own font is loaded (`retro-led-tight.ttf`, or the `doto-400` pair in theme 2 and the `bitcount-250` pair in theme 3);
+  - only the theme's own font is loaded (`retro-led-tight.ttf`, or the `doto-400` pair in themes 2 and 3);
   - the live board header stays on one row;
   - the Departures button sits beside the title;
   - buttons are 44px or 30px tall;
@@ -82,7 +82,7 @@ The yellow typing flash on new departures stays.
 
 - There's one dot-matrix font: `retro-led-tight.ttf`, used under the names "Trainspot LED", "LED" and "Matrix". Don't add another font file, except for a theme.
 - Theme 2 uses our own version of Doto 400 (`doto-400.ttf`, licence in `doto-OFL.txt`) instead. It keeps Doto's 7-dot capitals, but the dots are round and larger, letters take only the width they need, the space is half width, and several characters are redrawn (including 0, 1, 5, 6, 9, A, B, D, V, &, a 6-dot-wide M and W, the colon and some lowercase letters). Digits are equal width except the narrower 1, so the clock uses fixed-width cells (end of `ui.css`). In `doto-400.ttf` lowercase letters draw as capitals; `doto-400-mixed.ttf` has real lowercase. Don't replace either with a download from Google Fonts. `theme.js` points the same three names at it, so write CSS with those names as usual.
-- Theme 3 is the same as theme 2 but uses Bitcount Prop Single 250 (`bitcount-250.ttf`, licence in `bitcount-OFL.txt`). Our copy is an exact weight 250 made from the variable font (Google's static file is really 200), with lowercase drawn as capitals and "1" as wide as the other digits.
+- Theme 3 is the same as theme 2 for now, including the font. It's kept as its own option because it will become a completely different design.
 - In themes 2 and 3 (`html[data-look="mixed"]`), board information (statuses, calling points, operators, the "Next Train" label) is in upper and lower case, using the `-mixed` font files as "Board Mixed" (end of `ui.css`). The station name, destinations, the time to the next train, buttons, headings and other labels stay in capitals.
 - It has one weight. Always use `font-weight:400` and `font-synthesis:none`, because a faked bold smears the dots.
 - Letter spacing: `.05em` for headlines and `.08em` for other dot-matrix text (as in `dotmatrix.css`). Themes 2 and 3 use normal spacing (end of `ui.css`).
