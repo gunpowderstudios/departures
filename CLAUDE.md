@@ -28,6 +28,7 @@ Live departure boards and a journey planner in a 1980s dot-matrix style. Live at
 | `ui.css` | Shared UI rules loaded on every page: headline sizes, the button style, the Departures button. |
 | `worker/tt-proxy.js` | Caching proxy for live feeds. |
 | `led/` | Python driver for a physical LED panel. |
+| `tools/doto-font/` | Scripts that build theme 2's fonts, with a README. Not used by the site. |
 
 ## Releasing: version and cache busting
 
