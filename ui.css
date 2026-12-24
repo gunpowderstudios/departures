@@ -66,5 +66,6 @@ html[data-theme="3"] body header::after{content:"Theme 3 (Bitcount)"}
 /* Theme 2 on the narrowest phones: Doto's letters are spaced a touch wider than Bitcount's, so bus destinations go down one more size to fit. */
 @media(max-width:389.98px){html[data-theme="2"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1):not(#x2){font-size:15px!important}}
 
-/* Themes 2 and 3: their digits are already equal width, so the clock doesn't need the default font's fixed-width digit cells (dotmatrix.css), which are the wrong size for them. */
-html[data-look="mixed"]:not(.readable-text) body .clock i.dg{display:inline;width:auto}
+/* The clock's fixed-width digit cells (dotmatrix.css) are sized for the default font. Theme 2's digits are .63em wide with a narrower 1, so its cells are .63em. Theme 3's digits are already equal width, so it needs none. */
+html[data-theme="2"]:not(.readable-text) body .clock i.dg{width:.63em}
+html[data-theme="3"]:not(.readable-text) body .clock i.dg{display:inline;width:auto}
