@@ -35,7 +35,7 @@ function read(url,cb){
  var proxy=root.__ttVia&&root.__ttVia(url);
  function finish(err,raw){
   var wait=pending[url];delete pending[url];
-  var ttl=/stop-board/.test(url)?30:/stations\.json|irail\.be\/stations\//.test(url)?86400:/\/Arrivals|\/departures|\/liveboard/.test(url)?15:/overpass|\/StopPoint\?/.test(url)?900:60;
+  var ttl=/stop-board/.test(url)?30:/stations\.json|irail\.be\/stations\//.test(url)?86400:/\/Arrivals|\/departures|\/liveboard/.test(url)?10:/overpass|\/StopPoint\?/.test(url)?900:60;
   if(!err&&raw.length<800000){
    var i=order.indexOf(url);if(i>=0)order.splice(i,1);
    order.push(url);cache[url]={raw:raw,until:Date.now()+ttl*1000};
