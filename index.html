@@ -1051,6 +1051,12 @@ html body #board #rows > tr:nth-last-child(2):has(+ tr[style*="none"]) > td:last
 html body #board #rows{border:1px solid rgba(140,172,139,.3);border-radius:10px;overflow:hidden;background-color:var(--panel)}
 }
 html body #board #rows .stop-panel{padding-bottom:0!important}
+/* Opened row: the operator or bus stop on one line, then a grey "Calling points" heading, all the same size as the stops below. */
+html body .stop-panel>span:not(#x1){display:block;font-size:inherit;line-height:1.4;padding:4px 0}
+html body .stop-panel>span:last-child:not(#x1){padding-bottom:14px}
+html body .stop-panel>.stop-title:not(#x1){font-size:inherit;color:#b9d9b6}
+/* A long destination cut short with "…" shows in full, on two lines, while its row is open. */
+html body:not(.bus-mode) .train-toggle[aria-expanded="true"] .destination-name:not(#x1){white-space:normal!important;overflow:visible}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
 <link rel="stylesheet" href="ui.css?v=1.0.20">
@@ -1070,7 +1076,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="menu-grid"><button type="button" id="menuLive" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.64</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.65</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -1083,7 +1089,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="soon-row"><button type="button" class="trip-link" id="soonReset" disabled>Reset</button><button type="button" class="trip-link" id="soonBtn" aria-pressed="false" title="Tap to show only the next 30 mins, then an hour, then 2 hours, then everything">Next 30 mins</button></div>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.64</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.65</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -1373,7 +1379,7 @@ function stopDisclosure(row,cellNode,key,calls,source,container){
   var open=expanded();detail.style.display=open?'':'none';
   button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',(open?'Hide':'Show')+' calling points for '+label);
   panel.textContent='';if(!open)return;
-  function heading(){sub(panel,label,'stop-title');var stop=row.getAttribute('data-full-stop');if(stop)sub(panel,'Board at '+stop,'muted');}
+  function heading(){var stop=row.getAttribute('data-full-stop');if(stop)sub(panel,'Board at '+stop,'muted');}
   heading();
   function list(names,route){
    if(!expanded())return;
@@ -1409,11 +1415,10 @@ function trainDetails(d,tr,dt){
  function display(open){
   toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',(open?'Hide':'Show')+' calling points for '+isoTime(d.departs.scheduled)+' '+toggle.textContent);
   detail.style.display=open?'':'none';panel.textContent='';if(!open)return;
-  sub(panel,toggle.textContent,'stop-title');
   if(d.train&&d.train.operator&&d.train.operator.name)sub(panel,d.train.operator.name,'muted');
-  sub(panel,'Calling points · Arrival times','stop-title');
   var calls=d.calling_points||[];
-  if(!calls.length)sub(panel,'No calling points available','muted');
+  if(calls.length){var head=document.createElement('div');head.className='stop-line stop-title';sub(head,'Calling points','');sub(head,'Arrives','');panel.appendChild(head);}
+  else sub(panel,'No calling points available','muted');
   calls.forEach(function(c){
    var a=arrivalInfo(d,c),line=document.createElement('div');line.className='stop-line'+(c===target?' target':'');
    sub(line,c.station.name,'stop-name');sub(line,(a[1]?a[1]+'  ':'')+a[0],a[2]);panel.appendChild(line);
@@ -1516,7 +1521,7 @@ function busFix(){
 function restoreBoardFocus(key){if(!key)return;var buttons=$('rows').querySelectorAll('[data-focus-key]'),match=Array.prototype.filter.call(buttons,function(b){return b.getAttribute('data-focus-key')===key;})[0];try{(match||$('board')).focus({preventScroll:true});}catch(e){(match||$('board')).focus();}}
 function render(retroNew,retroDelay){stopRetroTyping();paging();var tbody=$('rows'),active=document.activeElement,focusKey=active&&tbody.contains(active)&&active.getAttribute('data-focus-key');tbody.textContent='';if(rows.length&&!shownRows().length){notice('Nothing leaves in the '+SOON_LABELS[soonIdx].toLowerCase().replace('next ','next ')+'. Tap the button above to show more.');tick();restoreBoardFocus(focusKey);return;}if(!rows.length){notice(mode==='train'?'No departures currently listed.':tramMode()?'No tram predictions available. Check TfL for service information.':'No upcoming buses currently listed.');tick();restoreBoardFocus(focusKey);return;}
 pageRows().forEach(function(d){if(d.head){var ht=document.createElement('tr');ht.className='stop-head';var hc=document.createElement('td');hc.colSpan=5;var hb=document.createElement('span');hb.className='stop-badge';hb.textContent=d.letter;if(d.letter)hc.appendChild(hb);hc.appendChild(document.createTextNode(d.name));ht.appendChild(hc);tbody.appendChild(ht);return;}var tr=document.createElement('tr');
-if(mode==='bus'){tr.setAttribute('data-full-stop',[(d.stop&&d.stop!=='—'?d.stop:'').replace(/^->/,'→'),d.stopName||''].filter(Boolean).join(' · '));cell(tr,d.line.toUpperCase());var dest=cell(tr,busHeading(d.destination||d.towards,d.line),'bus-destination');if(config.calling&&d.calling&&d.calling.length)callingTicker(dest,d.calling);var details=stopDisclosure(tr,dest,['bus',d.sid,d.line,d.soundId||d.arrival,d.destination].join('|'),d.calling||[],d.prediction?{line:d.line,sid:d.sid,prediction:d.prediction}:null);var busStopCell=cell(tr,(d.stop||'—').replace(/^->/,'→'));busStopCell.title=tr.getAttribute('data-full-stop');if(busStopCell.textContent==='—'||busStopCell.textContent.length>3)busStopCell.className+=(busStopCell.className?' ':'')+'none';if(d.scheduled){var at=cell(tr,ukTime(d.arrival),'arrival');if(new Date(d.arrival).toLocaleDateString('en-GB',{timeZone:'Europe/London'})!==new Date().toLocaleDateString('en-GB',{timeZone:'Europe/London'}))sub(at,'Tomorrow','arr-note');var sc=cell(tr,'Scheduled','bus-scheduled');sc.setAttribute('data-sched',d.arrival);if(d.times)sc.setAttribute('data-times',timesAttr(d));}else{var at=cell(tr,'—','arrival');at.setAttribute('data-bus-time',d.arrival);var due=cell(tr,'—','ok');due.setAttribute('data-arrival',d.arrival);if(d.times)due.setAttribute('data-times',timesAttr(d));}}
+if(mode==='bus'){tr.setAttribute('data-full-stop',boardAt(d.stop,d.stopName||''));cell(tr,d.line.toUpperCase());var dest=cell(tr,busHeading(d.destination||d.towards,d.line),'bus-destination');if(config.calling&&d.calling&&d.calling.length)callingTicker(dest,d.calling);var details=stopDisclosure(tr,dest,['bus',d.sid,d.line,d.soundId||d.arrival,d.destination].join('|'),d.calling||[],d.prediction?{line:d.line,sid:d.sid,prediction:d.prediction}:null);var busStopCell=cell(tr,stopHeading(d.stop)||stopText(d.stop));busStopCell.title=tr.getAttribute('data-full-stop');if(!stopHeading(d.stop)&&!/^Stop\u00a0.{1,3}$/.test(busStopCell.textContent))busStopCell.className+=(busStopCell.className?' ':'')+'none';if(d.scheduled){var at=cell(tr,ukTime(d.arrival),'arrival');if(new Date(d.arrival).toLocaleDateString('en-GB',{timeZone:'Europe/London'})!==new Date().toLocaleDateString('en-GB',{timeZone:'Europe/London'}))sub(at,'Tomorrow','arr-note');var sc=cell(tr,'Scheduled','bus-scheduled');sc.setAttribute('data-sched',d.arrival);if(d.times)sc.setAttribute('data-times',timesAttr(d));}else{var at=cell(tr,'—','arrival');at.setAttribute('data-bus-time',d.arrival);var due=cell(tr,'—','ok');due.setAttribute('data-arrival',d.arrival);if(d.times)due.setAttribute('data-times',timesAttr(d));}}
 else if(d.global){
  var ge=d.departs.estimate,gd=cell(tr,d.localTime);var gt=cell(tr,d.destination.name,'bus-destination');
  if(config.calling&&d.calling_points.length)callingTicker(gt,d.calling_points.map(function(c){return c.station.name;}));else if(d.train.operator.name)sub(gt,d.train.operator.name,'operator');
@@ -1567,6 +1572,10 @@ function trainLoad(id){if(globalMode()){globalLoad(id);return;}if(network==='ch'
    // 'impaired' with only the short-notice feed down still has live forecasts, so keep the countdown and skip the red banner.
    var feed=!!((ld.type==='arriving'||minor)&&generated&&Math.abs(Date.now()-generated)<150000);var list=body.data.filter(function(d){return d.advertised!==false&&d.departs&&(!d.departs.estimate||d.departs.estimate.type!=='actual');});success(list,feed,feed?'':'Live updates may be incomplete or out of date.');});}
 function validStopLabel(value){if(value===null||value===undefined)return '';var t=String(value).trim();return /^(null|undefined|n\/a|none|unknown|\-)$/i.test(t)?'':t;}
+/* TfL gives a stop either a letter ("E", on its sign) or, if it has none, the way its buses head ("->E"). Spell both out so they can't be confused: "Stop E" or "East". */
+function stopHeading(v){var m=/^->\s*(N|S|E|W|NE|NW|SE|SW)$/i.exec(String(v||'').trim());return m?{N:'North',S:'South',E:'East',W:'West',NE:'North East',NW:'North West',SE:'South East',SW:'South West'}[m[1].toUpperCase()]:'';}
+function stopText(v){v=String(v||'').replace(/^->\s*/,'').trim();return v&&v!=='—'&&v.length<=3?'Stop\u00a0'+v:v||'—';}
+function boardAt(v,name){var way=stopHeading(v),t=stopText(v);return (way?[name,way.toLowerCase().replace(' ','-')+'bound']:[t==='—'?'':t,name]).filter(Boolean).join(' · ');}
 function stopLabel(stop,arrival){var v=validStopLabel(stop.stopLetter)||validStopLabel(stop.indicator)||validStopLabel(arrival.platformName);return v.replace(/^stop\s+/i,'')||'—';}
 function stopName(s){return s.commonName||s.name||'';}
 function fillStops(stops){var groups={},names=[];stops.forEach(function(s){if(s.stopType&&s.stopType.indexOf('StopPair')>=0)return;var n=stopName(s);if(!n||!(s.naptanId||s.id))return;if(!groups[n]){groups[n]=[];names.push(n);}var sid=s.naptanId||s.id;if(!groups[n].some(function(v){return (v.naptanId||v.id)===sid;}))groups[n].push(s);});

@@ -70,7 +70,7 @@ html body header .brand>img{flex:0 0 auto!important;max-width:none!important;bor
  html body.bus-mode #board #rows .service-row td:nth-child(5).bus-scheduled{font-size:14px!important;color:var(--muted)}
  html body.bus-mode #board #rows .service-row td:nth-child(2) .train-toggle{white-space:normal!important;text-align:left!important}
  html body.bus-mode #board #rows .service-row td:nth-child(3){display:block!important;grid-column:3!important;grid-row:2!important;text-align:right!important;min-width:0;font-size:var(--dm-min)!important;color:var(--muted);white-space:nowrap!important}
- html body.bus-mode #board #rows .service-row td:nth-child(3):not(.none):before{content:"Stop ";}
+ html body.bus-mode #board #rows .service-row td:nth-child(3):not(.none):before{content:none!important}
  html body.bus-mode #board #rows .service-row td:nth-child(3).none{display:none!important}
  html body.bus-mode #board #rows .service-row td:nth-child(4){display:none!important}
  html body.bus-mode #rows tr.stop-head{display:none!important}
@@ -191,6 +191,13 @@ html:not(.readable-text) #disruptionNote{text-transform:uppercase}
 
 /* Clock digits sit in equal-width cells, so the narrow 1 never makes the time shift sideways. */
 .clock i.dg{display:inline-block;width:.665em;text-align:center;font-style:normal;letter-spacing:0;margin:0}
+
+/* The bus stop column is wide enough for "Stop PG" or "East"; the space comes from the destination column. */
+@media(min-width:701px){
+ html body #board[data-layout="bus"] #widths col:nth-child(2):not(#x1){width:44%!important}
+ html body #board[data-layout="bus"] #widths col:nth-child(3):not(#x1){width:15%!important}
+ html body.bus-mode #board #rows .service-row td:nth-child(3):not(#x1){padding-left:4px!important;padding-right:4px!important}
+}
 
 /* Trial: the bus board in the same yellow as the typing flash (#ffe34c). */
 body.retro.bus-mode{--ink:#ffe34c;--ok:#ffe34c;--white:#ffe34c}
