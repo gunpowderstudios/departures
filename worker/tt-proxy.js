@@ -7,7 +7,7 @@
  * No logging, no cookies, no accounts. */
 const ROUTES = {
   trainiac: { base: 'https://api.traini.ac/', ttl: 20 },
-  tfl: { base: 'https://api.tfl.gov.uk/', ttl: 20, tfl: true },
+  tfl: { base: 'https://api.tfl.gov.uk/', ttl: 10, tfl: true },
   postcodes: { base: 'https://api.postcodes.io/', ttl: 86400 },
   photon: { base: 'https://photon.komoot.io/', ttl: 3600 },
   overpass: { base: 'https://overpass-api.de/api/interpreter', ttl: 1800, single: true }
