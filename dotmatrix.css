@@ -186,3 +186,6 @@ html:not(.readable-text) #disruptionNote{text-transform:uppercase}
 #disruptionNote .dn-more{color:var(--muted)}
 #disruptionNote .dn-reason{display:block;margin-top:3px;color:var(--ink)}
 #disruptionNote a{display:inline-block;margin-top:4px;color:var(--ink)}
+
+/* Clock digits sit in equal-width cells, so the narrow 1 never makes the time shift sideways. */
+.clock i.dg{display:inline-block;width:.665em;text-align:center;font-style:normal;letter-spacing:0;margin:0}
