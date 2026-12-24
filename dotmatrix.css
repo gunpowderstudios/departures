@@ -189,3 +189,6 @@ html:not(.readable-text) #disruptionNote{text-transform:uppercase}
 
 /* Clock digits sit in equal-width cells, so the narrow 1 never makes the time shift sideways. */
 .clock i.dg{display:inline-block;width:.665em;text-align:center;font-style:normal;letter-spacing:0;margin:0}
+
+/* Trial: the bus board in the same yellow as the typing flash (#ffe34c). */
+body.retro.bus-mode{--ink:#ffe34c;--ok:#ffe34c;--white:#ffe34c}
