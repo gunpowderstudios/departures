@@ -1796,7 +1796,20 @@ function nearbyGB(lat,lon,callback){
   function heading(stop){var p=(stop.additionalProperties||[]).filter(function(x){return x&&x.key==='CompassPoint';})[0];return p&&COMP.hasOwnProperty(p.value)?COMP[p.value]:null;}
   function opposite(a,b){if(a===null||b===null)return false;var d=Math.abs(a-b)%360;if(d>180)d=360-d;return d>=135;}
   stops.forEach(function(item){var stop=item.stop,sid=stop.naptanId||stop.id;stop.lines.forEach(function(l){var route=busLine(l.id||l.name);if(route==='tram'||!/^[a-z0-9]+$/i.test(route))return;var h=heading(stop);if(!seen[route]){seen[route]={route:route,name:stop.commonName,distance:item.distance,letters:{},names:{},ids:[sid],heads:{}};seen[route].heads[sid]=h;seen[route].first=item.stop;}else{var f=seen[route],fh=f.heads[f.ids[0]],near=dist(Number(f.first.lat),Number(f.first.lon),Number(stop.lat),Number(stop.lon));var other=f.ids.length<2&&opposite(fh,h)&&near<=450;if((f.name===stop.commonName||other)&&f.ids.indexOf(sid)<0){f.ids.push(sid);f.heads[sid]=h;}}if(seen[route].ids.indexOf(sid)>=0){seen[route].letters[sid]=validStopLabel(stop.stopLetter)||validStopLabel(stop.indicator);seen[route].names[sid]=stop.commonName;}});});
-  result.bus=Object.keys(seen).map(function(k){return seen[k];}).sort(function(x,y){return x.distance-y.distance||x.route.localeCompare(y.route,'en',{numeric:true});}).slice(0,12);done();
+  var all=Object.keys(seen).map(function(k){return seen[k];}).sort(function(x,y){return x.distance-y.distance||x.route.localeCompare(y.route,'en',{numeric:true});});
+  // Keep only routes with a live bus due at these stops, so night, school and rarely running routes don't fill the buttons.
+  var ids=[];all.forEach(function(b){b.ids.forEach(function(i){if(ids.indexOf(i)<0)ids.push(i);});});
+  if(!ids.length||ids.length>8){result.bus=all.slice(0,12);done();return;}
+  var left=ids.length,live={},any=false,failed=false;
+  ids.forEach(function(sid){
+   locRequest('https://api.tfl.gov.uk/StopPoint/'+encodeURIComponent(sid)+'/Arrivals',function(aerr,arr){
+    if(aerr||!Array.isArray(arr))failed=true;
+    else arr.forEach(function(x){var r=busLine(x.lineId||x.lineName);if(r){live[r]=1;any=true;}});
+    if(--left)return;
+    var kept=(!failed&&any)?all.filter(function(b){return live[b.route];}):all;
+    result.bus=(kept.length?kept:all).slice(0,12);done();
+   });
+  });
  });
 }
 function inGreatBritain(lat,lon){return isFinite(lat)&&isFinite(lon)&&lat>=49&&lat<=61&&lon>=-9&&lon<=3;}
