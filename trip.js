@@ -178,6 +178,8 @@ function londonOffset(ms){ms=ms-ms%60000;var o=ukParts(ms);return Date.UTC(+o.ye
 function ukEpoch(date,time){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(date),t=/^(\d\d):(\d\d)$/.exec(time);if(!m||!t)return NaN;var g=Date.UTC(+m[1],+m[2]-1,+m[3],+t[1],+t[2]),o=londonOffset(g);return g-londonOffset(g-o);}
 function addDays(date,n){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(date),d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+n));return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);}
 function whenState(){var d=byId('when').value;return {arr:byId('timeIs').value==='arr',date:/^\d{4}-\d\d-\d\d$/.test(d)?d:'',time:byId('time').value};}
+/* Tapping anywhere on the date field opens the pop-up calendar, not just the small icon. */
+(function(){var w=document.getElementById('when');if(!w)return;w.addEventListener('click',function(){try{if(w.showPicker)w.showPicker();}catch(e){}});})();
 function syncWhenLimits(){var today=ukNow().date,w=byId('when');w.min=today;w.max=addDays(today,plannerMode==='bus'?90:1);if(w.value&&(w.value<w.min||w.value>w.max))w.value='';}
 function atMs(x){var e=x&&x.estimate;return Date.parse(e&&e.type==='forecast'&&e.at?e.at:(x||{}).scheduled);}
 function railWhen(list,w){
