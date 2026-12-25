@@ -134,7 +134,40 @@ function msOfTfl(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.tes
 function hhmm(ms){return ukTime(new Date(ms).toISOString());}
 function inText(ms){var m=Math.round((ms-Date.now())/60000);if(m<=0&&m>-2)return 'now';if(m<0)return 'left '+(-m)+' min ago';if(m<60)return 'in '+m+' min';return 'in '+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');}
 function paintNext(c,n){var dep=+c.getAttribute('data-dep'),then=+c.getAttribute('data-then'),kind=c.getAttribute('data-kind')||'departure';n.textContent='Next '+kind+' '+inText(dep)+' · '+hhmm(dep)+(then?' · then '+hhmm(then):'');}
-function addNextLines(){var cards=[].slice.call(results.querySelectorAll('article.journey[data-dep]'));cards.forEach(function(c){var dep=+c.getAttribute('data-dep'),later=cards.map(function(o){return +o.getAttribute('data-dep');}).filter(function(x){return x>dep;}).sort(function(a,b){return a-b;})[0];c.setAttribute('data-then',later?String(later):'');var n=c.querySelector('.nextline');if(!n){var sum=c.querySelector('.summary');n=document.createElement('div');n.className='nextline';sum.parentNode.insertBefore(n,sum.nextSibling);}paintNext(c,n);});}
+/* Day label for journeys that are not today (Google shows "(Saturday)"); empty for today. */
+function dayLabel(iso){
+ if(!/^\d{4}-\d\d-\d\d$/.test(iso||''))return '';
+ var today=ukNow().date;if(iso===today)return '';
+ var d=new Date(iso+'T12:00:00Z'),txt=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+ return (iso===addDays(today,1)?'Tomorrow · ':'')+txt;
+}
+/* "Later journeys": plan again starting one minute after the last journey shown, crossing midnight if needed. */
+function addLaterControls(){
+ var old=results.querySelector('.laterbar');if(old)old.parentNode.removeChild(old);
+ var oldNote=results.querySelector('.daynote');if(oldNote)oldNote.parentNode.removeChild(oldNote);
+ var cards=[].slice.call(results.querySelectorAll('article.journey[data-dep]'));
+ if(!cards.length||plannerMode!=='bus')return;
+ var asked=whenState(),askedDate=asked.date||ukNow().date,firstIso=cards[0].getAttribute('data-dayiso')||'';
+ var firstDay=cards.map(function(c){return c.getAttribute('data-dayiso')||'';}).sort()[0];
+ if(firstDay&&firstDay>askedDate){
+  var note=document.createElement('div');note.className='daynote';
+  note.textContent='Nothing found on '+(askedDate===ukNow().date?'today':dayLabel(askedDate)||askedDate)+(asked.time?' from '+asked.time:'')+'. The first services found are on '+dayLabel(firstDay)+'. Holiday timetables can be much shorter.';
+  results.insertBefore(note,results.firstChild);
+ }
+ var last=Math.max.apply(null,cards.map(function(c){return +c.getAttribute('data-dep');}).filter(isFinite));
+ if(!isFinite(last))return;
+ var bar=document.createElement('div');bar.className='laterbar';
+ var b=document.createElement('button');b.type='button';b.className='later-btn';b.textContent='Later journeys';
+ b.onclick=function(){
+  var p=ukParts(last+60000),w=byId('when');
+  byId('timeIs').value='dep';byId('time').value=p.hour+':'+p.minute;
+  w.max=addDays(ukNow().date,90);w.value=p.year+'-'+p.month+'-'+p.day;
+  search();
+  try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+ };
+ bar.appendChild(b);results.appendChild(bar);
+}
+function addNextLines(){var cards=[].slice.call(results.querySelectorAll('article.journey[data-dep]'));cards.forEach(function(c){var dep=+c.getAttribute('data-dep'),later=cards.map(function(o){return +o.getAttribute('data-dep');}).filter(function(x){return x>dep;}).sort(function(a,b){return a-b;})[0];c.setAttribute('data-then',later?String(later):'');var n=c.querySelector('.nextline');if(!n){var sum=c.querySelector('.summary');n=document.createElement('div');n.className='nextline';sum.parentNode.insertBefore(n,sum.nextSibling);}paintNext(c,n);});addLaterControls();drawAllPlots();}
 setInterval(function(){[].slice.call(results.querySelectorAll('.nextline')).forEach(function(n){paintNext(n.parentNode,n);});},20000);
 function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=legs.filter(function(x){return !!x;});if(!legs.length)return false;var card=el('article','journey',undefined,results),summary=el('div','summary',undefined,card);var dm0=Date.parse(estimate(j.departs,live));if(isFinite(dm0)){card.setAttribute('data-dep',dm0);card.setAttribute('data-kind','train');}var bad=legs.some(function(l){return cancelled(l.departs)||cancelled(l.arrives);});el('div','times',ukTime(estimate(j.departs,live))+' → '+ukTime(estimate(j.arrives,live)),summary);var count=legs.length-1;el('div','tripmeta'+(bad?' cancel':''),(bad?(live?'Cancelled · ':'Cancellation reported · '):'')+minutes(j.duration_minutes)+' scheduled · '+(count===0?'Direct':count+' change'+(count===1?'':'s')),summary);if(!bad){var sb=el('button','guide-start','Start journey',card);sb.type='button';sb.onclick=function(){startGuide({railSteps:railSteps(j)});};}
 legs.forEach(function(l,i){var leg=el('div','leg',undefined,card);el('h3','',name(l.from)+' → '+name(l.to),leg);el('p',cancelled(l.departs)?'cancel':'','Departs '+timeText(l.departs,live)+platform(l.departure_platform,live),leg);el('p',cancelled(l.arrives)?'cancel':'','Arrives '+timeText(l.arrives,live)+platform(l.arrival_platform,live),leg);var op=l.train&&l.train.operator;if(op)el('p','small',op.name||op.code||'',leg);if(i<legs.length-1){var conn=(j.connections||[])[i]||{},next=legs[i+1],out=conn.outlook,walk=!same(l.to,next.from),msg=(walk?'Transfer from '+name(l.to)+' to '+name(next.from):'Change at '+name(conn.at||l.to));if(typeof conn.minutes==='number')msg+=' · '+minutes(conn.minutes)+' scheduled to change';if(!live)msg+=' · check connection';else if(out==='at_risk')msg+=' · tight connection / at risk';else if(out==='unknown'||!out)msg+=' · check connection';el('div','connection'+((!live||out!=='safe'||walk)?' warn':''),msg,card);}});return true;}
@@ -156,7 +189,7 @@ function railWhen(list,w){
  return list.filter(function(j){return atMs(j.departs)>=target-60000;}).slice(0,8);
 }
 function needArrivalTime(){var w=whenState();if(w.arr&&!w.time){status.textContent='Choose the time you need to arrive by.';byId('time').focus();return true;}return false;}
-function search(){if(/^(get|take) me home$/i.test((plannerMode==='bus'?bTo:to).value.trim())){takeHome.onclick();return;}if(needArrivalTime())return;if(plannerMode==='bus'){searchBus();return;}if(homeBusy){stopHomeTrip();homeMessage('Using the selected From station.');}var a=selected(from),b=selected(to),time=document.getElementById('time').value,changes=document.getElementById('changes').value;if(!a||!b){status.textContent='Enter both stations.';return;}if(a.toLowerCase()===b.toLowerCase()){status.textContent='Choose two different stations.';return;}hide(from);hide(to);var id=++sequence;results.textContent='';status.textContent='Finding journeys…';find.disabled=true;
+function search(){if(/^(get|take) me home$/i.test((plannerMode==='bus'?bTo:to).value.trim())){takeHome.onclick();return;}if(needArrivalTime())return;if(plannerMode==='bus'){if(!bFrom.value.trim()&&bTo.value.trim()&&!busCoords&&!busFromChoice){locateBus(searchBus);return;}searchBus();return;}if(homeBusy){stopHomeTrip();homeMessage('Using the selected From station.');}var a=selected(from),b=selected(to),time=document.getElementById('time').value,changes=document.getElementById('changes').value;if(!a||!b){status.textContent='Enter both stations.';return;}if(a.toLowerCase()===b.toLowerCase()){status.textContent='Choose two different stations.';return;}hide(from);hide(to);var id=++sequence;results.textContent='';status.textContent='Finding journeys…';find.disabled=true;
 var url='https://api.traini.ac/v1/journey/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+'?limit=8&max_changes='+encodeURIComponent(changes)+'&min_interchange_min=5';var wh=whenState();if(wh.arr||wh.date)url=url.replace('limit=8','limit=40');if(time){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){status.textContent='Enter a time in HH:MM format.';find.disabled=false;return;}if(!wh.arr&&!wh.date)url+='&from_time='+encodeURIComponent(time);}
 request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent=err.message;return;}if(!data||data.type!=='ok'||!Array.isArray(data.data)){status.textContent=data&&typeof data.message==='string'?data.message:'No journey information was returned. Check your station names and try again.';return;}var generated=Date.parse(data.generated_at),live=!!(data.live_data&&data.live_data.type==='arriving'&&isFinite(generated)&&Math.abs(Date.now()-generated)<150000),n=0;railWhen(data.data,wh).forEach(function(j){if(render(j,live))n++;});addNextLines();if(n&&window.__thermosRow)window.__thermosRow();status.textContent=n?(n+' journey'+(n===1?'':'s')+' found. '+(live?'Live estimates where available.':'Live estimates unavailable or older; showing scheduled times.')):(wh.arr||wh.date?'No train journeys found for that time. Trains are listed for the next 24 hours only; try allowing changes or a different time.':'No journeys found in the next 24 hours. Try allowing changes or a different time.');});}
 document.getElementById('planner').onsubmit=function(e){e.preventDefault();search();};
@@ -340,13 +373,56 @@ function localCabs(lat,lon,box){
 function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2),z=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 12742*Math.asin(Math.sqrt(Math.min(1,z)));}
 var MODE_LABELS={walking:'Walk',bus:'Bus','public-bus':'Bus',tube:'Tube',tram:'Tram',dlr:'DLR',overground:'Overground','national-rail':'Train','river-bus':'River bus','elizabeth-line':'Elizabeth line','cable-car':'Cable car',coach:'Coach',ferry:'Ferry'};
 function modeLabel(l){var m=l.mode||{};return MODE_LABELS[m.id]||m.name||m.id||'Ride';}
+/* Route plotter: a vertical line down the right of each journey card with the main stops. On desktop each stop lines up with its leg. */
+function plotRoute(j,card){
+ var legs=j.legs||[];if(!legs.length)return;
+ var pts=[];
+ legs.forEach(function(l,i){var walk=(l.mode||{}).id==='walking',dp=l.departurePoint||{},ap=l.arrivalPoint||{};
+  if(i===0)pts.push({n:name(dp),t:busTime(l.departureTime),li:0});
+  pts[pts.length-1].out={walk:walk,label:walk?'':((l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||modeLabel(l))};
+  pts.push({n:name(ap),t:busTime(l.arrivalTime),li:i+1});});
+ var keep=[];pts.forEach(function(p,i){var last=i===pts.length-1,prev=pts[i-1];if(i===0||last||(prev&&prev.out&&p.out&&(prev.out.walk!==p.out.walk||prev.out.label!==p.out.label)))keep.push(p);});
+ var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+ svg.setAttribute('class','plotter');svg.setAttribute('role','img');svg.setAttribute('aria-label','Route: '+keep.map(function(p){return p.n;}).join(', then '));
+ card.classList.add('has-plot');card._plot={keep:keep,svg:svg};card.appendChild(svg);
+}
+function drawPlot(card){
+ var P=card._plot;if(!P)return;var svg=P.svg,keep=P.keep,NS='http://www.w3.org/2000/svg',cols=['#80ff48','#ffe34c'];
+ var desk=window.matchMedia&&window.matchMedia('(min-width:701px)').matches,ys=[],H;
+ svg.style.height='0px';while(svg.firstChild)svg.removeChild(svg.firstChild);
+ var top=svg.getBoundingClientRect().top,legEls=[].slice.call(card.querySelectorAll('.leg'));
+ if(desk&&legEls.length){
+  var bottom=card.getBoundingClientRect().bottom-top-14;
+  keep.forEach(function(p,i){var el=legEls[p.li];ys.push(i===keep.length-1||!el?Math.max(20,bottom-22):el.getBoundingClientRect().top-top+16);});
+  for(var k=1;k<ys.length;k++)if(ys[k]<ys[k-1]+34)ys[k]=ys[k-1]+34;
+  H=Math.max(bottom,ys[ys.length-1]+30);
+ }else{keep.forEach(function(p,i){ys.push(16+i*64);});H=ys[ys.length-1]+36;}
+ svg.setAttribute('viewBox','0 0 144 '+H);svg.setAttribute('width','144');svg.style.height=H+'px';
+ function mk(tag,at,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+ var ride=0;
+ keep.forEach(function(p,i){var y=ys[i],n=keep[i+1];
+  if(n&&p.out){var y2=ys[i+1];
+   if(p.out.walk)mk('line',{x1:14,y1:y,x2:14,y2:y2,stroke:'#b9d9b6','stroke-width':2,'stroke-dasharray':'2 5'});
+   else{var col=cols[ride%2];ride++;mk('line',{x1:14,y1:y,x2:14,y2:y2,stroke:col,'stroke-width':5});
+    var by=(y+y2)/2-7;mk('rect',{x:0,y:by,width:28,height:14,rx:2,fill:col});mk('text',{x:2,y:by+11,'font-size':9,'font-family':'LED,monospace',fill:'#071007'},String(p.out.label).slice(0,4));}}});
+ keep.forEach(function(p,i){var y=ys[i],last=i===keep.length-1;
+  mk('circle',{cx:14,cy:y,r:last?7:6,fill:last?'#80ff48':'#08160c',stroke:i===0?'#b9d9b6':'#80ff48','stroke-width':2});
+  var nm=String(p.n).toUpperCase();if(nm.length>15)nm=nm.slice(0,14)+'…';
+  mk('text',{x:30,y:y+4,'font-size':10,'font-family':'LED,monospace',fill:last?'#80ff48':'#b9d9b6','letter-spacing':'.6'},nm);
+  mk('text',{x:30,y:y+17,'font-size':10,'font-family':'LED,monospace',fill:'#80ff48','fill-opacity':'.8'},p.t);});
+}
+function drawAllPlots(){[].slice.call(document.querySelectorAll('article.journey.has-plot')).forEach(function(c){try{drawPlot(c);}catch(e){}});}
+var plotTimer=0;window.addEventListener('resize',function(){clearTimeout(plotTimer);plotTimer=setTimeout(drawAllPlots,120);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(drawAllPlots,50);});
 function renderBusJourney(j,idx,total){
  var legs=j.legs||[],rides=legs.filter(function(l){return (l.mode||{}).id!=='walking';}),changes=Math.max(0,rides.length-1);
  var c=el('article','journey'+(idx===0&&total>1?' best-route':''),undefined,results);
  if(idx===0&&total>1)el('div','best-tag','Best route · arrives first',c);
- var head=el('div','summary',undefined,c);var fr=rides[0],dm1=fr?msOfTfl(fr.departureTime):NaN;if(isFinite(dm1)){c.setAttribute('data-dep',dm1);c.setAttribute('data-kind',modeLabel(fr).toLowerCase());}
+ var head=el('div','summary',undefined,c);var fr=rides[0],dm1=fr?msOfTfl(fr.departureTime):NaN;if(isFinite(dm1)){c.setAttribute('data-dep',dm1);c.setAttribute('data-dayiso',String(j.startDateTime||'').slice(0,10));c.setAttribute('data-kind',modeLabel(fr).toLowerCase());}
+ var dl=dayLabel(String(j.startDateTime||'').slice(0,10));if(dl)el('div','daytag',dl,head);
  el('div','times',busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime),head);
  el('div','tripmeta',minutes(j.duration)+' · '+(!rides.length?'Walk only':changes?changes+' change'+(changes===1?'':'s'):'Direct'),head);
+ try{plotRoute(j,c);}catch(e){}
  var sb=el('button','guide-start','Start journey',c);sb.type='button';sb.onclick=function(){startGuide(j);};
  el('div','route-line',legs.map(function(l){var m=(l.mode||{}).id,w=m==='walking';var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';return w?'Walk '+minutes(l.duration):(modeLabel(l)+(line&&line.length<14&&line.toLowerCase()!==modeLabel(l).toLowerCase()?' '+line:''));}).join(' › '),c);
  var boarded=false;
@@ -360,8 +436,9 @@ function renderBusJourney(j,idx,total){
   if(typeof l.duration==='number')el('p','small dur',minutes(l.duration),n);
   if(walk&&typeof l.duration==='number'&&l.duration>=30)longWalkNote(l,n);
  });
+ try{if(c._plot)drawPlot(c);}catch(e){}
 }
-function searchBusNow(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var viaNow=viaRun;viaRun=false;if(!viaNow)viaOverride=null;if(viaNow&&viaOverride){a=viaOverride.a;b=viaOverride.b;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs='+(byId('timeIs').value==='arr'?'Arriving':'Departing')+(mixed?'':'&mode=bus,walking');var t=byId('time').value,dw=whenState().date;if(dw&&!t)t=ukNow().time;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');if(dw)url+='&date='+dw.replace(/-/g,'');lastBus={a:a,b:b,mixed:mixed,fromName:bFrom.value.trim(),toName:bTo.value.trim(),gps:!!busCoords};request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){if(!viaNow&&mixed){var fb=remoteFallback(a,b);if(fb){viaOverride=fb;viaRun=true;status.textContent='Nothing right next to '+(fb.start&&fb.end?'the start or the end':fb.start?'the start point':'the destination')+', so planning to and from the nearest stations…';searchBusNow();return;}}status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.sort(function(a,b){return new Date(a.arrivalDateTime)-new Date(b.arrivalDateTime)||(a.duration||0)-(b.duration||0);});valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});addNextLines();if(viaNow&&viaOverride)remoteNotes(viaOverride);if(window.__thermosRow)window.__thermosRow('any');return;}}
+function searchBusNow(){[bFrom,bTo].forEach(hideBusSuggest);if(/^(get|take) me home$/i.test(bTo.value.trim())){takeHome.onclick();return;}if(homeBusy)stopHomeTrip();var a=busCoords||busFromChoice||bFrom.value.trim(),b=busToChoice||bTo.value.trim();if(!a||!b){status.textContent='Enter both a starting point and destination.';return;}var viaNow=viaRun;viaRun=false;if(!viaNow)viaOverride=null;if(viaNow&&viaOverride){a=viaOverride.a;b=viaOverride.b;}var id=++sequence;find.disabled=false;results.textContent='';var mixed=bRegion.value==='mixed';if(bRegion.value==='gb'){status.textContent='Choose a national journey planner.';nationalLinks(a,b);return;}status.textContent=mixed?'Finding connections across all transport…':'Finding London bus journeys…';find.disabled=true;var url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs='+(byId('timeIs').value==='arr'?'Arriving':'Departing')+(mixed?'':'&mode=bus,walking');var pf=byId('busPref')&&byId('busPref').value;if(pf)url+='&journeyPreference='+pf;var t=byId('time').value,dw=whenState().date;if(dw&&!t)t=ukNow().time;if(t&&/^\d\d:\d\d$/.test(t))url+='&time='+t.replace(':','');if(dw)url+='&date='+dw.replace(/-/g,'');lastBus={a:a,b:b,mixed:mixed,fromName:bFrom.value.trim(),toName:bTo.value.trim(),gps:!!busCoords};request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){if(!viaNow&&mixed){var fb=remoteFallback(a,b);if(fb){viaOverride=fb;viaRun=true;status.textContent='Nothing right next to '+(fb.start&&fb.end?'the start or the end':fb.start?'the start point':'the destination')+', so planning to and from the nearest stations…';searchBusNow();return;}}status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}if(data&&Array.isArray(data.journeys)&&data.journeys.length){var valid=data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&(mixed||j.legs.every(function(l){return l.mode&&(l.mode.id==='bus'||l.mode.id==='public-bus'||l.mode.id==='walking');}));});if(valid.length){status.textContent=valid.length+(mixed?' journey':' bus journey')+(valid.length===1?'':'s')+' found by TfL. Check times before travelling.';valid.sort(function(a,b){return new Date(a.arrivalDateTime)-new Date(b.arrivalDateTime)||(a.duration||0)-(b.duration||0);});valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});addNextLines();if(viaNow&&viaOverride)remoteNotes(viaOverride);if(window.__thermosRow)window.__thermosRow('any');return;}}
 if(data&&choosePlaces(data,a,b)){status.textContent='Choose the matching place.';return;}status.textContent='No matching TfL journeys found. Try a national planner.';nationalLinks(a,b);});}
 
 /* Typed names (for example copied over from the Trains tab) are turned into a TfL place id before the journey search, so TfL never has to guess and offer a list of unrelated places. */
