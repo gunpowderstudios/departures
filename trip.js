@@ -191,7 +191,7 @@ function railWhen(list,w){
  return list.filter(function(j){return atMs(j.departs)>=target-60000;}).slice(0,8);
 }
 function needArrivalTime(){var w=whenState();if(w.arr&&!w.time){status.textContent='Choose the time you need to arrive by.';byId('time').focus();return true;}return false;}
-function search(){if(/^(get|take) me home$/i.test((plannerMode==='bus'?bTo:to).value.trim())){takeHome.onclick();return;}if(needArrivalTime())return;if(plannerMode==='bus'){if(!bFrom.value.trim()&&bTo.value.trim()&&!busCoords&&!busFromChoice){locateBus(searchBus);return;}searchBus();return;}if(homeBusy){stopHomeTrip();homeMessage('Using the selected From station.');}var a=selected(from),b=selected(to),time=document.getElementById('time').value,changes=document.getElementById('changes').value;if(!a||!b){status.textContent='Enter both stations.';return;}if(a.toLowerCase()===b.toLowerCase()){status.textContent='Choose two different stations.';return;}hide(from);hide(to);var id=++sequence;results.textContent='';status.textContent='Finding journeys…';find.disabled=true;
+function search(){if(/^(get|take) me home$/i.test((plannerMode==='bus'?bTo:to).value.trim())){takeHome.onclick();return;}if(needArrivalTime())return;if(plannerMode==='bus'){var bf=bFrom.value.trim();if((!bf||bf==='Current location')&&bTo.value.trim()&&!busCoords&&!busFromChoice){locateBus(searchBus);return;}searchBus();return;}if(homeBusy){stopHomeTrip();homeMessage('Using the selected From station.');}var a=selected(from),b=selected(to),time=document.getElementById('time').value,changes=document.getElementById('changes').value;if(!a||!b){status.textContent='Enter both stations.';return;}if(a.toLowerCase()===b.toLowerCase()){status.textContent='Choose two different stations.';return;}hide(from);hide(to);var id=++sequence;results.textContent='';status.textContent='Finding journeys…';find.disabled=true;
 var url='https://api.traini.ac/v1/journey/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+'?limit=8&max_changes='+encodeURIComponent(changes)+'&min_interchange_min=5';var wh=whenState();if(wh.arr||wh.date)url=url.replace('limit=8','limit=40');if(time){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){status.textContent='Enter a time in HH:MM format.';find.disabled=false;return;}if(!wh.arr&&!wh.date)url+='&from_time='+encodeURIComponent(time);}
 request(url,function(err,data){if(id!==sequence)return;find.disabled=false;if(err){status.textContent=err.message;return;}if(!data||data.type!=='ok'||!Array.isArray(data.data)){status.textContent=data&&typeof data.message==='string'?data.message:'No journey information was returned. Check your station names and try again.';return;}var generated=Date.parse(data.generated_at),live=!!(data.live_data&&data.live_data.type==='arriving'&&isFinite(generated)&&Math.abs(Date.now()-generated)<150000),n=0;railWhen(data.data,wh).forEach(function(j){if(render(j,live))n++;});addNextLines();if(n&&window.__thermosRow)window.__thermosRow();status.textContent=n?(n+' journey'+(n===1?'':'s')+' found. '+(live?'Live estimates where available.':'Live estimates unavailable or older; showing scheduled times.')):(wh.arr||wh.date?'No train journeys found for that time. Trains are listed for the next 24 hours only; try allowing changes or a different time.':'No journeys found in the next 24 hours. Try allowing changes or a different time.');});}
 document.getElementById('planner').onsubmit=function(e){e.preventDefault();search();};
@@ -206,15 +206,22 @@ function syncJourneyOptions(){
  if(visible)find.textContent=bRegion.value==='london'?'Find bus journeys':'Find journeys';
  syncWhenLimits();
 }
+/* The remembered station in the Trains From box is not copied over unless it was typed or chosen this visit, so All transport starts from your location. */
+var railFromTyped=!!(typeof query==='function'&&query('from'));
+['input','change'].forEach(function(ev){from.addEventListener(ev,function(){railFromTyped=true;});});
 function setJourney(option){
  if(plannerMode==='rail'){
-  bFrom.value=from.value;bTo.value=to.value;busCoords=busFromChoice=busToChoice='';
+  bFrom.value=railFromTyped?from.value:'';bTo.value=to.value;busCoords=busFromChoice=busToChoice='';
  }
  sequence++;stopHomeTrip();results.textContent='';status.textContent='';find.disabled=false;
  bRegion.value=option;switchMode('bus');
 }
 bRegion.onchange=function(){setJourney(this.value);};
 byId('mixedMode').onclick=function(){setJourney('mixed');};
+/* By default a trip starts from your current location (shown as Current location until you type something else). */
+function ensureLocFrom(){if(plannerMode==='bus'&&!bFrom.value.trim()&&!busCoords&&!busFromChoice)bFrom.value='Current location';}
+bFrom.addEventListener('focus',function(){if(bFrom.value==='Current location'&&!busCoords)try{bFrom.select();}catch(e){}});
+var _switchMode=switchMode;switchMode=function(m){_switchMode(m);ensureLocFrom();};
 function switchMode(m){byId('worldPlanner').hidden=m!=='world';byId('planner').hidden=m==='world';byId('worldMode').setAttribute('aria-pressed',String(m==='world'));if(plannerMode!==m){stopHomeTrip();sequence++;find.disabled=false;results.textContent='';status.textContent='';homeMessage('');}plannerMode=m;var bus=m==='bus';document.body.classList.toggle('bus-planner',bus);byId('railMode').setAttribute('aria-pressed',String(m==='rail'));byId('busMode').setAttribute('aria-pressed',String(bus));byId('railFields').hidden=bus;byId('busFields').hidden=!bus;byId('railChanges').hidden=bus;byId('railExample').hidden=bus;byId('railSave').hidden=bus;from.required=to.required=!bus;bFrom.required=bTo.required=bus;byId('timeHint').textContent=bus?'Leave at, arrive by and date apply to London results, up to 90 days ahead. National planners let you choose the time separately.':'Leave the time and date blank for now. Train journeys are listed for the next 24 hours, so the date can be today or tomorrow; fares are not included.';find.textContent=bus?'Find bus journeys':'Find journeys';syncJourneyOptions();}
 byId('railMode').onclick=function(){switchMode('rail');};
 byId('busMode').onclick=function(){setJourney('london');};
@@ -599,7 +606,7 @@ byId('worldPlanner').onsubmit=function(e){e.preventDefault();var a=byId('worldFr
 if(query('mode')==='world'){switchMode('world');byId('worldFrom').value=query('from');}
 if(query('mode')!=='world'&&query('mode')!=='rail'){
  setJourney(query('mode')==='bus'?'london':'mixed');
- bFrom.value=query('origin')||query('busFrom')||from.value;if(query('dest'))bTo.value=query('dest');if(/^[0-9A-Za-z]{6,16}$/.test(query('osid')||''))busFromChoice=query('osid');
+ bFrom.value=query('origin')||query('busFrom')||(query('from')?from.value:'');ensureLocFrom();if(query('dest'))bTo.value=query('dest');if(/^[0-9A-Za-z]{6,16}$/.test(query('osid')||''))busFromChoice=query('osid');
  if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(query('dll')||''))busToChoice=query('dll');
  if(query('here')==='1')locateBus(function(){if(query('go')==='1')find.click();});
 }
