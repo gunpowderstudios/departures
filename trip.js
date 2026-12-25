@@ -219,7 +219,10 @@ function setJourney(option){
 bRegion.onchange=function(){setJourney(this.value);};
 byId('mixedMode').onclick=function(){setJourney('mixed');};
 /* By default a trip starts from your current location (shown as Current location until you type something else). */
-function ensureLocFrom(){if(plannerMode==='bus'&&!bFrom.value.trim()&&!busCoords&&!busFromChoice)bFrom.value='Current location';}
+function syncLocBtn(){var b=byId('busLocate');if(!b)return;var on=bFrom.value.trim()==='Current location'&&!busFromChoice;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('active',on);}
+function ensureLocFrom(){if(plannerMode==='bus'&&!bFrom.value.trim()&&!busCoords&&!busFromChoice)bFrom.value='Current location';syncLocBtn();}
+bFrom.addEventListener('input',syncLocBtn);bFrom.addEventListener('change',syncLocBtn);
+setInterval(syncLocBtn,700);
 bFrom.addEventListener('focus',function(){if(bFrom.value==='Current location'&&!busCoords)try{bFrom.select();}catch(e){}});
 var _switchMode=switchMode;switchMode=function(m){_switchMode(m);ensureLocFrom();};
 function switchMode(m){byId('worldPlanner').hidden=m!=='world';byId('planner').hidden=m==='world';byId('worldMode').setAttribute('aria-pressed',String(m==='world'));if(plannerMode!==m){stopHomeTrip();sequence++;find.disabled=false;results.textContent='';status.textContent='';homeMessage('');}plannerMode=m;var bus=m==='bus';document.body.classList.toggle('bus-planner',bus);byId('railMode').setAttribute('aria-pressed',String(m==='rail'));byId('busMode').setAttribute('aria-pressed',String(bus));byId('railFields').hidden=bus;byId('busFields').hidden=!bus;byId('railChanges').hidden=bus;byId('railExample').hidden=bus;byId('railSave').hidden=bus;from.required=to.required=!bus;bFrom.required=bTo.required=bus;byId('timeHint').textContent=bus?'Leave at, arrive by and date apply to London results, up to 90 days ahead. National planners let you choose the time separately.':'Leave the time and date blank for now. Train journeys are listed for the next 24 hours, so the date can be today or tomorrow; fares are not included.';find.textContent=bus?'Find bus journeys':'Find journeys';syncJourneyOptions();}
