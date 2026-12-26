@@ -65,7 +65,7 @@ button,select,input,label,.back,.primary{font-family:LED,"Courier New",monospace
 
 .long-walk{grid-column:1 / -1;margin:8px 0 2px;padding:9px 12px;border:1px dashed #5f7f5a;border-radius:8px;color:#bcd6b6;font-size:15px;line-height:1.5}
 .long-walk .cab-line{margin-top:8px;font-size:15px}.long-walk .cab{margin-top:3px}.long-walk a{color:#9bff5c;margin-right:8px;white-space:nowrap}
-</style><link rel="stylesheet" href="dotmatrix.css?v=1.15.73"><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><link rel="stylesheet" href="planner-readability.css?v=1.0.2">
+</style><link rel="stylesheet" href="dotmatrix.css?v=1.15.74"><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><link rel="stylesheet" href="planner-readability.css?v=1.0.2">
 <style>
 /* Button system (ui-cleanup), same as the live board:
    not selected = grey border, grey text; selected = green border, green text; hover = green border only.
@@ -104,11 +104,19 @@ html.readable-text .daytag{text-transform:none}
 .later-btn{min-height:44px;padding:6px 18px;border-radius:8px;border:1px solid rgba(150,160,150,.4);background:transparent;color:#b9d9b6;font-family:LED,"Courier New",monospace;font-weight:400;font-synthesis:none;font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 html.readable-text .later-btn{text-transform:none}
 .later-btn:hover{border-color:#80ff48}.later-btn:active{background:#80ff48;color:#071007}
+.map-btn{min-height:44px;padding:6px 18px;margin:8px 0 0;border-radius:8px;border:1px solid rgba(150,160,150,.4);background:transparent;color:#b9d9b6;font-family:LED,"Courier New",monospace;font-weight:400;font-synthesis:none;font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;align-self:start}
+html.readable-text .map-btn,html.readable-text .map-close{text-transform:none}
+article.journey>svg.plotter:focus:not(:focus-visible){outline:none}
+.map-btn:hover,.map-close:hover{border-color:#80ff48}
+.mapov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.mappanel{width:100%;max-width:460px;background:#08160c;border:1px solid rgba(150,160,150,.4);border-radius:10px;overflow:hidden}
+.mapbar{display:flex;justify-content:flex-end;padding:8px 12px 12px}
+.map-close{min-height:30px;padding:6px 10px;border-radius:8px;border:1px solid rgba(150,160,150,.4);background:transparent;color:#b9d9b6;font-family:LED,"Courier New",monospace;font-weight:400;font-synthesis:none;font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 article.journey.has-plot{display:grid;grid-template-columns:minmax(0,1fr) 144px;column-gap:10px;align-items:start}
 article.journey.has-plot>*{grid-column:1}
 article.journey.has-plot>svg.plotter{grid-column:2;grid-row:1 / span 40;width:144px;margin-top:0;align-self:start;overflow:visible}
-article.journey.has-plot .times{white-space:nowrap;overflow:hidden}@media(max-width:700.98px){article.journey.has-plot .times{font-size:24px!important}}@media(max-width:400.98px){article.journey.has-plot .times{font-size:19px!important}}
-@media(max-width:380px){article.journey.has-plot{grid-template-columns:minmax(0,1fr) 128px}article.journey.has-plot>svg.plotter{width:128px}}
+article.journey.has-plot .times{white-space:nowrap;overflow:hidden}@media(max-width:700.98px){article.journey.has-plot .times{font-size:24px!important}}@media(max-width:400.98px){article.journey.has-plot.plot-open .times{font-size:19px!important}}
+@media(max-width:700.98px){article.journey.has-plot{grid-template-columns:minmax(0,1fr) 30px}article.journey.has-plot>svg.plotter{width:30px}article.journey.has-plot.plot-open{grid-template-columns:minmax(0,1fr) 144px}article.journey.has-plot.plot-open>svg.plotter{width:144px}}
 .locbtn-on{}#busLocate.active,#busLocate[aria-pressed=true]{border-color:#80ff48!important;color:#80ff48!important}
 </style>
 </head>
@@ -134,7 +142,7 @@ article.journey.has-plot .times{white-space:nowrap;overflow:hidden}@media(max-wi
 <p class="example" id="railSave"><button id="saveTrip" type="button" class="with-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg> Add to Saved trips</button> <span class="hint" id="saveMsg" role="status" aria-live="polite"></span></p>
 </form>
 <section aria-label="Journey results"><p id="status" role="status" aria-live="polite"></p><div id="results"></div></section>
-<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a><span class="version">v1.15.73</span></footer>
+<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a><span class="version">v1.15.74</span></footer>
 </main><script src="feeds.js?v=1.1.0"></script><script src="share.js?v=1.0.0"></script>
-<script src="fuzzy.js?v=1.0.0"></script><script src="trip.js?v=1.15.73"></script><script src="iconfit.js?v=1.0.0"></script>
+<script src="fuzzy.js?v=1.0.0"></script><script src="trip.js?v=1.15.74"></script><script src="iconfit.js?v=1.0.0"></script>
 </body></html>
