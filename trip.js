@@ -455,6 +455,16 @@ function routeMapSvg(j){
  function mk(tag,at,txt,par){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;(par||svg).appendChild(e);return e;}
  var defs=mk('defs',{}),pat=mk('pattern',{id:'dg',width:14,height:14,patternUnits:'userSpaceOnUse'},null,defs);mk('circle',{cx:7,cy:7,r:1.1,fill:'#80ff48','fill-opacity':.1},null,pat);
  mk('rect',{x:0,y:0,width:W,height:H,fill:'url(#dg)'});
+ /* River Thames (Natural Earth, public domain), drawn only where it crosses the map. */
+ try{var TH=window.TT_THAMES;if(TH&&TH.length){var seg=[],segs=[],inb=function(q){return q[0]>-30&&q[0]<W+30&&q[1]>-30&&q[1]<H+30;};
+  TH.forEach(function(p){var q=prj([p[1],p[0]]);if(inb(q))seg.push(q);else if(seg.length){segs.push(seg);seg=[];}});if(seg.length)segs.push(seg);
+  var best=segs.sort(function(a,b){return b.length-a.length;})[0];
+  if(best&&best.length>1){var d2='M'+best[0][0].toFixed(1)+','+best[0][1].toFixed(1);
+   for(var q=1;q<best.length-1;q++){var mx=(best[q][0]+best[q+1][0])/2,my=(best[q][1]+best[q+1][1])/2;d2+=' Q'+best[q][0].toFixed(1)+','+best[q][1].toFixed(1)+' '+mx.toFixed(1)+','+my.toFixed(1);}
+   var lp=best[best.length-1];d2+=' L'+lp[0].toFixed(1)+','+lp[1].toFixed(1);
+   mk('path',{d:d2,fill:'none',stroke:'#7fa3b0','stroke-width':3,'stroke-linecap':'round','stroke-dasharray':'1 7'});
+   var li=best[Math.floor(best.length*.75)];if(li&&best.length>6)mk('text',{x:Math.min(W-90,Math.max(8,li[0])).toFixed(1),y:(li[1]+18).toFixed(1),'font-size':10,'font-family':'LED,monospace',fill:'#7fa3b0','letter-spacing':1},'RIVER THAMES');}}}catch(e){}
+
  mk('text',{x:20,y:30,'font-size':18,'font-family':'LED,monospace',fill:'#80ff48','letter-spacing':1},busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime));
  mk('text',{x:20,y:48,'font-size':11,'font-family':'LED,monospace',fill:'#b9d9b6','letter-spacing':1},minutes(j.duration).toUpperCase());
  var cols=['#80ff48','#ffe34c'],ride=0,marks=[],paths=[];
