@@ -93,13 +93,20 @@ function clusterNodes(cl){
  return st.map(function(x){var s={code:x.code,name:x.name,label:({LBG:'London Bridge',KGX:"King's Cross"})[x.code]||x.name.replace(/^London /,'').replace(' International',''),lat:x.lat,lon:x.lon};return {s:s,x:380+(x.lon-cx)*cos*scale,y:VH/2-(x.lat-mid)*scale};}).concat([]);
 }
 function clusterProj(cl){var st=cl.stations,la=st.map(function(x){return x.lat;}),lo=st.map(function(x){return x.lon;}),mid=(Math.min.apply(0,la)+Math.max.apply(0,la))/2,cx=(Math.min.apply(0,lo)+Math.max.apply(0,lo))/2,cos=Math.cos(mid*Math.PI/180),spanX=Math.max(.02,(Math.max.apply(0,lo)-Math.min.apply(0,lo))*cos),spanY=Math.max(.02,Math.max.apply(0,la)-Math.min.apply(0,la)),scale=Math.min(520/spanX,620/spanY);return function(lon,lat){return [380+(lon-cx)*cos*scale,VH/2-(lat-mid)*scale];};}
-var THAMES=window.TT_THAMES||[[-.40,51.41],[-.33,51.45],[-.29,51.485],[-.25,51.47],[-.215,51.465],[-.17,51.48],[-.125,51.50],[-.095,51.508],[-.07,51.507],[-.035,51.505],[-.01,51.49],[.01,51.485],[.04,51.50],[.08,51.495],[.13,51.50],[.20,51.48]];
+function geoLoad(cb){if(window.TT_GEO)return cb();var e=document.createElement('script');e.src='geo.js?v=1.0.0';e.onload=function(){cb();};e.onerror=function(){cb();};document.head.appendChild(e);}
+/* Dotted land with the real coast and any river that crosses the area (Natural Earth, public domain). */
 function drawClusterLand(cl,code){
- var pr=clusterProj(cl),river=code==='EUS'?THAMES.map(function(p){return pr(p[0],p[1]);}):[],path='',step=7;
- function near(x,y){for(var i=1;i<river.length;i++){var a=river[i-1],b=river[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),ex=a[0]+t*dx-x,ey=a[1]+t*dy-y;if(ex*ex+ey*ey<64)return true;}return false;}
+ var pr=clusterProj(cl),st=cl.stations,la=st.map(function(x){return x.lat;}),lo=st.map(function(x){return x.lon;}),lines=[],names=[],path='',step=7,g=window.TT_GEO&&window.TT_GEO.query?window.TT_GEO.query(Math.min.apply(0,lo),Math.min.apply(0,la),Math.max.apply(0,lo),Math.max.apply(0,la)):{rivers:[],coast:[]};
+ function proj(a){return a.pts.map(function(p){return pr(p[0],p[1]);});}
+ var rv=g.rivers.map(function(a){return {name:a.name,pts:proj(a)};}).filter(function(a){return a.pts.length>1;}),co=g.coast.map(proj).filter(function(a){return a.length>1;});
+ var all=rv.map(function(a){return a.pts;}).concat(co);
+ function near(x,y){for(var k=0;k<all.length;k++){var r=all[k];for(var i=1;i<r.length;i++){var a=r[i-1],b=r[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),ex=a[0]+t*dx-x,ey=a[1]+t*dy-y;if(ex*ex+ey*ey<64)return true;}}return false;}
  for(var y=18;y<VH;y+=step)for(var x=18;x<760;x+=step)if(!near(x,y))path+='M'+x+' '+y+'h0.01 ';
  make('path',{d:path,fill:'none',stroke:'#1d4a22','stroke-width':3.7,'stroke-linecap':'round'});
- if(river.length)make('path',{d:'M'+river.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L'),fill:'none',stroke:'#2f7f8f','stroke-width':3.2,'stroke-dasharray':'0.1 7','stroke-linecap':'round'});
+ function dpath(r){return 'M'+r.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L');}
+ var seen={};
+ rv.forEach(function(a){make('path',{d:dpath(a.pts),fill:'none',stroke:'#2f7f8f','stroke-width':3.2,'stroke-dasharray':'0.1 7','stroke-linecap':'round'});});
+ co.forEach(function(r){make('path',{d:dpath(r),fill:'none',stroke:'#2f7f8f','stroke-width':3.2,'stroke-dasharray':'0.1 7','stroke-linecap':'round'});});
 }
 function drawCluster(code){
  var cl=data.clusters[code],nodes=clusterNodes(cl);drawClusterLand(cl,code);nodes.forEach(function(n){n.side=n.x<380?'left':'right';});
@@ -180,8 +187,9 @@ $('zoomIn').onclick=function(){zoomBy(1.5);};$('zoomOut').onclick=function(){zoo
 
 if(query.back&&/^\?[^#]{0,600}$/.test(query.back))$('backBoard').href='./'+query.back;
 get('map-world.json',function(err,world){if(err){setStatus(err+'. Please try again.');return;}try{countries=decode(world);}catch(e){setStatus('Map data unavailable.');return;}
- get('map-hubs.json',function(err,hubs){if(err){setStatus(err+'. Please try again.');return;}data=hubs;
+ get('map-hubs.json',function(err,hubs){if(err){setStatus(err+'. Please try again.');return;}data=hubs;geoLoad(function(){
  show(query.region);
+ });
  });
 });
 })(typeof window!=='undefined'?window:this);
