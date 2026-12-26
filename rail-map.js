@@ -90,7 +90,7 @@ function drawHubs(proj){
 function clusterNodes(cl){
  var st=cl.stations,la=st.map(function(x){return x.lat;}),lo=st.map(function(x){return x.lon;}),mid=(Math.min.apply(0,la)+Math.max.apply(0,la))/2,cx=(Math.min.apply(0,lo)+Math.max.apply(0,lo))/2,cos=Math.cos(mid*Math.PI/180);
  var spanX=Math.max(.02,(Math.max.apply(0,lo)-Math.min.apply(0,lo))*cos),spanY=Math.max(.02,Math.max.apply(0,la)-Math.min.apply(0,la)),scale=Math.min(520/spanX,620/spanY);
- return st.map(function(x){var s={code:x.code,name:x.name,label:x.name.replace(/^London /,'').replace(' International',''),lat:x.lat,lon:x.lon};return {s:s,x:380+(x.lon-cx)*cos*scale,y:VH/2-(x.lat-mid)*scale};}).concat([]);
+ return st.map(function(x){var s={code:x.code,name:x.name,label:({LBG:'London Bridge',KGX:"King's Cross"})[x.code]||x.name.replace(/^London /,'').replace(' International',''),lat:x.lat,lon:x.lon};return {s:s,x:380+(x.lon-cx)*cos*scale,y:VH/2-(x.lat-mid)*scale};}).concat([]);
 }
 function clusterProj(cl){var st=cl.stations,la=st.map(function(x){return x.lat;}),lo=st.map(function(x){return x.lon;}),mid=(Math.min.apply(0,la)+Math.max.apply(0,la))/2,cx=(Math.min.apply(0,lo)+Math.max.apply(0,lo))/2,cos=Math.cos(mid*Math.PI/180),spanX=Math.max(.02,(Math.max.apply(0,lo)-Math.min.apply(0,lo))*cos),spanY=Math.max(.02,Math.max.apply(0,la)-Math.min.apply(0,la)),scale=Math.min(520/spanX,620/spanY);return function(lon,lat){return [380+(lon-cx)*cos*scale,VH/2-(lat-mid)*scale];};}
 var THAMES=[[-.40,51.41],[-.33,51.45],[-.29,51.485],[-.25,51.47],[-.215,51.465],[-.17,51.48],[-.125,51.50],[-.095,51.508],[-.07,51.507],[-.035,51.505],[-.01,51.49],[.01,51.485],[.04,51.50],[.08,51.495],[.13,51.50],[.20,51.48]];
