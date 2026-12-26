@@ -403,7 +403,7 @@ function drawPlot(card){
  var desk=window.matchMedia&&window.matchMedia('(min-width:701px)').matches,ys=[],H;
  svg.style.height='0px';while(svg.firstChild)svg.removeChild(svg.firstChild);
  var top=svg.getBoundingClientRect().top,legEls=[].slice.call(card.querySelectorAll('.leg'));
- if(desk&&legEls.length){
+ if(legEls.length){
   var bottom=card.getBoundingClientRect().bottom-top-14;
   keep.forEach(function(p,i){var el=legEls[p.li];ys.push(i===keep.length-1||!el?Math.max(20,bottom-22):el.getBoundingClientRect().top-top+16);});
   for(var k=1;k<ys.length;k++)if(ys[k]<ys[k-1]+34)ys[k]=ys[k-1]+34;
