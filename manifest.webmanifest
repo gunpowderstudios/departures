@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Tim’s Timetable",
   "short_name": "Tim’s Timetable",
-  "description": "Use any old tablet with a compatible web browser as a live train and bus departure board.",
+  "description": "Free, open-source live departure board and journey planner. Turn an old tablet into a retro railway display.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
