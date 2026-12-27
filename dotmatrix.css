@@ -211,3 +211,6 @@ html:not(.display-mode) #trainQuick .q-dist{opacity:.8}
 @media(max-width:700.98px){html:not(.display-mode) #trainQuick button{flex:1 1 30%;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}}
 @media(min-width:701px){html:not(.display-mode) #trainQuick{flex-wrap:wrap!important;overflow:visible!important}html:not(.display-mode) #trainQuick button.q-map{margin-left:auto}}
 @media(max-width:700.98px){html:not(.display-mode) #trainQuick button.q-map{flex:1 1 100%}}
+.where-suggest .wt{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(150,160,150,.4);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.where-suggest .wt .wi{display:inline-flex}
+.where-suggest .wt.major{border-color:#80ff48;color:#80ff48}
