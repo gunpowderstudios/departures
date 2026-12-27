@@ -94,3 +94,11 @@ Local Chromium could not launch: Playwright's browser binary was absent and its 
 - National Rail journey cards (including the Get me home fallback) now use the existing vertical route plotter. Every rail leg and change is represented, even when the operator is unchanged. Cross-station interchanges use a dashed, explicitly labelled transfer without asserting a walking route.
 - The plotter uses the same scheduled/estimated times as the card and does not depend on map coordinates. The desktop diagram and mobile expandable strip retain Simon's existing design; the separate Map button and data providers are unchanged.
 - Added browser checks for direct and changing trains, cross-station interchanges, mobile expand/collapse, desktop resizing, and regional home journeys.
+
+## v16.1 reliability branch
+
+- Low-volume production monitor: `python3 tests/live-health.py` (five UK rail locations, London nearby stops and bus arrivals, national and TfL journeys, postcode/place search, Belgium and Switzerland, regional capability, production shell). It checks response structure, availability, and Trainiac freshness against server time, not the device clock. The offline validation tests run in CI. Empty overnight boards are informational, not automatically faults. No real private addresses are used.
+- The shared request engine makes at most one direct retry after corrupt JSON or a too-old proxy forecast, as it already does for timeouts and ordinary 5xx responses. Explicit upstream rate limits are never bypassed. Direct-only requests have their own cache identity.
+- Temporary upstream failures can show valid device-local snapshots labelled offline; malformed provider responses cannot replace those snapshots. A browser offline event immediately invalidates the live countdown.
+- Regional bus predictions still require a licensed/provider-enabled stop forecast feed. The existing live-position fallback is not an arrival forecast; neither new credentials nor paid services have been enabled.
+- No design changes or Cloudflare deployment. Physical older iPad testing remains separate.
