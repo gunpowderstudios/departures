@@ -21,6 +21,7 @@ const sample={type:'ok',generated_at:new Date().toISOString(),live_data:{type:'a
 ]};
 const replay=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],'utf8')):null;
 const tfl=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null;
+const homeRailReplay=process.argv[4]?JSON.parse(fs.readFileSync(process.argv[4],'utf8')):null;
 const assertText=async(p,selector,pattern)=>assert.match(await p.locator(selector).textContent(),pattern);
 async function run(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -57,8 +58,47 @@ async function run(){
    await p.goto(base+'/trip.html');await p.click('#mixedMode');await p.fill('#busFrom','51.501,-0.125');await p.fill('#busTo','51.515,-0.141');await p.click('#find');
    await p.locator('article.journey').first().waitFor();await assertText(p,'#status',/found by TfL/);
   }
+  // Get me home: GPS is freshly requested from any mode, including World.
+  // A complete TfL route takes priority; if unavailable, show real rail options
+  // without pretending that the first and last miles have been planned.
+  const homeCtx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',geolocation:{latitude:51.75355,longitude:-1.27004,accuracy:20},permissions:['geolocation']});
+  await homeCtx.addInitScript(()=>localStorage.setItem('trainspot-home-v1',JSON.stringify({postcode:'',label:'Norwood Junction',ll:'51.39697,-0.07520',code:'NWD',name:'Norwood Junction'})));
+  const ox=point('OXF','Oxford'),rd=point('RDG','Reading');
+  const railHome={...sample,generated_at:new Date().toISOString(),data:[{type:'connecting',duration_minutes:100,legs:[leg(ox,rd,35,65),leg(rd,a,80,135)],departs:time(35),arrives:time(135)}]};
+  const fullHome={journeys:[{startDateTime:dt(20),arrivalDateTime:dt(140),duration:120,legs:[{mode:{id:'walking'},duration:5,departureTime:dt(20),arrivalTime:dt(25),departurePoint:{commonName:'Oxford start',lat:51.75355,lon:-1.27004},arrivalPoint:{commonName:'Oxford Rail Station',lat:51.75355,lon:-1.27004}},{mode:{id:'national-rail'},duration:115,departureTime:dt(25),arrivalTime:dt(140),departurePoint:{commonName:'Oxford Rail Station',lat:51.75355,lon:-1.27004},arrivalPoint:{commonName:'Norwood Junction',lat:51.39697,lon:-0.07520}}]}]};
+  let outcome='full',calls=[];
+  await homeCtx.route('**/*',async route=>{
+   const u=route.request().url();if(u.startsWith(base+'/'))return route.continue();
+   if(u.includes('/Journey/JourneyResults/')){calls.push(decodeURIComponent(u));return route.fulfill({json:outcome==='full'?fullHome:outcome==='fullReplay'?tfl:{journeys:[]},headers:{'Access-Control-Allow-Origin':'*'}});}
+   if(u.includes('/v1/journey/')){calls.push(decodeURIComponent(u));return route.fulfill({json:outcome==='rail'?railHome:outcome==='railReplay'?homeRailReplay:{type:'ok',data:[]},headers:{'Access-Control-Allow-Origin':'*'}});}
+   return route.abort();
+  });
+  const hp=await homeCtx.newPage();hp.on('pageerror',e=>errors.push(e.message));
+  async function goHome(want){await hp.goto(base+'/trip.html?mode=world&home=1');await hp.waitForFunction(re=>new RegExp(re).test(document.getElementById('status').textContent),want);}
+  await goHome('found by TfL');assert.equal(calls.filter(u=>u.includes('/v1/journey/')).length,0);
+  assert.ok(calls.some(u=>u.includes('51.75355,-1.27004/to/51.39697,-0.07520')));
+  assert.match(await hp.locator('article.journey').first().innerText(),/Oxford Rail Station/);
+  assert.equal(await hp.evaluate(()=>JSON.stringify(localStorage.getItem('tt-plan-offline-v1')||'').includes('51.75355')),false,'GPS home requests must not be saved to offline storage');
+  outcome='rail';calls=[];await goHome('National Rail options');assert.ok(calls.some(u=>u.includes('/v1/journey/OXF/NWD')));
+  await assertText(hp,'#status',/Station-to-station only/);
+  assert.equal(await hp.getByRole('link',{name:'Directions to Oxford',exact:true}).count(),1);
+  assert.equal(await hp.getByRole('link',{name:'Directions from Norwood Junction to home',exact:true}).count(),1);
+  assert.equal(await hp.locator('article.journey .map-btn').count(),1);
+  if(tfl&&homeRailReplay){
+   outcome='fullReplay';calls=[];await goHome('found by TfL');assert.ok(await hp.locator('article.journey').count()>0);
+   outcome='railReplay';calls=[];await goHome('National Rail options');assert.ok(await hp.locator('article.journey').count()>0);
+  }
+  outcome='empty';calls=[];await goHome('No confirmed complete route');assert.equal(await hp.locator('article.journey').count(),0);
+  assert.equal(await hp.getByRole('link',{name:'Open full journey in Maps'}).count(),1);
+  await homeCtx.setGeolocation({latitude:48.8566,longitude:2.3522,accuracy:20});calls=[];await goHome('outside the supported');
+  assert.equal(calls.length,0,'no UK journey calls for Paris');
+  assert.match(decodeURIComponent(await hp.getByRole('link',{name:'Open full journey in Maps'}).getAttribute('href')),/48.85660,2.35220.*51.39697,-0.07520/);
+  await homeCtx.clearPermissions();await homeCtx.setGeolocation(null);
+  await hp.addInitScript(()=>Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:(_ok,err)=>err({code:1})}}));
+  await goHome('Location unavailable');assert.equal(await hp.locator('#busTo').inputValue(),'Norwood Junction');assert.equal(await hp.locator('#busFrom').inputValue(),'Current location');
+  await homeCtx.close();
   assert.deepEqual(errors,[]);await ctx.close();
-  console.log('Planner browser checks passed: direct and connecting maps, offline saved labels'+(replay?', real Trainiac replay':'')+(tfl?', real TfL replay':'')+'.');
+  console.log('Planner browser checks passed: direct and connecting maps, offline saved labels, Get me home regional fallback'+(replay?', real Trainiac replay':'')+(tfl?', real TfL replay':'')+'.');
  }finally{await browser.close();server.close();}
 }
 run().catch(e=>{console.error(e);server.close();process.exitCode=1;});

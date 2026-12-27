@@ -40,17 +40,18 @@ function planServe(url,cb){
  return true;
 }
 function savedNotice(meta){return meta&&meta.offline?'Offline. Showing journeys saved at '+ukTime(new Date(meta.savedAt).toISOString())+'. Times may have changed. ':'';}
-function request(url,cb){
+function request(url,cb,opts){
+ opts=opts||{};
  return window.TTTransport.read(url,function(err,data,meta){
   meta=meta||{};
   if(err){
-   if(meta.status===0&&planServe(url,cb))return;
+   if(!opts.privateLocation&&meta.status===0&&planServe(url,cb))return;
    var msg=err;
    if(meta.raw){try{var e=JSON.parse(meta.raw);msg=(e.error&&e.error.message)||e.message||msg;}catch(ignore){}}
    if(meta.retry)msg='Feed busy. Try again in '+Math.ceil(meta.retry/60)+' min.';
    cb(new Error(msg));return;
   }
-  if(meta.status===200)planSave(url,meta.raw,meta.fetchedAt);
+  if(!opts.privateLocation&&meta.status===200)planSave(url,meta.raw,meta.fetchedAt);
   cb(null,data,meta);
  },{allow300:url.indexOf('https://api.tfl.gov.uk/Journey/')===0});
 }
@@ -71,7 +72,7 @@ document.getElementById('swap').onclick=function(){if(homeBusy){stopHomeTrip();h
 document.getElementById('example').onclick=function(){setStation(from,'Norwood Junction');setStation(to,'Crawley');search();};
 
 /* Saved home is browser-only. The postcode is sent to Postcodes.io for lookup,
-   and only station codes are sent to the journey API. GPS stays on-device. */
+   and the route provider receives coordinates or station codes when you request a journey. */
 var homeKey='trainspot-home-v1',home=null,homeCandidates=[],lookupId=0,homeTripId=0,homeBusy=false,placeChoice=null;
 function byId(id){return document.getElementById(id);}
 var homeForm=byId('homeForm'),homePc=byId('homePostcode'),homeSelect=byId('homeStation'),homeStatus=byId('homeStatus'),takeHome=byId('takeHome');
@@ -125,12 +126,11 @@ homePc.addEventListener('input',function(){invalidateLookup();homeMessage('');})
 homeForm.onsubmit=function(e){e.preventDefault();invalidateLookup();var pc=normalPostcode(homePc.value);if(!stations.length){homeMessage('Station list is not available yet. Please try again or reload the page.');return;}if(!pc){homePlaceLookup(homePc.value.trim());return;}byId('homeRoad').hidden=false;var rl0=document.querySelector('label[for="homeRoad"]');if(rl0)rl0.hidden=false;homePc.value=pc;var id=lookupId;byId('lookupHome').disabled=true;homeMessage('Finding stations near your home…');request('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc),function(err,data){if(id!==lookupId)return;byId('lookupHome').disabled=false;var r=data&&data.result;if(err||!r||!isFinite(r.latitude)||!isFinite(r.longitude)||r.latitude===null||r.longitude===null){homeMessage('Could not find that postcode. Check it and try again.');return;}homeCandidates=nearest(Number(r.latitude),Number(r.longitude),5);if(!homeCandidates.length||homeCandidates[0].km>40){homeMessage('No nearby Great Britain railway station found.');return;}homeCandidates.forEach(function(s){var o=el('option','',s.name+' · '+s.km.toFixed(1)+' km away',homeSelect);o.value=s.code;});if(home&&home.postcode===pc&&homeCandidates.some(function(s){return s.code===home.code;}))homeSelect.value=home.code;byId('homeStations').hidden=false;loadRoads(Number(r.latitude),Number(r.longitude),pc);homeMessage('Choose the station you would normally use. Distances are straight-line.');});};
 byId('saveHome').onclick=function(){var pc=normalPostcode(homePc.value),s=homeCandidates.filter(function(x){return x.code===homeSelect.value;})[0];if(!s||(!pc&&!placeChoice))return;if(pc){home={postcode:pc,code:s.code,name:s.name};var rd=byId('homeRoad').value;if(rd)home.road=rd;}else{home={postcode:'',label:placeChoice.label,ll:placeChoice.ll,code:s.code,name:s.name};}var saved=true;try{localStorage.setItem(homeKey,JSON.stringify(home));}catch(e){saved=false;}showHome(false);homeUI();homeMessage(saved?'Home saved. Tap Get me home when you’re out.':'Home set for this session only; browser storage is unavailable.');};
 byId('clearHome').onclick=function(){stopHomeTrip();try{localStorage.removeItem(homeKey);}catch(e){}home=null;homeUI();showHome(false);homeMessage('Home cleared.');};
-takeHome.onclick=function(){if(plannerMode==='world'&&home){byId('worldFrom').value='';byId('worldTo').value=(home.label||home.postcode)+', UK';homeMessage('Home destination set. Open transit directions to check available routes.');return;}if(plannerMode!=='world'&&home){homeRoute();return;}if(!home){showHome(true);homeMessage('Enter your postcode to set your home station.');return;}if(homeBusy)return;var id=++homeTripId;homeBusy=true;takeHome.disabled=true;
-showHome(false);sequence++;find.disabled=false;results.textContent='';status.textContent='';setStation(to,home.code);if(!findStation(home.code)){to.value=home.name;to.setAttribute('data-code',home.code);}hide(to);document.getElementById('time').value='';document.getElementById('changes').value='3';homeMessage('Finding your nearest station…');
-function finish(msg){if(id!==homeTripId)return false;stopHomeTrip();homeMessage(msg);return true;}
-function fallback(){finish('Home destination set to '+home.name+'. Location unavailable — choose your From station, then tap Find journeys.');}
-if(!stations.length||!navigator.geolocation){fallback();return;}
-try{navigator.geolocation.getCurrentPosition(function(p){if(id!==homeTripId)return;var c=p.coords;if(!c||typeof c.latitude!=='number'||typeof c.longitude!=='number'||!isFinite(c.latitude)||!isFinite(c.longitude)||c.accuracy>1500){fallback();return;}var found=nearest(c.latitude,c.longitude,1)[0];if(!found||found.km>25){fallback();return;}setStation(from,found.code);hide(from);if(found.code===home.code){finish('You are near your home station, '+home.name+'. Choose another From station if needed.');return;}finish('From your nearest station: '+found.name+'. To: '+home.name+'.');search();},fallback,{enableHighAccuracy:false,timeout:12000,maximumAge:60000});}catch(e){fallback();}};
+takeHome.onclick=function(){
+ if(homeBusy)return;
+ if(!home){showHome(true);homeMessage('Enter your postcode to set your home station.');return;}
+ homeRoute();
+};
 [from,to].forEach(function(input){input.addEventListener('input',function(){if(homeBusy){stopHomeTrip();homeMessage('Location search cancelled. Choose your stations and tap Find journeys.');}});});
 homeUI();
 
@@ -583,27 +583,88 @@ function searchBus(){
  if(needFrom)resolvePlace(from,function(id){if(id&&bFrom.value.trim()===from)busFromChoice=id;done();});
  if(needTo)resolvePlace(to,function(id){if(id&&bTo.value.trim()===to)busToChoice=id;done();});
 }
-/* Get me home is independent of the Trains / Buses / All transport tabs: your location to your home postcode, best route of any kind first. */
+/* Get me home always starts from a fresh device location, regardless of the
+ * selected tab. A full-provider route takes priority over a partial rail route.
+ * Do not label unplanned access/egress as a confirmed connection. */
+function homeMaps(a,b,caption,gb){
+ var box=el('div','journey',undefined,results);
+ el('h2','',caption,box);
+ el('p','hint',gb?'Compare local transport and connections all the way to your saved destination.':'International routing depends on local coverage; a complete journey has not been verified here.',box);
+ routeLink(box,'Open full journey in Maps','https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(/^[+-]?\d+(?:\.\d+)?,[+-]?\d+(?:\.\d+)?$/.test(b)?b:b+', UK')+'&travelmode=transit');
+ if(gb)routeLink(box,'Open Traveline','https://www.traveline.info/');
+ return box;
+}
 function homeRoute(){
- showHome(false);stopHomeTrip();var id=++sequence;results.textContent='';find.disabled=false;
- if(!navigator.geolocation){status.textContent='Location unavailable. Allow location to find your way home.';return;}
- status.textContent='Finding your location…';takeHome.disabled=true;
- function fail(){takeHome.disabled=false;if(id!==sequence)return;status.textContent='Location unavailable. Allow location to find your way home.';}
+ showHome(false);guideStop();stopHomeTrip();
+ // Make the editable journey fields match the actual request, including if
+ // location permission is denied or the user chooses Later journeys.
+ setJourney('mixed');lastBus=null;busCoords=busFromChoice=busToChoice='';
+ var saved=home,b=saved.ll||saved.postcode||saved.label;
+ bFrom.value='Current location';bTo.value=saved.label||saved.postcode;
+ if(saved.ll)busToChoice=saved.ll;
+ byId('timeIs').value='dep';byId('when').value='';byId('time').value='';
+ results.textContent='';find.disabled=false;homeMessage('');
+ var id=++sequence,run=++homeTripId;homeBusy=true;takeHome.disabled=true;
+ function active(){return id===sequence&&run===homeTripId&&home===saved;}
+ function done(){if(!active())return false;stopHomeTrip();return true;}
+ function fail(){if(!done())return;busCoords='';status.textContent='Location unavailable. Enter your starting stop, town or postcode and select Find journeys, or allow location and try Get me home again.';}
+ if(!b||!navigator.geolocation){fail();return;}
+ status.textContent='Finding your location…';
+ function external(a,gb,msg){if(!done())return;status.textContent=msg;homeMaps(a,b,'Plan the full journey home',gb);}
+ function railFallback(a,point){
+  if(!active())return;
+  status.textContent='Looking for national rail connections…';
+  function useStations(){
+   if(!active())return;
+   var start=nearest(point.latitude,point.longitude,1)[0],end=findStation(saved.code);
+   if(!start||start.km>40||!end||start.code===end.crsCode){
+    external(a,true,'No confirmed complete route home found. Try a national journey planner.');return;
+   }
+   var url='https://api.traini.ac/v1/journey/'+encodeURIComponent(start.code)+'/'+encodeURIComponent(end.crsCode)+'?limit=20&max_changes=3&min_interchange_min=5';
+   request(url,function(err,data,meta){
+    if(!active())return;
+    var live=!!(!err&&data&&data.live_data&&data.live_data.type==='arriving'&&TTTransport.isFresh(data.generated_at,meta,150000));
+    // Allow a modest station-access margin for nearby starts, but do not
+    // invent a bus/taxi time for remote places. These are rail-only options.
+    var margin=start.km<=1.5?Math.ceil(start.km*15)+10:15;
+    var earliest=Date.now()+margin*60000;
+    var js=!err&&data&&data.type==='ok'&&Array.isArray(data.data)?data.data.filter(function(j){
+     var legs=j.type==='direct'?[j.leg]:(j.legs||[]),dep=Date.parse(estimate(j.departs,live)),arr=Date.parse(estimate(j.arrives,live));
+     return legs.length&&isFinite(dep)&&isFinite(arr)&&arr>=dep&&dep>=earliest&&!legs.some(function(l){return !l||cancelled(l.departs)||cancelled(l.arrives);});
+    }):[];
+    js.sort(function(x,y){return Date.parse(estimate(x.arrives,live))-Date.parse(estimate(y.arrives,live));});
+    if(!js.length){external(a,true,'No confirmed complete route or suitable rail connection found. Try a national journey planner.');return;}
+    if(!done())return;
+    status.textContent=savedNotice(meta)+'National Rail options · '+start.name+' to '+end.stationName+'. Station-to-station only; local connections are not included. '+(live?'Live estimates where available.':'Scheduled times only.');
+    var box=homeMaps(a,b,'Getting to and from the railway',true),st=findStation(start.code);
+    if(st&&isFinite(st.lat)&&isFinite(st.long))routeLink(box,'Directions to '+start.name,'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(st.lat+','+st.long)+'&travelmode=transit');
+    if(isFinite(end.lat)&&isFinite(end.long))routeLink(box,'Directions from '+end.stationName+' to home','https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(end.lat+','+end.long)+'&destination='+encodeURIComponent(b)+'&travelmode=transit');
+    el('p','hint','Your nearest station is '+start.km.toFixed(1)+' km away in a straight line. Check that you can reach it before boarding and allow time for the final leg.',box);
+    js.slice(0,5).forEach(function(j){render(j,live);});
+   });
+  }
+  if(stations.length)useStations();else request('stations.json',function(err,list){if(!active())return;if(!err&&Array.isArray(list))stations=list;useStations();});
+ }
  try{navigator.geolocation.getCurrentPosition(function(p){
-  takeHome.disabled=false;if(id!==sequence)return;
-  var c=p.coords;if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)||c.accuracy>1500){fail();return;}
-  var a=c.latitude.toFixed(5)+','+c.longitude.toFixed(5),b=home.ll||home.postcode;
+  if(!active())return;
+  var c=p.coords;if(!c||typeof c.latitude!=='number'||typeof c.longitude!=='number'||!isFinite(c.latitude)||!isFinite(c.longitude)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||!isFinite(c.accuracy)||c.accuracy>1500){fail();return;}
+  var a=c.latitude.toFixed(5)+','+c.longitude.toFixed(5);
+  busCoords=a;syncLocBtn();
+  // Coverage check: outside Britain, do not send a pointless TfL request.
+  // Nearest GB station also helps distinguish Ireland/continental Europe.
+  var close=nearest(c.latitude,c.longitude,1)[0],gb=c.latitude>=49.8&&c.latitude<=61&&c.longitude>=-8.7&&c.longitude<=2.1&&(!close||close.km<=40);
+  if(!gb){byId('worldFrom').value=a;byId('worldTo').value=b;external(a,false,'You are outside the supported Great Britain journey area. Open public transport directions with your current location and home already filled in.');return;}
   status.textContent='Finding the best way home…';
   request('https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(a)+'/to/'+encodeURIComponent(b)+'?timeIs=departing',function(err,data,meta){
-   if(id!==sequence)return;
-   if(err){status.textContent='TfL journey unavailable. Try a national planner instead.';nationalLinks(a,b);return;}
-   var valid=(data&&Array.isArray(data.journeys)?data.journeys:[]).filter(function(j){return Array.isArray(j.legs)&&j.legs.length;});
-   if(!valid.length){status.textContent='No route home found by TfL from here. Try a national planner.';nationalLinks(a,b);return;}
-   valid.sort(function(x,y){return new Date(x.arrivalDateTime)-new Date(y.arrivalDateTime)||(x.duration||0)-(y.duration||0);});
-   status.textContent=savedNotice(meta)+'Best way home · '+valid.length+(valid.length===1?' route':' routes')+' found by TfL. Check times before travelling.';
+   if(!active())return;
+   var valid=(!err&&data&&Array.isArray(data.journeys)?data.journeys:[]).filter(function(j){return Array.isArray(j.legs)&&j.legs.length&&isFinite(msOfTfl(j.startDateTime))&&isFinite(msOfTfl(j.arrivalDateTime))&&msOfTfl(j.arrivalDateTime)>=msOfTfl(j.startDateTime);});
+   if(!valid.length){railFallback(a,c);return;}
+   if(!done())return;
+   valid.sort(function(x,y){return msOfTfl(x.arrivalDateTime)-msOfTfl(y.arrivalDateTime)||(x.duration||0)-(y.duration||0);});
+   status.textContent='Best way home · '+valid.length+(valid.length===1?' route':' routes')+' found by TfL. Check times before travelling.';
    valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});addNextLines();
-  });
- },fail,{enableHighAccuracy:false,timeout:12000,maximumAge:60000});}catch(e){fail();}
+  },{privateLocation:true});
+ },fail,{enableHighAccuracy:true,timeout:12000,maximumAge:0});}catch(e){fail();}
 }
 /* Start journey: follows your location and shows one step at a time. Needs the screen on; GPS does not work underground, so every step also has a manual Next button. */
 var guide=null;
