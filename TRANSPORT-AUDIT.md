@@ -88,3 +88,9 @@ Local Chromium could not launch: Playwright's browser binary was absent and its 
 - Both the shortcut and Find journeys to the saved home now use the same regional route path (current location or a recognised typed rail station/coordinate); postcode comparison accepts either format. Preserve explicit time/date/preferences on manual searches, keep the Find button disabled during the home lookup, and fall back to the rail journey even after an HTTP 404. Unknown free-text origins continue through the ordinary planner; if it resolves coordinates, the home path is reused.
 - The three Get me home controls use the agreed house-with-inward-arrow icon, retaining size, colour and accessible labels.
 - Added browser regression coverage for the exact reported URL and saved postcode, GPS granted/denied, manual Oxford origin, and pressing Find journeys again after TfL fails. No Worker deployment needed.
+
+## v16.0.6 — rail journey plotter
+
+- National Rail journey cards (including the Get me home fallback) now use the existing vertical route plotter. Every rail leg and change is represented, even when the operator is unchanged. Cross-station interchanges use a dashed, explicitly labelled transfer without asserting a walking route.
+- The plotter uses the same scheduled/estimated times as the card and does not depend on map coordinates. The desktop diagram and mobile expandable strip retain Simon's existing design; the separate Map button and data providers are unchanged.
+- Added browser checks for direct and changing trains, cross-station interchanges, mobile expand/collapse, desktop resizing, and regional home journeys.

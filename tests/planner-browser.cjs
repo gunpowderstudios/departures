@@ -43,6 +43,20 @@ async function run(){
   }
   await rail();await assertText(p,'#status',/Live estimates where available/);
   assert.equal(await p.locator('article.journey .map-btn').count(),2);
+  assert.equal(await p.locator('article.journey.has-plot').count(),2);
+  const direct=p.locator('article.journey .plotter').first(), connecting=p.locator('article.journey .plotter').nth(1);
+  assert.equal(await direct.locator('circle').count(),2);
+  assert.equal(await connecting.locator('circle').count(),3,'each rail change must be shown');
+  assert.equal(await connecting.getAttribute('aria-expanded'),'false');
+  await connecting.click();
+  assert.equal(await connecting.getAttribute('aria-expanded'),'true');
+  await assertText(p,'article.journey:nth-of-type(2) .plotter',/EAST CROYDON/);
+  await connecting.click();
+  await p.setViewportSize({width:1024,height:768});
+  await p.waitForFunction(()=>document.querySelector('.plotter').getAttribute('role')==='img');
+  assert.match(await connecting.getAttribute('aria-label'),/East Croydon/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await p.setViewportSize({width:390,height:844});
   for(let i=0;i<2;i++){
    await p.locator('article.journey .map-btn').nth(i).click();
    await p.locator('#mapOverlay svg').waitFor();
@@ -54,6 +68,17 @@ async function run(){
   assert.match(await p.locator('article.journey .leg p').first().innerText(),/scheduled/);
   assert.ok(!(await p.locator('article.journey .leg').first().innerText()).includes('expected'),'offline must not show forecast as current');
   if(replay){mode='online';response=replay;await rail();await p.locator('article.journey .map-btn').first().click();await p.locator('#mapOverlay svg').waitFor();await assertText(p,'#mapOverlay',/schematic/i);await p.locator('#mapOverlay .map-close').click();}
+  // A transfer between different stations is not a single shared stop.
+  const x=point('EUS','London Euston'),y=point('STP','London St Pancras');
+  mode='online';response={...sample,data:[{type:'connecting',duration_minutes:80,legs:[leg(a,x,10,30),leg(y,b,50,90)],departs:time(10),arrives:time(90)}]};
+  await rail();
+  const transfer=p.locator('article.journey .plotter').first();
+  assert.equal(await transfer.locator('circle').count(),4);
+  await transfer.click();
+  assert.match(await transfer.textContent(),/TRANSFER/);
+  assert.match(await transfer.textContent(),/LONDON EUSTON/);
+  assert.match(await transfer.textContent(),/LONDON ST PAN/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   if(tfl){
    await p.goto(base+'/trip.html');await p.click('#mixedMode');await p.fill('#busFrom','51.501,-0.125');await p.fill('#busTo','51.515,-0.141');await p.click('#find');
    await p.locator('article.journey').first().waitFor();await assertText(p,'#status',/found by TfL/);
@@ -84,6 +109,16 @@ async function run(){
   assert.equal(await hp.getByRole('link',{name:'Directions to Oxford',exact:true}).count(),1);
   assert.equal(await hp.getByRole('link',{name:'Directions from Norwood Junction to home',exact:true}).count(),1);
   assert.equal(await hp.locator('article.journey .map-btn').count(),1);
+  const homePlot=hp.locator('article.journey .plotter').first();
+  assert.equal(await homePlot.locator('circle').count(),3);
+  await homePlot.click();
+  assert.match(await homePlot.textContent(),/READING/);
+  assert.match(await homePlot.textContent(),/NORWOOD JUNCTI/);
+  await hp.setViewportSize({width:1024,height:768});
+  await hp.waitForFunction(()=>document.querySelector('.plotter').getAttribute('role')==='img');
+  assert.match(await homePlot.getAttribute('aria-label'),/Oxford, then Reading, then Norwood Junction/);
+  assert.equal(await hp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await hp.setViewportSize({width:390,height:844});
   if(tfl&&homeRailReplay){
    outcome='fullReplay';calls=[];await goHome('found by TfL');assert.ok(await hp.locator('article.journey').count()>0);
    outcome='railReplay';calls=[];await goHome('National Rail options');assert.ok(await hp.locator('article.journey').count()>0);
@@ -121,7 +156,7 @@ async function run(){
   assert.ok((await hp.locator('article.journey').count())>0);
   await homeCtx.close();
   assert.deepEqual(errors,[]);await ctx.close();
-  console.log('Planner browser checks passed: direct and connecting maps, offline saved labels, Get me home regional fallback'+(replay?', real Trainiac replay':'')+(tfl?', real TfL replay':'')+'.');
+  console.log('Planner browser checks passed: direct and connecting maps and plotters, cross-station transfers, offline saved labels, Get me home regional fallback'+(replay?', real Trainiac replay':'')+(tfl?', real TfL replay':'')+'.');
  }finally{await browser.close();server.close();}
 }
 run().catch(e=>{console.error(e);server.close();process.exitCode=1;});
