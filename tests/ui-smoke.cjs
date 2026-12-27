@@ -104,7 +104,16 @@ server.listen(0,'127.0.0.1',async()=>{
         if(r.backH&&r.backH!==44)fail(where,'Departures button is '+r.backH+'px tall, expected 44');
         r.badButtons.forEach(([n,h])=>fail(where,'button "'+n+'" is '+h+'px tall, expected 44 (default) or 30 (small)'));
         if(r.h1&&r.h1!=='30px')fail(where,'page title is '+r.h1+', expected 30px');
-        if(page==='')await checkMenu(p,where,width);
+        if(page===''){
+          await checkMenu(p,where,width);
+          await p.click('#searchBtn');
+          const home=await p.evaluate(()=>{
+            const e=document.getElementById('searchHome'),dialog=document.querySelector('#searchOverlay .settings'),r=e.getBoundingClientRect(),d=dialog.getBoundingClientRect();
+            return {visible:r.width>0&&r.height>=44,inside:r.left>=d.left&&r.right<=d.right,independent:!e.closest('form'),href:e.getAttribute('href')};
+          });
+          if(!home.visible||!home.inside||!home.independent||home.href!=='trip.html?home=1')fail(where,'Get me home search shortcut missing, clipped, too small or incorrect');
+          await p.click('#searchClose');
+        }
         await ctx.close();
       }
     }

@@ -99,6 +99,23 @@ async function run(){
    return route.abort();
   });
   const hp=await homeCtx.newPage();hp.on('pageerror',e=>errors.push(e.message));
+  // Search-page shortcut is a separate navigation, not a destination form
+  // submission; the planner requests GPS and routes to the saved home.
+  await homeCtx.addInitScript(()=>localStorage.setItem('trainspot-v11',JSON.stringify({station:'NWD',locationConfigured:true,returningUser:true})));
+  await hp.goto(base+'/index.html');
+  await hp.locator('#searchBtn').click();
+  await hp.locator('#searchOverlay.open').waitFor();
+  const searchHome=hp.locator('#searchHome');
+  assert.equal(await hp.locator('#searchDest').inputValue(),'');
+  assert.equal(await searchHome.getAttribute('href'),'trip.html?home=1');
+  assert.ok(await searchHome.isVisible());
+  await searchHome.click();
+  await hp.waitForFunction(()=>document.getElementById('status').textContent.includes('found by TfL'));
+  assert.equal(new URL(hp.url()).search,'?home=1');
+  assert.equal(await hp.locator('#busFrom').inputValue(),'Current location');
+  assert.equal(await hp.locator('#busTo').inputValue(),'Norwood Junction');
+  calls=[];
+
   async function goHome(want){await hp.goto(base+'/trip.html?mode=world&home=1');await hp.waitForFunction(re=>new RegExp(re).test(document.getElementById('status').textContent),want);}
   await goHome('found by TfL');assert.equal(calls.filter(u=>u.includes('/v1/journey/')).length,0);
   assert.ok(calls.some(u=>u.includes('51.75355,-1.27004/to/51.39697,-0.07520')));
