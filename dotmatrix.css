@@ -205,3 +205,7 @@ html:not(.readable-text) #disruptionNote{text-transform:uppercase}
 body.retro.bus-mode{--ink:#ffe34c;--ok:#ffe34c;--white:#ffe34c}
 @media(max-width:380.98px){html:not(.display-mode) body header.has-menu .train-icon{width:26px!important;height:26px!important;margin-right:5px!important}html:not(.display-mode) body header.has-menu .brand .brand-title{letter-spacing:0!important}html:not(.display-mode) body header.has-menu .brand{padding-right:198px}}
 @media(max-width:340.98px){html:not(.display-mode) body header.has-menu .train-icon{display:none!important}}
+html:not(.display-mode) #trainQuick .q-dist,#nearbyRail button{white-space:nowrap}
+html:not(.display-mode) #trainQuick .q-dist{opacity:.8}
+@media(max-width:700.98px){html:not(.display-mode) #trainQuick{flex-wrap:wrap!important;overflow:visible!important}}
+@media(max-width:700.98px){html:not(.display-mode) #trainQuick button{flex:1 1 30%;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}}
