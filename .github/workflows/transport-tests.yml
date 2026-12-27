@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/transport.cjs
+      - run: node tests/transport.cjs && node tests/bus-calling.cjs
       - run: node tests/rail-map.cjs && node tests/map-gestures.cjs
       - run: node tests/reliability.cjs && node tests/worker.cjs && node tests/journey-map.cjs
       - run: |
