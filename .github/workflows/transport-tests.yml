@@ -19,7 +19,7 @@ jobs:
           for file in transport-engine.js global-board.js bus-times.js rail-map.js sw.js trip.js thermos.js worker/tt-proxy.js; do node --check "$file"; done
           node -e "const fs=require('fs'); const vm=require('vm'); const html=fs.readFileSync('index.html','utf8'); for(const m of html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)) new vm.Script(m[1]);"
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
