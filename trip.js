@@ -1,4 +1,4 @@
-/* Tim’s Timetable journey planner — no journey data is cached. */
+/* Tim’s Timetable journey planner — fresh requests share the transport engine; offline snapshots are labelled. */
 (function(){
 'use strict';
 
@@ -32,7 +32,7 @@ function el(tag,cls,value,parent){var n=document.createElement(tag);if(cls)n.cla
 var PLAN_KEY='tt-plan-offline-v1';
 function planCacheable(url){return /^https:\/\/api\.traini\.ac\/v1\/journey\//.test(url)||/^https:\/\/api\.tfl\.gov\.uk\/Journey\/JourneyResults\//.test(url);}
 function planRead(){try{var o=JSON.parse(localStorage.getItem(PLAN_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
-function planSave(url,text){if(!planCacheable(url)||!text||text.length>250000)return;try{var o=planRead();o[url]={t:Date.now(),d:text};Object.keys(o).sort(function(a,b){return o[b].t-o[a].t;}).slice(8).forEach(function(k){delete o[k];});localStorage.setItem(PLAN_KEY,JSON.stringify(o));}catch(e){}}
+function planSave(url,text,fetchedAt){if(!planCacheable(url)||!text||text.length>250000)return;try{var o=planRead();o[url]={t:fetchedAt||Date.now(),d:text};Object.keys(o).sort(function(a,b){return o[b].t-o[a].t;}).slice(8).forEach(function(k){delete o[k];});localStorage.setItem(PLAN_KEY,JSON.stringify(o));}catch(e){}}
 function planServe(url,cb){
  if(!planCacheable(url))return false;var hit=planRead()[url];if(!hit||Date.now()-hit.t>24*3600000)return false;
  var data;try{data=JSON.parse(hit.d);}catch(e){return false;}
@@ -41,7 +41,20 @@ function planServe(url,cb){
  setTimeout(function(){status.textContent='Offline. Showing journeys saved at '+hm+'. Times may have changed.';},0);
  return true;
 }
-var ttVia=window.__ttVia||function(){return null;};function request(url,cb,direct){var via=direct?null:ttVia(url);var x=new XMLHttpRequest();x.open('GET',via||url,true);x.timeout=25000;var retry=function(){if(via){request(url,cb,true);return true;}return false;};x.onload=function(){var data;try{data=JSON.parse(x.responseText);}catch(e){if(retry())return;cb(new Error('Invalid response from the rail service.'));return;}if((x.status<200||x.status>=300)&&!(x.status===300&&url.indexOf('https://api.tfl.gov.uk/Journey/')===0)){if(via&&x.status>=500&&retry())return;cb(new Error((data.error&&typeof data.error.message==='string')?data.error.message:(typeof data.message==='string'?data.message:'Rail service unavailable ('+x.status+').')));return;}planSave(url,x.responseText);cb(null,data);};x.onerror=x.ontimeout=function(){if(retry())return;if(planServe(url,cb))return;cb(new Error('Could not reach the rail service. Please try again.'));};x.send();}
+function request(url,cb){
+ return window.TTTransport.read(url,function(err,data,meta){
+  meta=meta||{};
+  if(err){
+   if(meta.status===0&&planServe(url,cb))return;
+   var msg=err;
+   if(meta.raw){try{var e=JSON.parse(meta.raw);msg=(e.error&&e.error.message)||e.message||msg;}catch(ignore){}}
+   if(meta.retry)msg='Feed busy. Try again in '+Math.ceil(meta.retry/60)+' min.';
+   cb(new Error(msg));return;
+  }
+  if(meta.status===200)planSave(url,meta.raw,meta.fetchedAt);
+  cb(null,data);
+ },{allow300:url.indexOf('https://api.tfl.gov.uk/Journey/')===0});
+}
 function query(key){var q=location.search.slice(1).split('&');for(var i=0;i<q.length;i++){var p=q[i].split('=');if(p[0]===key){try{return decodeURIComponent((p[1]||'').replace(/\+/g,' '));}catch(e){return '';}}}return '';}
 function findStation(v){v=v.trim().toLowerCase();for(var i=0;i<stations.length;i++){var r=stations[i];if(r.crsCode.toLowerCase()===v||r.stationName.toLowerCase()===v)return r;}return null;}
 function setStation(input,v){var r=findStation(v);input.value=r?r.stationName:v;input.setAttribute('data-code',r?r.crsCode:'');}
@@ -370,15 +383,13 @@ function localCabs(lat,lon,box){
  function go(i){
   var R=[8000,16000][i],area='(around:'+R+','+lat.toFixed(3)+','+lon.toFixed(3)+')',ph='[~"^(contact:)?(phone|mobile)$"~"."]';
   var q='[out:json][timeout:15];('+['[amenity=taxi]','[office=taxi]','[shop=taxi]'].map(function(f){return 'nwr'+f+ph+area+';';}).join('')+');out center 40;';
-  var x=new XMLHttpRequest();x.open('GET','https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),true);x.timeout=20000;
-  x.onload=function(){
-   var data;try{data=JSON.parse(x.responseText);}catch(e){line.textContent='Could not look up cab firms just now.';return;}
+  request('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),function(err,data){
+   if(err||!data){line.textContent='Could not look up cab firms just now.';return;}
    var out=(data.elements||[]).map(function(e){var t=e.tags||{},p=e.center||e,phone=t.phone||t['contact:phone']||t.mobile||t['contact:mobile']||'';return {name:t.name||t.operator||'Taxi',phone:String(phone).split(';')[0].trim(),km:km(lat,lon,p.lat,p.lon)};}).filter(function(c){return c.phone&&isFinite(c.km)&&c.km<=R/1000;}).sort(function(a,b){return a.km-b.km;});
    var seen={};out=out.filter(function(c){var k=c.phone.replace(/\s/g,'');if(seen[k])return false;seen[k]=1;return true;}).slice(0,3);
    if(!out.length&&i<1){line.textContent='Nothing close. Looking a bit further…';go(i+1);return;}
    cabCache[key]=out;show(out);
-  };
-  x.onerror=x.ontimeout=function(){line.textContent='Could not look up cab firms just now.';};x.send();
+  });
  }
  go(0);
 }
@@ -434,7 +445,7 @@ var plotTimer=0;window.addEventListener('resize',function(){clearTimeout(plotTim
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(drawAllPlots,50);});
 /* Route map: a simple dot-matrix style map of the journey, drawn from the leg paths TfL returns, with lines straightened to 45 degree angles. */
 function legCoords(l){var pts=[];try{var ls=l.path&&l.path.lineString;if(ls){var a=JSON.parse(ls);if(Array.isArray(a))a.forEach(function(p){if(p&&isFinite(p[0])&&isFinite(p[1]))pts.push([+p[0],+p[1]]);});}}catch(e){}
- if(pts.length<2){var d=l.departurePoint||{},r=l.arrivalPoint||{};if(+d.lat&&+r.lat&&+d.lon&&+r.lon)pts=[[+d.lat,+d.lon],[+r.lat,+r.lon]];}
+ if(pts.length<2){var d=l.departurePoint||{},r=l.arrivalPoint||{};if([d.lat,d.lon,r.lat,r.lon].every(function(v){return typeof v==='number'&&isFinite(v);})&&Math.abs(d.lat)<=90&&Math.abs(r.lat)<=90&&Math.abs(d.lon)<=180&&Math.abs(r.lon)<=180)pts=[[d.lat,d.lon],[r.lat,r.lon]];}
  return pts;}
 function rdp(p,eps){if(p.length<3)return p;var a=p[0],b=p[p.length-1],dmax=0,idx=0;
  for(var i=1;i<p.length-1;i++){var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy)||1,d=Math.abs(dy*(p[i][0]-a[0])-dx*(p[i][1]-a[1]))/len;if(d>dmax){dmax=d;idx=i;}}
@@ -464,7 +475,7 @@ function routeMapSvg(j){
    if(label&&a.name&&pts.length>3)rlabs.push({name:a.name,pts:pts});};
   G.coast.forEach(function(a){draw(a,false);});G.rivers.forEach(function(a){draw(a,true);});}}catch(e){}
  mk('text',{x:20,y:30,'font-size':18,'font-family':'LED,monospace',fill:'#80ff48','letter-spacing':1},busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime));
- mk('text',{x:20,y:48,'font-size':11,'font-family':'LED,monospace',fill:'#b9d9b6','letter-spacing':1},minutes(j.duration).toUpperCase());
+ mk('text',{x:20,y:48,'font-size':11,'font-family':'LED,monospace',fill:'#b9d9b6','letter-spacing':1},minutes(j.duration).toUpperCase()+(j.rail?' · SCHEMATIC, NOT TRACK ROUTE':''));
  var cols=['#80ff48','#ffe34c'],ride=0,marks=[],paths=[];
  legs.forEach(function(l,i){var c=raw[i];if(c.length<2){paths.push(null);return;}
   var pj=c.map(prj),simp=octi(rdp(pj,5)),walk=(l.mode||{}).id==='walking',col=walk?'#b9d9b6':cols[ride++%2];
@@ -605,7 +616,7 @@ function legSteps(j){
   var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'',stops=l.path&&Array.isArray(l.path.stopPoints)?Math.max(1,l.path.stopPoints.length-1):0;
   if(walk){out.push({kind:'walk',title:'Walk to '+name(ap),sub:minutes(l.duration)+' walk',target:ap,thr:70});return;}
   var vehicle=((l.mode&&l.mode.name)||'Ride')+(line&&line.length<14?' '+line:'');
-  out.push({kind:'wait',title:'Board '+vehicle,sub:'At '+name(dp)+(dp.platformName?' · '+dp.platformName:'')+' · departs '+busTime(l.departureTime),target:dp,thr:120,naptan:dp.naptanId||'',line:line});
+  out.push({kind:'wait',title:'Board '+vehicle,sub:'At '+name(dp)+(dp.platformName?' · '+dp.platformName:'')+' · departs '+busTime(l.departureTime),target:dp,thr:120,naptan:dp.naptanId||'',line:line,direction:(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].direction)||'',destinationId:ap.naptanId||''});
   out.push({kind:'ride',title:'Stay on '+vehicle,sub:'Get off at '+name(ap)+(stops?' · '+stops+(stops===1?' stop':' stops'):'')+' · arrives '+busTime(l.arrivalTime),target:ap,thr:150,alertAt:500});
  });
  return out;
@@ -638,8 +649,14 @@ function guideLive(){
  var i=guide.i;
  request('https://api.tfl.gov.uk/StopPoint/'+encodeURIComponent(st.naptan)+'/Arrivals',function(err,data){
   if(!guide||guide.i!==i)return;
-  if(!err&&Array.isArray(data)){var m=data.filter(function(a){return String(a.lineName||'').toLowerCase()===st.line.toLowerCase();}).sort(function(a,b){return a.timeToStation-b.timeToStation;})[0];
-   guide.due=m?(m.timeToStation<60?'Due now':'Due in '+Math.round(m.timeToStation/60)+' min'):'';guideRender();}
+  if(!err&&Array.isArray(data)){
+   var m=data.filter(function(a){
+    return String(a.lineName||'').toLowerCase()===st.line.toLowerCase()&&typeof a.timeToStation==='number'&&a.timeToStation>=0&&(!st.direction||!a.direction||String(a.direction).toLowerCase()===String(st.direction).toLowerCase());
+   }).sort(function(a,b){return a.timeToStation-b.timeToStation;})[0];
+   var verified=m&&((st.direction&&m.direction&&String(st.direction).toLowerCase()===String(m.direction).toLowerCase())||(st.destinationId&&m.destinationNaptanId===st.destinationId));
+   guide.due=m?(verified?'':'Check direction · ')+(m.timeToStation<60?'Due now':'Due in '+Math.round(m.timeToStation/60)+' min'):'';
+  }else guide.due='Live arrivals unavailable';
+  guideRender();
   guide.liveTimer=setTimeout(guideLive,30000);
  });
 }
@@ -652,10 +669,7 @@ function guideUpdate(p){
  if(st.kind==='walk'||st.kind==='ride'){
   if(st.alertAt&&d<st.alertAt&&!guide.alerted){guide.alerted=true;guide.alertNow=true;guideAlert();}
   if(d<st.thr){guideAlert();guideAdvance();return;}
- }else{
-  if(d<200)guide.near=true;
-  if(guide.near&&d>st.thr+40){guideAdvance();return;}
- }
+ } // Boarding is a manual confirmation: GPS cannot know which vehicle you boarded.
  guideRender();
 }
 function guideStop(){

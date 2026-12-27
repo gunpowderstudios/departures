@@ -43,3 +43,13 @@ Run `node tests/transport.cjs` from the repository root. CI runs the same fixtur
 - Tablet and phone: verify install, follow-location reload, manual network changes, sound quiet hours, offline indicators, and automatic updates.
 
 Worker deployment is separate from GitHub Pages. No Worker configuration or feed credentials changed in this pass. Live API checks and physical device tests remain outstanding.
+
+## v16.00 reliability review (27 December 2026)
+
+Built on v1.15.78. The default display, map, Where to? and journey planner design remain unchanged. The shared request layer now handles board, search, planner, saved trips and international feeds; it deduplicates concurrent calls, uses bounded fresh cache entries, preserves cache age, isolates provider cooldowns and does not retry directly on rate limits. The Worker source restricts supported paths, preserves the retry header, rejects malformed requests and supports an optional rate-limit binding. Separate deployment is required (see `worker/README.md`).
+
+Saved journey status must have a recent live forecast before claiming punctuality. GPS distance from a stop alone cannot establish boarding; a manual confirmation is needed. Railway journey maps are explicitly schematic.
+
+Live-feed spot-checks against the **existing deployed Worker**: rail departures (NWD), NWD–CRW journey (three live journeys), TfL stop search and arrivals at 490001216E, TfL journey results, Photon place search, and Belgium iRail returned HTTP 200. Two compact full-postcode proxy checks returned HTTP 404; retesting the correctly spaced postcode returned HTTP 200, as did district lookup and autocomplete. Full postcode input is now normalised to spaced form in both the browser and Worker. No credentials were changed and no Worker was deployed. A Node SVG test used the actual three journey results, in addition to synthetic direct and connecting journeys; it does not replace the browser check.
+
+Local Chromium could not launch: Playwright's browser binary was absent and its download was blocked. The browser test is included in CI and is a release gate. Physical old-iPad and full-screen checks remain manual. No claim of complete worldwide live coverage.

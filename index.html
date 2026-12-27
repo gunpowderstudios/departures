@@ -1076,7 +1076,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="menu-grid"><button type="button" id="menuLive" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v1.15.78</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v16.0.0</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -1089,7 +1089,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="soon-row"><button type="button" class="trip-link" id="soonReset" disabled>Reset</button><button type="button" class="trip-link" id="soonBtn" aria-pressed="false" title="Tap to show only the next 30 mins, then an hour, then 2 hours, then everything">Next 30 mins</button></div>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v1.15.78</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v16.0.0</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -1131,8 +1131,8 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London transport</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locReset" type="button">Restore defaults</button><button id="saveLocalHome" style="display:none" type="button">Save as Home</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions loc-foot"><button id="locMore" type="button">More options</button><button id="locCancel" type="button">Done</button></div></div></div></div>
 <div class="overlay" id="thermosOverlay" role="dialog" aria-modal="true" aria-labelledby="thermosTitle"><div class="settings"><h2 id="thermosTitle">SAVED TRIPS</h2><p>Your saved trips, with the next journeys live. Saved on this device only.</p><div id="thermosBody"></div><div class="actions"><button id="thermosClose" type="button">Done</button></div></div></div><div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-labelledby="searchTitle"><div class="settings"><h2 id="searchTitle">WHERE TO?</h2><p>Type a station, stop, postcode or place. Get directions from your current location, or see the transport nearby.</p><form id="searchForm" action="trip.html" method="get"><input type="hidden" name="here" value="1"><input type="hidden" name="go" value="1"><label for="searchDest">Destination</label><input id="searchDest" name="dest" type="text" autocomplete="off" placeholder="e.g. Oxford or SW1A 1AA" required role="combobox" aria-expanded="false" aria-controls="searchSuggest" aria-autocomplete="list"><input type="hidden" name="dll" id="searchLL" value="" disabled><div class="where-suggest" id="searchSuggest" role="listbox" hidden></div><div class="actions"><button type="submit" class="primary" id="searchGo">Get directions</button><button type="button" id="searchNear">Nearby transport</button><button type="button" id="searchClose">Cancel</button></div></form></div></div>
 <script src="feeds.js?v=1.1.0"></script>
-<script src="transport-engine.js?v=1.14.8"></script>
-<script src="global-board.js?v=1.14.1"></script>
+<script src="transport-engine.js?v=16.0.0"></script>
+<script src="global-board.js?v=16.0.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.11"></script>
 <script src="disruptions.js?v=1.0.1"></script>
@@ -1535,7 +1535,7 @@ tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(detai
 var CACHE_KEY='tt-offline-v1',CACHE_MAX=12,CACHE_AGE=12*3600000;
 function cacheable(url){return /^https:\/\/api\.traini\.ac\/v1\/departures\//.test(url)||/^https:\/\/api\.tfl\.gov\.uk\/StopPoint\/[^?]+\/Arrivals/.test(url);}
 function cacheRead(){try{var o=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
-function cacheSave(url,text){if(!cacheable(url)||!text||text.length>200000)return;try{var o=cacheRead();o[url]={t:Date.now(),d:text};var keys=Object.keys(o).sort(function(a,b){return o[b].t-o[a].t;});keys.slice(CACHE_MAX).forEach(function(k){delete o[k];});localStorage.setItem(CACHE_KEY,JSON.stringify(o));}catch(e){}}
+function cacheSave(url,text,fetchedAt){if(!cacheable(url)||!text||text.length>200000)return;try{var o=cacheRead();o[url]={t:fetchedAt||Date.now(),d:text};var keys=Object.keys(o).sort(function(a,b){return o[b].t-o[a].t;});keys.slice(CACHE_MAX).forEach(function(k){delete o[k];});localStorage.setItem(CACHE_KEY,JSON.stringify(o));}catch(e){}}
 function cacheServe(url,callback){
  if(!cacheable(url)||rows.length)return false;
  var hit=cacheRead()[url];if(!hit||Date.now()-hit.t>CACHE_AGE)return false;
@@ -1544,9 +1544,23 @@ function cacheServe(url,callback){
  callback(null,data,0);
  return true;
 }
-var ttVia=window.__ttVia||function(){return null;};function request(url,callback,direct){var requestToken=token;var via=direct?null:ttVia(url);var x=new XMLHttpRequest();requests.push(x);x.open('GET',via||url,true);x.timeout=20000;var retry=function(){if(requestToken!==token)return true;if(via){request(url,callback,true);return true;}return false;};x.onload=function(){if(requestToken!==token)return;if(x.status===429){callback('Feed request limit reached',null,TTTransport.retrySeconds(x.getResponseHeader('Retry-After'),Date.now()));return;}var data;try{data=JSON.parse(x.responseText);}catch(e){if(retry())return;callback('Invalid data response',null,0);return;}if(x.status!==200){if(via&&x.status>=500&&retry())return;callback((data.error&&data.error.message)||data.message||'HTTP '+x.status,null,Number(x.getResponseHeader('Retry-After'))||0);return;}cacheSave(url,x.responseText);callback(null,data,0);};x.onerror=function(){if(retry())return;if(!cacheServe(url,callback))callback('Unable to connect',null,0);};x.ontimeout=function(){if(retry())return;if(!cacheServe(url,callback))callback('Request timed out',null,0);};try{x.send();}catch(e){if(retry())return;if(!cacheServe(url,callback))callback('Unable to connect',null,0);}}
+function request(url,callback){
+ var requestToken=token;
+ var req=TTTransport.read(url,function(err,data,meta){
+  if(requestToken!==token)return;
+  meta=meta||{};
+  if(err){
+   if(meta.status===0&&cacheServe(url,callback))return;
+   var msg=meta.status===429?'Feed request limit reached':err;
+   if(meta.raw){try{var e=JSON.parse(meta.raw);msg=(e.error&&e.error.message)||e.message||msg;}catch(ignore){}}
+   callback(msg,null,meta.retry||0);return;
+  }
+  cacheSave(url,meta.raw,meta.fetchedAt);callback(null,data,0);
+ });
+ requests.push(req);
+}
 function cancel(){++token;clearTimeout(timer);requests.forEach(function(x){try{x.abort();}catch(e){}});requests=[];busy=false;$('refreshBtn').disabled=false;}
-function schedule(delay){clearTimeout(timer);timer=setTimeout(function(){if(!document.hidden)load(false);else schedule(30);},delay*1000);}
+function schedule(delay){clearTimeout(timer);timer=setTimeout(function(){if(!document.hidden)load(false);else schedule(30);},TTTransport.refreshDelay(delay)*1000);}
 function finish(){busy=false;requests=[];$('refreshBtn').disabled=false;}
 function fail(msg,seconds){finish();goodFeed=false;backoff=Math.min(300,Math.max(60,backoff*2));var delay=Math.max(seconds||0,backoff);retryUntil=Date.now()+delay*1000;connection(lastUpdate?'Offline · last known':'Offline','error');warning((lastUpdate?'Last update '+ukTime(lastUpdate)+' · Last known times, not live. ':'')+msg+' Retrying automatically.');if(!lastUpdate)notice(msg+' — try another station or stop, or check the operator website.');tick();schedule(delay);}
 function success(nextRows,feed,detail){if(offlineTime)feed=false;if(feed){var nowMs=Date.now();nextRows=nextRows.filter(function(d){return !(rowAt(d)<nowMs);});}var retroNew=newRetroRows(nextRows,feed),hasTyping=Object.keys(retroNew).length>0,soundEvent='';if(window.TrainspotSounds){try{soundEvent=window.TrainspotSounds.update(mode,mode==='bus'?nextRows.filter(function(d){return !d.scheduled;}):nextRows,{fresh:feed,continuous:!!hasFresh(),hour:Number(ukParts(new Date())[0]),count:pageSize(),now:Date.now(),typing:hasTyping})||'';}catch(e){}}finish();rows=nextRows;lastUpdate=offlineTime||Date.now();goodFeed=feed;backoff=30;retryUntil=0;connection(feed?(tramMode()?'Live tram arrivals':mode==='bus'?'Live bus arrivals':'Live departures'):'Limited live data',feed?'connected':'error');degraded=detail?degraded+1:0;if(offlineTime){connection('Offline · saved','error');warning('Offline · Saved times from '+ukTime(offlineTime)+', not live. Reconnect for live times.');}else warning(!feed?(detail||'Current timetable only · live predictions unavailable.'):degraded>=3?detail:'');header();render(retroNew,soundEvent==='change'&&!hasTyping?950:120);schedule(mode==='train'?60:15);}
@@ -2738,7 +2752,7 @@ setInterval(function(){if(!sharedRegionalPending&&!mapPlacePending)syncBoardURL(
 </script>
 <script src="display.js?v=1.8.3" defer></script>
 <script src="share.js?v=1.0.0"></script>
-<script src="thermos.js?v=1.2.2"></script>
+<script src="thermos.js?v=16.0.0"></script>
 <script src="fuzzy.js?v=1.0.0"></script><script src="iconfit.js?v=1.0.0"></script><script>
 (function(){var o=document.getElementById('searchOverlay'),b=document.getElementById('searchBtn'),i=document.getElementById('searchDest');if(!o||!b)return;
  function close(){o.className='overlay';}
@@ -2752,9 +2766,9 @@ setInterval(function(){if(!sharedRegionalPending&&!mapPlacePending)syncBoardURL(
 /* Where to? live suggestions: stations (typo tolerant), TfL stops, places and postcodes. */
 (function(){
  var inp=document.getElementById('searchDest'),box=document.getElementById('searchSuggest'),ll=document.getElementById('searchLL'),form=document.getElementById('searchForm');if(!inp||!box||!form)return;
- var stations=null,loading=false,serial=0,timer=0,via=window.__ttVia||function(){return null;};
- function get(url,cb){try{var u=via(url)||url,x=new XMLHttpRequest();x.open('GET',u,true);x.timeout=12000;x.onload=function(){var d=null;try{d=JSON.parse(x.responseText);}catch(e){}cb(x.status<400?d:null);};x.onerror=x.ontimeout=function(){cb(null);};x.send();}catch(e){cb(null);}}
- function loadStations(then){if(stations){then();return;}if(loading)return;loading=true;get('stations.json',function(d){loading=false;stations=Array.isArray(d)?d:[];then();});}
+ var stations=null,serial=0,timer=0;
+ function get(url,cb){TTTransport.read(url,function(err,data){cb(err?null:data);});}
+ function loadStations(then){if(stations){then();return;}get('stations.json',function(d){if(Array.isArray(d))stations=d;then();});}
  function hide(){box.hidden=true;box.textContent='';inp.setAttribute('aria-expanded','false');}
  function pick(it){inp.value=it.value;if(it.ll){ll.value=it.ll;ll.disabled=false;}else{ll.value='';ll.disabled=true;}hide();var g=document.getElementById('searchGo');if(g)g.focus();}
  function show(items){

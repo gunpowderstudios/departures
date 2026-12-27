@@ -32,14 +32,14 @@ const HEADER=['homeBtn','tripBtn','thermosBtn','mapBtn','locationBtn','liveBtn',
 
 // Live board phone menu (≤700.98px): only Location and the menu button show; the menu button opens and closes the other buttons.
 // From 701px the menu button is hidden and every button shows.
-const MENU_HIDES=HEADER.filter(id=>id!=='locationBtn').concat('searchBtn');
+const MENU_HIDES=HEADER.filter(id=>id!=='locationBtn'&&id!=='tripBtn');
 async function checkMenu(p,where,width){
   const state=()=>p.evaluate(ids=>{
     const shown=id=>{const e=document.getElementById(id);return !!(e&&e.getClientRects().length&&e.getBoundingClientRect().width);};
     const t=document.getElementById('menuToggle');
     const h=document.querySelector('header');
     return{toggle:shown('menuToggle'),toggleH:t?Math.round(t.getBoundingClientRect().height):0,gap:t&&h?Math.round(h.getBoundingClientRect().right-t.getBoundingClientRect().right):0,expanded:t&&t.getAttribute('aria-expanded'),
-      location:shown('locationBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
+      location:shown('locationBtn'),search:shown('searchBtn'),plan:shown('tripBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
   },MENU_HIDES);
   const s=await state();
   if(width>700){if(s.toggle)fail(where,'menu button shows above phone width');return;}
@@ -47,6 +47,7 @@ async function checkMenu(p,where,width){
   if(s.toggleH!==44)fail(where,'menu button is '+s.toggleH+'px tall, expected 44');
   if(Math.abs(s.gap)>1)fail(where,'menu button ends '+s.gap+'px from the right edge of the buttons below it');
   if(!s.location)fail(where,'Location button is hidden on the phone live board');
+  if(!s.search||!s.plan)fail(where,'Where to? or Plan is hidden on the phone live board');
   if(s.expanded!=='false')fail(where,'menu button starts with aria-expanded="'+s.expanded+'", expected "false"');
   if(s.shownIds.length)fail(where,'buttons that belong in the menu show while it is closed: '+s.shownIds.join(', '));
   await p.click('#menuToggle');await p.waitForTimeout(200);
@@ -64,7 +65,8 @@ async function checkMenu(p,where,width){
 server.listen(0,'127.0.0.1',async()=>{
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
-  try{browser=await pw.chromium.launch({channel:'chrome'});}catch(e){browser=await pw.chromium.launch();}
+  if(process.env.CHROME_PATH)browser=await pw.chromium.launch({executablePath:process.env.CHROME_PATH});
+  else try{browser=await pw.chromium.launch({channel:'chrome'});}catch(e){browser=await pw.chromium.launch();}
   try{
     for(const width of [360,390,600,700,701,1000,1280]){
       for(const page of PAGES){
