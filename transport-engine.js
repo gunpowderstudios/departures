@@ -157,16 +157,46 @@ function vehicles(list,origin,stops,distance,now){
  return out.sort(function(a,b){return a.d-b.d;});
 }
 // A selected station owns its entire transport context. No previous area's stop IDs can leak.
+// Local mode tabs are pedestrian-scale, independent of the wider map search.
+var LOCAL_MODE_RADIUS=800;
+function closeModeDistance(d){return number(d)&&d>=0&&d<=LOCAL_MODE_RADIUS;}
+function mappedMode(t){
+ t=t||{};
+ // A subway entrance alone can be a pedestrian underpass or mainline station passage.
+ if(t.railway==='subway_entrance'||t.highway==='footway'||t.highway==='steps'||t.highway==='pedestrian')return '';
+ if(t.tram==='yes'||t.railway==='tram_stop'||t.railway==='light_rail'||t.station==='light_rail'||t.station==='tram')return 'Tram';
+ if(t.bus==='yes'||t.highway==='bus_stop'||t.amenity==='bus_station')return 'Bus';
+ if(t.ferry==='yes'||t.amenity==='ferry_terminal')return 'Ferry';
+ if((t.subway==='yes'||t.station==='subway')&&(t.railway==='station'||t.railway==='halt'||t.railway==='platform'||/^(station|platform|stop_position)$/.test(t.public_transport||'')))return 'Metro';
+ if(t.aerialway==='station')return 'Cable car';
+ if(t.train==='yes'||/^(station|halt|platform)$/.test(t.railway||''))return 'Rail';
+ return /^(station|platform|stop_position)$/.test(t.public_transport||'')?'Transit':'';
+}
+function localModeStops(kind,list){
+ if(!Array.isArray(list))return [];
+ return /^(Trams|Tube|Metro|DLR|River|Ferries|Cable cars)$/.test(kind)?list.filter(function(s){return s&&closeModeDistance(s.d);}):list;
+}
+function tramParents(stops){
+ var seen=Object.create(null),out=[];
+ (stops||[]).forEach(function(s){var id=s.stationNaptan||(s.stopType==='NaptanMetroStation'&&(s.naptanId||s.id));if(!id||seen[id])return;seen[id]=true;out.push({sid:id,name:String(s.commonName||s.name||'').replace(/ Tram Stop$/i,'')});});return out;
+}
+function tramStatus(data){
+ var lines=Array.isArray(data)?data:[],status=[];
+ lines.forEach(function(l){if(l&&l.id==='tram')status=status.concat(l.lineStatuses||[]);});
+ var closed=status.some(function(s){return /^(Suspended|Service Closed|Planned Closure|Closed)$/i.test(s.statusSeverityDescription||'');});
+ var notes=status.filter(function(s){return s.statusSeverityDescription&&!/^Good Service$/i.test(s.statusSeverityDescription);}).map(function(s){return s.statusSeverityDescription;});
+ return {closed:closed,known:status.length>0,note:notes.join(' · ')};
+}
 function stationContext(code,name,point,result){
- var c={station:code,destination:'',railFavourites:[{code:code,name:name||code}],regionalPoint:null,busRoute:'',busRoutes:[],busStops:{},busStopIds:{},stopLetters:{},stopNames:{},transit:{}};
+ var c={station:code,destination:'',railFavourites:[{code:code,name:name||code}],regionalPoint:null,tramDistance:null,busRoute:'',busRoutes:[],busStops:{},busStopIds:{},stopLetters:{},stopNames:{},transit:{}};
  if(coordinates(point))c.regionalPoint={lat:point.lat,lon:point.lon,label:name||code};
  if(!result)return c;
- c.transit=result.transit||{};
+ c.transit=result.transit||{};c.tramDistance=result.tram&&closeModeDistance(result.tram.distance)?result.tram.distance:null;
  (result.rail||[]).forEach(function(r){if(r.code!==code&&c.railFavourites.length<5)c.railFavourites.push({code:r.code,name:r.name});});
  (result.bus||[]).forEach(function(b){if(!b.route||c.busRoutes.indexOf(b.route)>=0)return;c.busRoutes.push(b.route);c.busStops[b.route]=b.name;c.busStopIds[b.route]=(b.ids||[]).slice();Object.keys(b.letters||{}).forEach(function(id){c.stopLetters[id]=b.letters[id];});Object.keys(b.names||{}).forEach(function(id){c.stopNames[id]=b.names[id];});});
  c.busRoute=c.busRoutes.filter(function(r){return r!=='tram';})[0]||c.busRoutes[0]||'';
  return c;
 }
 function retrySeconds(value,now){var v=String(value||'').trim();if(/^\d+$/.test(v))return Math.max(5,Math.min(86400,Number(v)));var t=Date.parse(v);return isFinite(t)?Math.max(5,Math.min(86400,Math.ceil((t-now)/1000))):120;}
-root.TTTransport={isFresh:isFresh,refreshDelay:refreshDelay,retrySeconds:retrySeconds,stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
+root.TTTransport={localModeRadius:LOCAL_MODE_RADIUS,closeModeDistance:closeModeDistance,mappedMode:mappedMode,localModeStops:localModeStops,tramParents:tramParents,tramStatus:tramStatus,isFresh:isFresh,refreshDelay:refreshDelay,retrySeconds:retrySeconds,stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
 })(window);

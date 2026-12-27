@@ -148,6 +148,8 @@ export default {
         headers: { 'Accept': 'application/json', 'User-Agent': 'TimsTimetable-proxy/1.0 (timstimetable.com)' },
         cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': ttl, '300-599': 0 } }
       },r.single?20000:12000);
+      // Never forward a provider error body: TfL can echo the credential-bearing request URL.
+      if (!upstream.ok) return upstreamError(upstream, c);
       const h = new Headers(c);
       h.set('Content-Type', upstream.headers.get('Content-Type') || 'application/json');
       for (const name of ['Retry-After','Age']) {const v=upstream.headers.get(name);if(v)h.set(name,v);}
@@ -155,7 +157,16 @@ export default {
       // Live feed caching happens at the edge and in the app, not in the browser's HTTP cache.
       h.set('X-TT-Server-Time', String(Date.now()));
       h.set('Cache-Control', upstream.ok && ttl>=300 ? 'public, max-age=' + Math.min(ttl, 60) : 'no-store');
-      return new Response(upstream.body, { status: upstream.status, headers: h });
+      // A provider can also echo its request URL inside a successful JSON response.
+      // Keep the response valid JSON and redact only our private credential.
+      let body = upstream.body;
+      if (r.tfl && env.TFL_KEY) {
+        body = await upstream.text();
+        for (const secret of [env.TFL_KEY, encodeURIComponent(env.TFL_KEY), new URLSearchParams({key:env.TFL_KEY}).toString().slice(4)]) {
+          if (secret) body = body.split(secret).join('[redacted]');
+        }
+      }
+      return new Response(body, { status: upstream.status, headers: h });
     } catch (e) {
       return error(e && e.name==='AbortError'?'Upstream timed out':'Feed unavailable',c,503,'60');
     }
