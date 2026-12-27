@@ -447,7 +447,15 @@ html.dock-visible #displayMenu #displaySound{display:block!important}
 @media(max-width:700.98px){html.dock-visible #displayMenu{right:14px;top:75px}}
  .travel-option{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}
 .travel-option button{width:100%}.travel-option p{margin:8px 0 0}
-#travelState:empty,#menuTravelState:empty{display:none}
+#travelState:empty,#worldTravelState:empty,#menuTravelState:empty{display:none}
+/* A gentle first-visit cue, not a flashing prompt. */
+#locationOverlay.welcome #followLocation:not(.geo-attempted):not([aria-pressed=true]){border-color:var(--ink)!important;box-shadow:0 0 12px var(--ink),inset 0 0 8px rgba(128,255,72,.18)!important}
+#locationOverlay .geo-help{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0 14px;color:var(--white);font-family:system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif!important;font-size:16px!important;line-height:1.45;letter-spacing:normal!important;text-transform:none!important;text-align:left}
+#locationOverlay .geo-help[hidden]{display:none!important}
+#locationOverlay .geo-help strong{font:600 16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif!important;color:var(--ink)}
+#locationOverlay .geo-help ol{margin:6px 0 0;padding-left:22px}
+#locationOverlay .geo-help li{margin:6px 0;font:inherit!important;letter-spacing:normal!important;text-transform:none!important}
+
 .location-modes button[aria-pressed=true],#displayMenuBtn.travel-active{border-color:var(--ink);color:var(--ink)}
 
 /* Compact mobile header: navigation remains on the first row, like desktop. */
@@ -1076,7 +1084,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="menu-grid"><button type="button" id="menuLive" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v16.0.7</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v16.0.8</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -1089,7 +1097,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="soon-row"><button type="button" class="trip-link" id="soonReset" disabled>Reset</button><button type="button" class="trip-link" id="soonBtn" aria-pressed="false" title="Tap to show only the next 30 mins, then an hour, then 2 hours, then everything">Next 30 mins</button></div>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v16.0.7</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v16.0.8</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -1120,12 +1128,12 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <p>Find stops within your chosen distance. On Automatic it starts at 1 km and widens up to about 10 miles if nothing is close (handy in the countryside). This shares rounded coordinates with OpenStreetMap’s Overpass service. Select a stop to open Google Maps. Times depend on local coverage.</p>
 <button type="button" id="mapFind">Find all nearby stops</button>
 <p id="mapStatus" role="status"></p><div id="mapList"></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></details>
-<div id="world"><div id="globalTools"><button type="button" id="worldFollow" aria-pressed="false">Select live location</button><button id="worldNearby" type="button">Find nearby stops</button><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
+<div id="world"><div id="globalTools"><button type="button" id="worldFollow" aria-pressed="false">Select live location</button><button id="worldNearby" type="button">Find nearby stops</button><p id="worldTravelState" role="status"></p><div id="worldGeoHelp" class="geo-help" hidden></div><p id="globalPrivacy">Nearby search shares rounded coordinates with the selected network. Stop names are sent when you search.</p><div id="localImport"><p>Load a GTFS Schedule ZIP from your transport operator or the <a href="https://mobilitydatabase.org/" target="_blank" rel="noopener">Mobility Database</a>. The file stays on this device for this session. Scheduled times only.</p><label for="gtfsFile">Timetable ZIP</label><input type="file" id="gtfsFile" accept=".zip,application/zip"></div><a id="globalMaps" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=public+transport+stops+near+me">Find public transport in Maps</a></div><input id="worldQuery" type="search" aria-label="Station or town" autocomplete="off" maxlength="90"><p id="worldMessage" role="status"></p><div id="worldChoices"></div><button type="button" id="worldDefault" class="primary"></button> <button id="worldCancel" type="button">Cancel</button></div>
 <div id="localUK"><p id="locIntro">Use your location or search for a place below.</p>
 <div class="location-modes" role="group" aria-label="Location mode">
 <button type="button" id="followLocation" aria-pressed="false"><strong>Select live location</strong><span>Update nearby tabs as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass (backup via Private.coffee).</span></button>
 
-</div><p id="travelState" role="status"></p>
+</div><p id="travelState" role="status"></p><div id="geoHelp" class="geo-help" hidden></div>
 <details class="privacy"><summary>How location search works</summary><p>Name searches go to TfL for London bus stops and Photon (OpenStreetMap) for towns and places worldwide. Postcode suggestions and lookups use Postcodes.io, or GetTheData Open Postcode Geo if the first lookup fails. If you choose device location, your browser will ask permission. For nearby stops, rounded coordinates go to TfL in London or the Swiss Transport API in the Swiss region. Only selected stations and bus stops are stored in your browser, not your postcode or coordinates.</p></details>
 <div id="fixedLocationFields"><p id="fixedCurrent"></p><label for="postcode" id="pcLabel">Station, stop or postcode</label><input id="postcode" type="search" placeholder="Station, stop, town or postcode" autocomplete="off" maxlength="90" aria-controls="ukChoices"><div id="ukChoices" aria-live="polite"></div><div class="loc-buttons"><button id="postcodeFind" class="primary" type="button">Search</button></div>
 <div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London transport</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locReset" type="button">Restore defaults</button><button id="saveLocalHome" style="display:none" type="button">Save as Home</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions loc-foot"><button id="locMore" type="button">More options</button><button id="locCancel" type="button">Done</button></div></div></div></div>
@@ -1855,14 +1863,14 @@ function syncLocationChoices(){
  button.querySelector('strong').textContent=travelActive?'Live location selected':button.getAttribute('aria-busy')==='true'?'Finding your location…':'Select live location';
  button.title=travelActive?'Tap to stop following your location':'';
  $('worldFollow').setAttribute('aria-pressed',String(travelActive));
- put('worldFollow',travelActive?'Live location selected':'Select live location');
+ put('worldFollow',travelActive?'Live location selected':$('worldFollow').getAttribute('aria-busy')==='true'?'Finding your location…':'Select live location');
  $('worldFollow').title=button.title;
 
  $('followLocation').querySelector('span').textContent=travelActive?'Following your location. Tap to stop following, or choose a place below.':'Show nearby transport as you move. Outside London, rounded coordinates go to OpenStreetMap Overpass (backup via Private.coffee).';
  put('fixedCurrent',firstSetup&&!config.locationConfigured?'':'Showing '+(mode==='bus'?(config.busStops[config.busRoute]||('route '+config.busRoute.toUpperCase())):stationLabel(config.station))+'.');
 }
 function travelState(message){
- travelMessage=message;put('travelState',message);put('menuTravelState',message);
+ travelMessage=message;put('travelState',message);put('worldTravelState',message);put('menuTravelState',message);clearGeoHelp();
  syncLocationChoices();
  $('displayMenuBtn').classList.toggle('travel-active',travelActive);
  syncLocationIcon();
@@ -1933,7 +1941,7 @@ function travelPoll(initialFix){
  function startupFallback(err){
   startupFix=false;stopTravel(true);
   if(err&&err.code!==1)rememberTravel(true);
-  if(!homeFallback()){showLocation(!returningUser);locState('Enter your postcode to find nearby transport, or search for a station.',false);travelState(geoProblem(err));}
+  if(!homeFallback()){showLocation(!returningUser);locState('Enter your postcode to find nearby transport, or search for a station.',false);showGeoProblem(err);}
  }
  locate(function(p){
   if(!current())return;
@@ -1970,12 +1978,12 @@ function travelPoll(initialFix){
  },function(err){
   if(!current())return;
   if(startupFix&&!travelDialogOpen()){startupFallback(err);return;}
-  if(err&&err.code===1){stopTravel(true);showLocation(!returningUser);travelState(geoProblem(err));return;}
+  if(err&&err.code===1){stopTravel(true);showLocation(!returningUser);showGeoProblem(err);return;}
   travelState('Location · Location temporarily unavailable; retrying.');finish();
  },{enableHighAccuracy:false,timeout:15000,maximumAge:15000});
 }
 function toggleTravel(initialFix){
- if(!navigator.geolocation){travelState('Location unavailable in this browser.');return;}
+ if(!navigator.geolocation||window.isSecureContext===false){showGeoProblem({code:0});return;}
  if(travelActive){if($('locationOverlay').className.indexOf('open')>=0)closeLocation();return;}
  var values={};travelFields.forEach(function(k){values[k]=config[k];});travelHome={values:JSON.parse(JSON.stringify(values)),mode:mode};
  travelActive=true;rememberTravel(true);travelApplied=false;travelLast=null;++travelGeneration;travelBusy=false;
@@ -1985,23 +1993,52 @@ function toggleTravel(initialFix){
 var geoAttempt=0,geoTimer;
 function endGeoAttempt(){
  ++geoAttempt;clearTimeout(geoTimer);
- $('followLocation').removeAttribute('aria-busy');
+ $('followLocation').removeAttribute('aria-busy');$('worldFollow').removeAttribute('aria-busy');
  syncLocationChoices();
 }
+/* The browser controls permission dialogs. Explain the actual device settings
+   on denial instead of trying to force another prompt. iPadOS may identify
+   as a Mac in desktop-site mode; touch points distinguish it from macOS. */
+function geoPermissionSteps(ua,platform,touch){
+ var ios=/iPad|iPhone|iPod/i.test(ua)||(/Mac/i.test(platform)&&touch>1);
+ var safari=/Safari/i.test(ua)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Opera|SamsungBrowser/i.test(ua);
+ if(ios){
+  if(safari||!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua))return [
+   'Open Settings > Privacy & Security (or Privacy on older devices) > Location Services. Turn it on and allow Safari Websites while using the app.',
+   'In Settings > Apps > Safari (or Settings > Safari on older iPads), open Location. Choose Ask. For this site, check Safari’s page menu (aA on older versions) > Website Settings > Location and choose Ask or Allow.'
+  ];
+  return ['Open Settings > Privacy & Security > Location Services. Turn it on and allow your browser while using the app.','Check this website’s location permission in your browser if available. If it is still blocked, open Tim’s Timetable in Safari and check Safari’s website location permissions.'];
+ }
+ if(/Android/i.test(ua))return ['Open Android Settings > Location and turn it on. Under Apps > your browser > Permissions, allow Location while using the app.','In Chrome or your browser, tap the site information icon beside the address, then Permissions > Location. Allow this site. In Chrome you can also check Settings > Site settings > Location.'];
+ if(/Mac/i.test(platform+' '+ua)&&safari)return ['Open System Settings (or System Preferences) > Privacy & Security (or Security & Privacy) > Location Services. Enable location for Safari.','In Safari > Settings (or Preferences) > Websites > Location, set timstimetable.com to Ask or Allow.'];
+ var system=/Win/i.test(platform+' '+ua)?'In Windows Settings > Privacy & security (or Privacy) > Location, turn on Location services and allow app access.':/Mac/i.test(platform+' '+ua)?'In System Settings > Privacy & Security > Location Services, enable location for your browser.':'Check that location services are enabled in your device settings, if available.';
+ return [system,'Open the site information or permissions menu beside the browser address bar. Set Location for timstimetable.com to Allow or Ask. In browser settings, check site permissions if the option is not shown.'];
+}
+function clearGeoHelp(){['geoHelp','worldGeoHelp'].forEach(function(id){var box=$(id);box.hidden=true;box.textContent='';});}
 function geoProblem(err){
- if(err&&err.code===1)return 'Location access is blocked. Allow location for this browser and timstimetable.com, then tap Select live location again. Or search below.';
+ if(err&&err.code===1)return 'Location access is blocked.';
  if(err&&err.code===3)return 'Location timed out. Check Wi-Fi and try again, or search below.';
+ if(err&&err.code===0)return 'Live location is not available in this browser.';
  return 'Location unavailable. Check Location Services and Wi-Fi, or search below.';
+}
+function showGeoProblem(err){
+ travelState(geoProblem(err));
+ if(!err||(err.code!==1&&err.code!==0))return;
+ var steps=err.code===0?['Open https://timstimetable.com directly in a current browser. Some embedded browsers and older devices cannot share location.']:geoPermissionSteps(navigator.userAgent||'',navigator.platform||'',navigator.maxTouchPoints||0);
+ steps.push('Return here and tap Select live location again. Or search by postcode, town or station below without sharing your location.');
+ ['geoHelp','worldGeoHelp'].forEach(function(id){var box=$(id),title=document.createElement('strong'),list=document.createElement('ol');title.textContent='How to enable live location';box.appendChild(title);steps.forEach(function(step){li(list,step);});box.appendChild(list);box.hidden=false;});
 }
 function useHere(){
  if(travelActive){stopTravel(true);put('locCancel','Done');return;}
  endGeoAttempt();var attempt=geoAttempt;
- var btn=$('followLocation');btn.setAttribute('aria-busy','true');
+ var btn=$('followLocation');btn.classList.add('geo-attempted');
+ if(!navigator.geolocation||window.isSecureContext===false){showGeoProblem({code:0});return;}
+ btn.setAttribute('aria-busy','true');$('worldFollow').setAttribute('aria-busy','true');
  btn.querySelector('strong').textContent='Finding your location…';
  travelState('Allow location access if asked.');
  function fail(err){
   if(attempt!==geoAttempt)return;
-  endGeoAttempt();travelState(geoProblem(err));
+  endGeoAttempt();showGeoProblem(err);
  }
  geoTimer=setTimeout(function(){fail({code:3});},20000);
  try{
@@ -2013,7 +2050,7 @@ function useHere(){
  }catch(e){fail(e);}
 }
 $('followLocation').onclick=useHere;$('locMore').onclick=function(){$('locationOverlay').className=$('locationOverlay').className.replace(' simple','');};
-$('worldFollow').onclick=function(){if(travelActive){stopTravel(true);closeLocation();}else toggleTravel();};
+$('worldFollow').onclick=function(){if(travelActive){stopTravel(true);closeLocation();}else useHere();};
 
 document.addEventListener('visibilitychange',function(){
  if(!travelActive)return;

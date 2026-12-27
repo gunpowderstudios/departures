@@ -128,7 +128,7 @@ byId('saveHome').onclick=function(){var pc=normalPostcode(homePc.value),s=homeCa
 byId('clearHome').onclick=function(){stopHomeTrip();try{localStorage.removeItem(homeKey);}catch(e){}home=null;homeUI();showHome(false);homeMessage('Home cleared.');};
 takeHome.onclick=function(){
  if(homeBusy)return;
- if(!home){showHome(true);homeMessage('Enter your postcode to set your home station.');return;}
+ if(!home){showHome(true);homeMessage('');return;}
  homeRoute();
 };
 [from,to].forEach(function(input){input.addEventListener('input',function(){if(homeBusy){stopHomeTrip();homeMessage('Location search cancelled. Choose your stations and tap Find journeys.');}});});

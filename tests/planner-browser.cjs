@@ -27,6 +27,69 @@ async function run(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port, browser=await pw.chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});
  try{
+  // First visit: no background request; direct user gesture triggers GPS.
+  // Replay permission denial across desktop/mobile identities, including
+  // iPadOS Safari in desktop-site mode, where the UA looks like a Mac.
+  const devices=[
+   ['iPad Safari','Mozilla/5.0 (iPad; CPU OS 15_8 like Mac OS X) AppleWebKit/605.1.15 Version/15.6 Mobile Safari/604.1','iPad',5,/Safari Websites/],
+   ['iPad desktop mode','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15','MacIntel',5,/Safari Websites/],
+   ['iPhone Chrome','Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) CriOS/120.0 Mobile Safari/604.1','iPhone',5,/allow your browser while using the app/],
+   ['Android','Mozilla/5.0 (Linux; Android 14) Chrome/120.0 Mobile Safari/537.36','Linux armv8l',5,/Android Settings/],
+   ['Mac Safari','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) Version/17.0 Safari/605.1.15','MacIntel',0,/Safari > Settings/],
+   ['Windows Chrome','Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36','Win32',0,/Windows Settings/],
+   ['Other desktop','Mozilla/5.0 (X11; Linux x86_64) Firefox/120.0','Linux x86_64',0,/site information or permissions menu/]
+  ];
+  for(const [device,ua,platform,touch,pattern] of devices){
+   const locCtx=await browser.newContext({userAgent:ua,viewport:{width:touch?390:1024,height:844},serviceWorkers:'block'});
+   await locCtx.addInitScript(({platform,touch})=>{
+    Object.defineProperty(navigator,'platform',{value:platform});Object.defineProperty(navigator,'maxTouchPoints',{value:touch});
+    window.__gpsCalls=0;window.__gpsAllow=false;
+    Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(ok,fail){window.__gpsCalls++;setTimeout(()=>window.__gpsAllow?ok({coords:{latitude:51.75355,longitude:-1.27004,accuracy:20}}):fail({code:1}),0);}}});
+   },{platform,touch});
+   await locCtx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+   const lp=await locCtx.newPage(),locErrors=[];lp.on('pageerror',e=>locErrors.push(e.message));
+   await lp.goto(base+'/index.html');
+   await lp.locator('#locationOverlay.welcome.open').waitFor();
+   assert.equal(await lp.evaluate(()=>window.__gpsCalls),0,device+' must wait for consent tap');
+   const follow=lp.locator('#followLocation');
+   assert.ok((await follow.evaluate(e=>getComputedStyle(e).boxShadow)).includes('12px'),device+' should glow');
+   await follow.click();
+   await lp.locator('#geoHelp').waitFor();
+   assert.match(await lp.locator('#travelState').textContent(),/Location access is blocked/);
+   assert.match(await lp.locator('#geoHelp').textContent(),pattern,device);
+   assert.match(await lp.locator('#geoHelp').textContent(),/postcode, town or station/);
+   assert.equal(await lp.evaluate(()=>window.__gpsCalls),1);
+   assert.equal(await follow.getAttribute('aria-busy'),null);
+   assert.ok(await lp.locator('#postcode').isVisible());
+   assert.equal(await lp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   if(device==='iPad desktop mode'){
+    await lp.evaluate(()=>window.__gpsAllow=true);
+    await follow.click();
+    await lp.locator('#locationOverlay').waitFor({state:'hidden'});
+    assert.equal(await lp.locator('#geoHelp').isVisible(),false);
+    assert.equal(await lp.evaluate(()=>window.__gpsCalls),2);
+   }
+   assert.deepEqual(locErrors,[],device);
+   await locCtx.close();
+  }
+  // Browsers without the geolocation API still have a manual search path.
+  // The first-time home form keeps detailed privacy information collapsed.
+  const limited=await browser.newContext({viewport:{width:360,height:844},serviceWorkers:'block'});
+  await limited.addInitScript(()=>Object.defineProperty(navigator,'geolocation',{value:undefined}));
+  await limited.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+  const limitedPage=await limited.newPage();
+  await limitedPage.goto(base+'/index.html');await limitedPage.locator('#followLocation').click();
+  await limitedPage.locator('#geoHelp').waitFor();await assertText(limitedPage,'#travelState',/not available/);
+  await assertText(limitedPage,'#geoHelp',/current browser/);
+  assert.ok(await limitedPage.locator('#postcode').isVisible());
+  await limitedPage.goto(base+'/trip.html?home=1');
+  await limitedPage.locator('#homeForm').waitFor();
+  assert.equal(await limitedPage.locator('#homeStatus').isVisible(),false);
+  const privacy=limitedPage.locator('#homeForm details');
+  assert.equal(await privacy.getAttribute('open'),null);
+  await privacy.locator('summary').click();assert.ok(await privacy.locator('p').isVisible());
+  assert.match(await privacy.textContent(),/Postcodes.io/);
+  await limited.close();
   const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   let mode='online',response=sample;
   await ctx.route('**/*',async route=>{
