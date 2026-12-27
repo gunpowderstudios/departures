@@ -81,3 +81,10 @@ Local Chromium could not launch: Playwright's browser binary was absent and its 
 - Full TfL itineraries take priority, including supported locations outside London. If unavailable, the app automatically uses the nearest GB railway station and saved home station via Trainiac. It filters cancelled/past or too-imminent trains and sorts by arrival. Rail-only times explicitly exclude unplanned first and last legs; directions to/from the stations and a prefilled full journey are offered. These are not a guaranteed connection or door-to-door estimate.
 - Outside supported GB coverage, a prefilled international transit directions link is offered. No claim of worldwide integrated routing: additional licensed provider feeds would be needed. Existing Simon UI styling unchanged.
 - Browser regressions cover world-tab GPS, full journeys, fallback rail maps, empty responses, international handoff, denied location, and avoiding persistent GPS query history.
+
+## v16.0.5 — home journey retry and icon
+
+- Reproduced Oxford station to the reported home postcode: the deployed TfL feed returned HTTP 200 and three complete itineraries with either spaced or compact postcode, and with geocoded coordinates. The user's screenshot showed the legacy All transport error message, which can occur if Find journeys bypasses the automatic home shortcut.
+- Both the shortcut and Find journeys to the saved home now use the same regional route path (current location or a recognised typed rail station/coordinate); postcode comparison accepts either format. Preserve explicit time/date/preferences on manual searches, keep the Find button disabled during the home lookup, and fall back to the rail journey even after an HTTP 404. Unknown free-text origins continue through the ordinary planner; if it resolves coordinates, the home path is reused.
+- The three Get me home controls use the agreed house-with-inward-arrow icon, retaining size, colour and accessible labels.
+- Added browser regression coverage for the exact reported URL and saved postcode, GPS granted/denied, manual Oxford origin, and pressing Find journeys again after TfL fails. No Worker deployment needed.
