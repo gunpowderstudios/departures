@@ -1,7 +1,8 @@
 /* Shared data boundary. The request cache is memory-only. */
 (function(root){
 'use strict';
-var pending=Object.create(null),cache=Object.create(null),cooldown=Object.create(null),order=[];
+var pending=Object.create(null),cache=Object.create(null),cooldown=Object.create(null),order=[],cacheChars=0;
+var CACHE_LIMIT=32,CACHE_CHARS=2000000;
 function number(v){return typeof v==='number'&&isFinite(v);}
 function coordinates(p){return p&&number(p.lat)&&number(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;}
 // Photon GeoJSON place results. Do not mistake a missing coordinate for zero.
@@ -53,6 +54,20 @@ function normalizeURL(url){
   return all;
  });
 }
+function drop(key){var item=cache[key];if(item)cacheChars-=item.raw.length;delete cache[key];var i=order.indexOf(key);if(i>=0)order.splice(i,1);}
+function touch(key){var i=order.indexOf(key);if(i>=0)order.splice(i,1);order.push(key);}
+function serverReference(header,age){
+ var stamp=header('X-TT-Server-Time');
+ if(stamp&&/^\d{13}$/.test(stamp))return Number(stamp);
+ var t=Date.parse(header('Date'));
+ return isFinite(t)?t+Math.max(0,age||0)*1000:null;
+}
+function isFresh(value,meta,max){
+ if(meta&&meta.offline)return false;
+ var t=Date.parse(value),now=Date.now();
+ if(meta&&number(meta.serverNow)&&number(meta.receivedAt))now=meta.serverNow+Math.max(0,now-meta.receivedAt);
+ return isFinite(t)&&Math.abs(now-t)<max;
+}
 function read(url,cb,opts){
  opts=opts||{};url=normalizeURL(url);
  var body=opts.body==null?null:JSON.stringify(opts.body),headers=opts.headers||{},allow300=!!opts.allow300;
@@ -60,7 +75,8 @@ function read(url,cb,opts){
  var handle={abort:function(){sub.active=false;}};
  Object.keys(cooldown).forEach(function(h){if(cooldown[h].until<=Date.now())delete cooldown[h];});
  function deliver(s,err,raw,meta){if(!s.active)return;try{s.cb(err,err?null:JSON.parse(raw),meta);}catch(e){setTimeout(function(){throw e;},0);}}
- if(item&&item.until>Date.now()){setTimeout(function(){deliver(sub,null,item.raw,{status:200,raw:item.raw,fetchedAt:item.at,cached:true,retry:0});},0);return handle;}
+ if(item&&item.until>Date.now()){touch(key);setTimeout(function(){deliver(sub,null,item.raw,{status:200,raw:item.raw,fetchedAt:item.at,serverNow:item.serverNow,receivedAt:item.receivedAt,cached:true,retry:0});},0);return handle;}
+ if(item)drop(key);
  if(host&&cooldown[host]){
   var hold=cooldown[host],seconds=Math.ceil((hold.until-Date.now())/1000);
   setTimeout(function(){deliver(sub,'HTTP '+hold.status,null,{status:hold.status,retry:seconds});},0);return handle;
@@ -71,9 +87,10 @@ function read(url,cb,opts){
  function finish(err,raw,meta){
   var wait=pending[key];delete pending[key];if(!wait)return;
   if(!err&&meta.status===200&&raw.length<800000){
-   var i=order.indexOf(key);if(i>=0)order.splice(i,1);
-   order.push(key);cache[key]={raw:raw,at:meta.fetchedAt,until:meta.fetchedAt+ttlFor(url)*1000};
-   if(order.length>24)delete cache[order.shift()];
+   order.slice().forEach(function(k){if(cache[k].until<=Date.now())drop(k);});
+   drop(key);cache[key]={raw:raw,at:meta.fetchedAt,serverNow:meta.serverNow,receivedAt:meta.receivedAt,until:meta.fetchedAt+ttlFor(url)*1000};
+   cacheChars+=raw.length;touch(key);
+   while(order.length>CACHE_LIMIT||cacheChars>CACHE_CHARS)drop(order[0]);
   }
   wait.forEach(function(s){deliver(s,err,raw,meta);});
  }
@@ -82,17 +99,17 @@ function read(url,cb,opts){
   function header(k){try{return x.getResponseHeader(k);}catch(e){return null;}}
   function end(reason,status,raw){
    if(settled)return;settled=true;
-   var retry=0,ra=header('Retry-After');
+   var retry=0,ra=header('Retry-After'),age=Number(header('Age')),receivedAt=Date.now(),serverNow=serverReference(header,age);
    if(status===429||(status===503&&ra)){
-    retry=retrySeconds(ra,Date.now());if(host)cooldown[host]={until:Date.now()+retry*1000,status:status};
+    retry=retrySeconds(ra,serverNow===null?receivedAt:serverNow);if(host)cooldown[host]={until:Date.now()+retry*1000,status:status};
    }
    // Never bypass a provider's rate limit, or repeat a rejected/invalid request.
    // One direct attempt is allowed for transport errors or upstream server errors.
    if(reason&&via&&!retry&&(status===0||status>=500)){start(null);return;}
-   var fetchedAt=Date.now(),age=Number(header('Age'));
+   var fetchedAt=receivedAt;
    if(isFinite(age)&&age>0)fetchedAt-=age*1000;
    if(!reason&&age>90&&ttlFor(url)===10)reason='Live data is out of date';
-   finish(reason,raw,{status:status,retry:retry,raw:raw,fetchedAt:fetchedAt,cached:false});
+   finish(reason,raw,{status:status,retry:retry,raw:raw,fetchedAt:fetchedAt,serverNow:serverNow,receivedAt:receivedAt,cached:false});
   }
   x.onload=function(){
    var status=x.status,raw=x.responseText;
@@ -101,7 +118,7 @@ function read(url,cb,opts){
    end(null,status,raw);
   };
   x.onerror=function(){end('Network error',0,null);};x.ontimeout=function(){end('Request timed out',0,null);};
-  try{x.open(body===null?'GET':'POST',via||url,true);x.timeout=/overpass/i.test(url)?25000:via?15000:20000;
+  try{x.open(body===null?'GET':'POST',via||url,true);x.timeout=/overpass/i.test(url)?(via?22000:8000):via?14000:10000;
    Object.keys(headers).forEach(function(h){x.setRequestHeader(h,headers[h]);});
    if(body!==null)x.setRequestHeader('Content-Type','application/json');
    x.send(body);
@@ -150,6 +167,6 @@ function stationContext(code,name,point,result){
  c.busRoute=c.busRoutes.filter(function(r){return r!=='tram';})[0]||c.busRoutes[0]||'';
  return c;
 }
-function retrySeconds(value,now){var v=String(value||'').trim();if(/^\d+$/.test(v))return Math.max(60,Math.min(86400,Number(v)));var t=Date.parse(v);return isFinite(t)?Math.max(60,Math.min(86400,Math.ceil((t-now)/1000))):120;}
-root.TTTransport={refreshDelay:refreshDelay,retrySeconds:retrySeconds,stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
+function retrySeconds(value,now){var v=String(value||'').trim();if(/^\d+$/.test(v))return Math.max(5,Math.min(86400,Number(v)));var t=Date.parse(v);return isFinite(t)?Math.max(5,Math.min(86400,Math.ceil((t-now)/1000))):120;}
+root.TTTransport={isFresh:isFresh,refreshDelay:refreshDelay,retrySeconds:retrySeconds,stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
 })(window);

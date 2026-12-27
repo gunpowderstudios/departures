@@ -81,7 +81,7 @@ const loaded=engine.stationContext('OXF','Oxford',{lat:51.753549,lon:-1.270037},
 const london=engine.stationContext('VIC','London Victoria',{lat:51.495,lon:-0.145},{bus:[{route:'tram',name:'Tram',ids:[]},{route:'24',name:'Victoria',ids:['VIC1']}]});assert.equal(london.busRoute,'24');assert.deepEqual(london.busStopIds['24'],['VIC1']);
 console.log('Map location context checks passed.');
 
-assert.equal(engine.retrySeconds('120',now),120);assert.equal(engine.retrySeconds('',now),120);assert.equal(engine.retrySeconds(new Date(now+180000).toUTCString(),now),180);assert.equal(engine.retrySeconds('1',now),60);
+assert.equal(engine.retrySeconds('120',now),120);assert.equal(engine.retrySeconds('',now),120);assert.equal(engine.retrySeconds(new Date(now+180000).toUTCString(),now),180);assert.equal(engine.retrySeconds('1',now),5);
 const etaOnly=board.service('1','Central',null,new Date(now+120000).toISOString(),'X',false,[],'bus','Test','ETA');assert.equal(etaOnly.hasSchedule,false);assert.equal(etaOnly.forecast,etaOnly.scheduled);
 const confirmed=board.service('1','Central',new Date(now+120000).toISOString(),new Date(now+120000).toISOString(),'X',false,[],'bus','Test','SCHED');assert.equal(confirmed.hasSchedule,true);
 

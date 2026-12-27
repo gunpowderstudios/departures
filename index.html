@@ -1076,7 +1076,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="menu-grid"><button type="button" id="menuLive" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v16.0.2</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info"><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v16.0.3</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -1089,7 +1089,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="soon-row"><button type="button" class="trip-link" id="soonReset" disabled>Reset</button><button type="button" class="trip-link" id="soonBtn" aria-pressed="false" title="Tap to show only the next 30 mins, then an hour, then 2 hours, then everything">Next 30 mins</button></div>
 <div hidden id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v16.0.2</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span class="version-stamp" aria-label="App version">v16.0.3</span></p>
 </main>
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -1131,7 +1131,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div id="locStatus" class="loc-status" role="status"></div><div id="locResults" class="loc-results hide"><h3>Start with this station</h3><select id="locRail" aria-label="Choose default station"></select><ul id="locStations"></ul><h3>Nearby London transport</h3><ul id="locBuses"></ul><p>Distances are straight-line estimates, not walking routes. Bus coverage is London only.</p></div><details class="privacy"><summary>Data sources</summary><p class="loc-credit">Station locations: <a href="https://github.com/davwheat/uk-railway-stations" target="_blank" rel="noopener">David Wheatley</a>, <a href="https://github.com/trainline-eu/stations" target="_blank" rel="noopener">Trainline EU and its sources</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Bus stops: TfL Open Data. <a href="https://www.getthedata.com/open-postcode-geo" target="_blank" rel="noopener">GetTheData Open Postcode Geo</a>: Contains OS data © Crown copyright and database right 2026; contains Royal Mail data © Royal Mail copyright and database right 2026; contains National Statistics data © Crown copyright and database right 2026.</p></details><div class="actions"><button id="locReset" type="button">Restore defaults</button><button id="saveLocalHome" style="display:none" type="button">Save as Home</button><button id="locApply" type="button" class="primary" disabled>Use these favourites</button></div></div><div class="actions loc-foot"><button id="locMore" type="button">More options</button><button id="locCancel" type="button">Done</button></div></div></div></div>
 <div class="overlay" id="thermosOverlay" role="dialog" aria-modal="true" aria-labelledby="thermosTitle"><div class="settings"><h2 id="thermosTitle">SAVED TRIPS</h2><p>Your saved trips, with the next journeys live. Saved on this device only.</p><div id="thermosBody"></div><div class="actions"><button id="thermosClose" type="button">Done</button></div></div></div><div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-labelledby="searchTitle"><div class="settings"><h2 id="searchTitle">WHERE TO?</h2><p>Type a station, stop, postcode or place. Get directions from your current location, or see the transport nearby.</p><form id="searchForm" action="trip.html" method="get"><input type="hidden" name="here" value="1"><input type="hidden" name="go" value="1"><label for="searchDest">Destination</label><input id="searchDest" name="dest" type="text" autocomplete="off" placeholder="e.g. Oxford or SW1A 1AA" required role="combobox" aria-expanded="false" aria-controls="searchSuggest" aria-autocomplete="list"><input type="hidden" name="dll" id="searchLL" value="" disabled><div class="where-suggest" id="searchSuggest" role="listbox" hidden></div><div class="actions"><button type="submit" class="primary" id="searchGo">Get directions</button><button type="button" id="searchNear">Nearby transport</button><button type="button" id="searchClose">Cancel</button></div></form></div></div>
 <script src="feeds.js?v=1.1.0"></script>
-<script src="transport-engine.js?v=16.0.0"></script>
+<script src="transport-engine.js?v=16.0.3"></script>
 <script src="global-board.js?v=16.0.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.11"></script>
@@ -1548,7 +1548,7 @@ function cacheServe(url,callback){
  var hit=cacheRead()[url];if(!hit||Date.now()-hit.t>CACHE_AGE)return false;
  var data;try{data=JSON.parse(hit.d);}catch(e){return false;}
  offlineTime=offlineTime?Math.min(offlineTime,hit.t):hit.t;
- callback(null,data,0);
+ callback(null,data,0,{offline:true});
  return true;
 }
 function request(url,callback){
@@ -1562,7 +1562,7 @@ function request(url,callback){
    if(meta.raw){try{var e=JSON.parse(meta.raw);msg=(e.error&&e.error.message)||e.message||msg;}catch(ignore){}}
    callback(msg,null,meta.retry||0);return;
   }
-  cacheSave(url,meta.raw,meta.fetchedAt);callback(null,data,0);
+  cacheSave(url,meta.raw,meta.fetchedAt);callback(null,data,0,meta);
  });
  requests.push(req);
 }
@@ -1589,9 +1589,9 @@ function swissLoad(id){
   var live=list.some(function(d){return d.departs.estimate.type==='forecast'||d.departs.estimate.type==='cancelled';});success(list,live,live?'':'Swiss timetable · no confirmed live predictions.');connection(live?'Swiss departures · forecasts available':'Swiss timetable',live?'connected':'');
  });
 }
-function trainLoad(id){if(globalMode()){globalLoad(id);return;}if(network==='ch'){swissLoad(id);return;}var url='https://api.traini.ac/v1/departures/'+encodeURIComponent(config.station)+'?limit=40'+(network==='bay_area'?'&network=bay_area':'')+(config.destination?'&calling_at='+encodeURIComponent(config.destination):'');request(url,function(err,body,retry){if(id!==token)return;if(err||!body||body.type!=='ok'||!Array.isArray(body.data)){fail(err||(body&&body.error&&body.error.message)||'Train data unavailable',retry);return;}var r=body.request||{};arrivalFilter=r.calling_at&&r.calling_at.resolution;if(r.station&&r.station.resolution)stationName=r.station.resolution.name||stationName;if(r.calling_at&&r.calling_at.resolution)destinationName=r.calling_at.resolution.name||destinationName;var generated=Date.parse(body.generated_at);var ld=body.live_data||{},minor=ld.type==='impaired'&&Array.isArray(ld.feeds)&&ld.feeds.length>0&&ld.feeds.every(function(f){return f&&f.id==='vstp';});
+function trainLoad(id){if(globalMode()){globalLoad(id);return;}if(network==='ch'){swissLoad(id);return;}var url='https://api.traini.ac/v1/departures/'+encodeURIComponent(config.station)+'?limit=40'+(network==='bay_area'?'&network=bay_area':'')+(config.destination?'&calling_at='+encodeURIComponent(config.destination):'');request(url,function(err,body,retry,meta){if(id!==token)return;if(err||!body||body.type!=='ok'||!Array.isArray(body.data)){fail(err||(body&&body.error&&body.error.message)||'Train data unavailable',retry);return;}var r=body.request||{};arrivalFilter=r.calling_at&&r.calling_at.resolution;if(r.station&&r.station.resolution)stationName=r.station.resolution.name||stationName;if(r.calling_at&&r.calling_at.resolution)destinationName=r.calling_at.resolution.name||destinationName;var ld=body.live_data||{},minor=ld.type==='impaired'&&Array.isArray(ld.feeds)&&ld.feeds.length>0&&ld.feeds.every(function(f){return f&&f.id==='vstp';});
    // 'impaired' with only the short-notice feed down still has live forecasts, so keep the countdown and skip the red banner.
-   var feed=!!((ld.type==='arriving'||minor)&&generated&&Math.abs(Date.now()-generated)<150000);var list=body.data.filter(function(d){return d.advertised!==false&&d.departs&&(!d.departs.estimate||d.departs.estimate.type!=='actual');});success(list,feed,feed?'':'Live updates may be incomplete or out of date.');});}
+   var feed=!!((ld.type==='arriving'||minor)&&TTTransport.isFresh(body.generated_at,meta,150000));var list=body.data.filter(function(d){return d.advertised!==false&&d.departs&&(!d.departs.estimate||d.departs.estimate.type!=='actual');});success(list,feed,feed?'':'Live updates may be incomplete or out of date.');});}
 function validStopLabel(value){if(value===null||value===undefined)return '';var t=String(value).trim();return /^(null|undefined|n\/a|none|unknown|\-)$/i.test(t)?'':t;}
 /* TfL gives a stop either a letter ("E", on its sign) or, if it has none, the way its buses head ("->E"). Spell both out so they can't be confused: "Stop E" or "East". */
 function stopHeading(v){var m=/^->\s*(N|S|E|W|NE|NW|SE|SW)$/i.exec(String(v||'').trim());return m?{N:'North',S:'South',E:'East',W:'West',NE:'North East',NW:'North West',SE:'South East',SW:'South West'}[m[1].toUpperCase()]:'';}
@@ -2759,7 +2759,7 @@ setInterval(function(){if(!sharedRegionalPending&&!mapPlacePending)syncBoardURL(
 </script>
 <script src="display.js?v=1.8.3" defer></script>
 <script src="share.js?v=1.0.0"></script>
-<script src="thermos.js?v=16.0.0"></script>
+<script src="thermos.js?v=16.0.3"></script>
 <script src="fuzzy.js?v=1.0.0"></script><script src="iconfit.js?v=1.0.0"></script><script>
 (function(){var o=document.getElementById('searchOverlay'),b=document.getElementById('searchBtn'),i=document.getElementById('searchDest');if(!o||!b)return;
  function close(){o.className='overlay';}

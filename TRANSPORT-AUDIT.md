@@ -64,3 +64,12 @@ Local Chromium could not launch: Playwright's browser binary was absent and its 
 - No main merge, Pages publication, or Cloudflare Worker deployment. A separate preview host needs its own deployment and permitted origin; do not switch the existing Pages production branch to preview. Physical old-iPad wake/sleep, full-screen and audio remain manual device checks.
 
 - Chromium tablet-size (1024×768) check: enter/exit display mode and readable-text preference persistence passed. This is not a physical iPad test.
+
+## v16.0.3 — independent review follow-up
+
+- Restored the saved trip alert threshold to ten minutes, with minor delays still described accurately. A 30-minute delay or a cancellation remains urgent.
+- Rail departures, journey search and saved trip freshness can use the Worker's server time; cached data retains the original response reference and offline snapshots cannot be labelled live. Old proxies without exposed timing fall back to the device clock. This does not correct a tablet's displayed clock or countdowns.
+- Request cache is bounded by both entry count and payload length, with recently used entries retained. Short explicit provider retry intervals are honoured (minimum five seconds), with a conservative whole-provider cooldown. Ordinary proxy and direct attempts are bounded to 14 and 10 seconds respectively; Overpass has longer limits. The Worker already cached nearby TfL stop queries for five minutes; added regression coverage, including trailing slash.
+- Private feed keys now require the rate-limiting binding before use. This is a deployment prerequisite, not a change to the current Cloudflare configuration. A per-IP limit is not a global quota; monitor usage and maintain provider budgets. See the Worker deployment/rollback checklist.
+- The coast and rivers script is included in the offline shell. Route 410's verified destination blinds are preserved; other bus routes retain the provider's display name rather than guessing at terminus aliases.
+- Live spot-checks on the **currently deployed** Worker on 27 December: HTTP 200 for health, NWD departures, NWD–CRW journeys, TfL arrivals and both route 410 sequences, TfL journey planning, nearby-stop search, spaced postcode, Photon Cork search and Birmingham BODS positions. Actual route data replay confirmed 8 northbound and 38 southbound onward stops at Cypress Road. Real journey data passed the journey map tests. No new Worker deployed; live response headers, the configured limiter and physical old iPads still require verification after rollout.

@@ -18,6 +18,10 @@ const seq={branches:[{direction:'inbound',stops:north},{direction:'outbound',sto
 function calls(s,id,d){return Array.from(context.busCallingPoints(s,id,d));}
 const a={lineId:'410',direction:'outbound',destinationName:'Wallington',destinationNaptanId:''};
 const b={lineId:'410',direction:'inbound',destinationName:'Crystal Palace',destinationNaptanId:''};
+assert.equal(context.busHeading('Shotfield','410'),'Wallington');
+assert.equal(context.busHeading('Crystal Palace Parade','410'),'Crystal Palace');
+assert.equal(context.busHeading('Shotfield','196'),'Shotfield');
+assert.equal(context.busHeading('Towards Elephant & Castle','196'),'Elephant & Castle');
 assert.deepEqual(calls(seq,'S',a),['Wallington Station / Manor Road','Shotfield']);
 assert.deepEqual(calls(seq,'N',b),['Crystal Palace Station','Crystal Palace Parade']);
 assert.deepEqual(calls(seq,'S',{...a,lineId:'196'}),[]);

@@ -5,7 +5,7 @@
  * Passes GET requests for a fixed list of public feeds, caches good answers for a short time,
  * adds the TfL key (secret TFL_KEY) and the Bus Open Data key (secret BODS_KEY, or BOD_KEY) - never in this repo - and allows only timstimetable.com.
  * No application logging, cookies or accounts. CORS is not authentication: non-browser
- * LED clients are supported, so configure the optional edge rate-limit binding before public scaling. */
+ * LED clients are supported, so configure the required edge rate-limit binding before enabling private feed keys. */
 const ROUTES = {
   trainiac: { base: 'https://api.traini.ac/', ttl: 20, path: /^v1\/(?:stations|departures\/[^/]+|journey\/[^/]+\/[^/]+)\/?$/ },
   tfl: { base: 'https://api.tfl.gov.uk/', ttl: 10, tfl: true, path: /^(?:StopPoint(?:\/[^/]+(?:\/Arrivals)?)?|Line\/[^/]+\/(?:StopPoints|Timetable\/[^/]+|Route\/Sequence\/(?:inbound|outbound))|Line\/Mode\/[^/]+\/Status|Journey\/JourneyResults\/[^/]+\/to\/[^/]+)\/?$/ },
@@ -20,12 +20,12 @@ function cors(req) {
   if (o && (ORIGINS.includes(o) || /^http:\/\/localhost:\d+$/.test(o))) {
     h['Access-Control-Allow-Origin'] = o;
     h['Access-Control-Allow-Methods'] = 'GET, OPTIONS';
-    h['Access-Control-Expose-Headers'] = 'Retry-After, Age';
+    h['Access-Control-Expose-Headers'] = 'Retry-After, Age, Date, X-TT-Server-Time';
     h['Access-Control-Max-Age'] = '86400';
   }
   return h;
 }
-const json = (o, c, ttl, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...c, 'Content-Type': 'application/json', 'Cache-Control': status >= 400 || !ttl ? 'no-store' : 'public, max-age=' + ttl } });
+const json = (o, c, ttl, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...c, 'Content-Type': 'application/json', 'X-TT-Server-Time': String(Date.now()), 'Cache-Control': status >= 400 || ttl < 300 ? 'no-store' : 'public, max-age=' + Math.min(ttl, 60) } });
 const error = (message, c, status, retry) => json({error: message}, retry ? {...c, 'Retry-After': retry} : c, 0, status);
 // A provider that is slow or unreachable must not leave a kiosk waiting indefinitely.
 async function boundedFetch(url, options, ms = 12000) {
@@ -66,7 +66,7 @@ function targetFor(route, segments, params) {
 function ttlFor(route, rest) {
   if (!route.tfl) return route.ttl;
   if (/\/Route\/Sequence\/|\/StopPoints|\/Timetable\//.test(rest)) return 600;
-  if (/^StopPoint(?:\/[^/]+)?$/.test(rest)) return 300;
+  if (/^StopPoint(?:\/[^/]+)?\/?$/.test(rest)) return 300;
   return route.ttl;
 }
 const tag = (seg, t) => { const m = seg.match(new RegExp('<(?:\\w+:)?' + t + '>([^<]*)</(?:\\w+:)?' + t + '>')); return m ? m[1] : ''; };
@@ -122,13 +122,17 @@ export default {
     if (u.pathname === '/') return new Response('tt-proxy ok', { headers: {...c, 'Cache-Control':'no-store'} });
     if (u.href.length > 8192) return error('Request too long', c, 414);
     const parts = u.pathname.split('/').filter(Boolean), kind = parts[0];
-    if(kind==='capabilities' && parts.length===1)return json({nextBuses:!!(env.ENABLE_NEXTBUSES==='yes'&&env.TRANSPORT_APP_ID&&env.TRANSPORT_APP_KEY)},c,300);
+    if(kind==='capabilities' && parts.length===1)return json({nextBuses:!!(env.ENABLE_NEXTBUSES==='yes'&&env.TRANSPORT_APP_ID&&env.TRANSPORT_APP_KEY&&env.TT_RATE_LIMITER)},c,300);
     const r = Object.prototype.hasOwnProperty.call(ROUTES,kind)?ROUTES[kind]:null;
     if (!r && kind !== 'buses' && kind !== 'stop-board') return error('Not found', c, 404);
     if (kind==='stop-board' && (!c['Access-Control-Allow-Origin'] || parts.length!==2)) return error('Forbidden',c,403);
     if (kind==='buses' && parts.length!==1) return error('Invalid path',c,400);
     try {
-      // Optional Cloudflare Rate Limiting binding, configured in the Worker dashboard.
+      // Private API keys must never be used by an unprotected public proxy.
+      // Configure a Rate Limiting binding in the Worker dashboard before deployment.
+      const keyed = (r && r.tfl && env.TFL_KEY) || (kind==='buses' && (env.BODS_KEY||env.BOD_KEY)) ||
+        (kind==='stop-board' && env.ENABLE_NEXTBUSES==='yes' && env.TRANSPORT_APP_ID && env.TRANSPORT_APP_KEY);
+      if (keyed && !env.TT_RATE_LIMITER) return error('Feed protection not configured',c,503,'60');
       // The IP is only a rate-limit key; it is never included in our responses or logs.
       if (env.TT_RATE_LIMITER) {
         const result = await env.TT_RATE_LIMITER.limit({key: (req.headers.get('CF-Connecting-IP')||'unknown') + ':' + kind});
@@ -147,7 +151,10 @@ export default {
       const h = new Headers(c);
       h.set('Content-Type', upstream.headers.get('Content-Type') || 'application/json');
       for (const name of ['Retry-After','Age']) {const v=upstream.headers.get(name);if(v)h.set(name,v);}
-      h.set('Cache-Control', upstream.ok ? 'public, max-age=' + Math.min(ttl, 60) : 'no-store');
+      // This clock is the Worker response time, not the upstream cache's Date.
+      // Live feed caching happens at the edge and in the app, not in the browser's HTTP cache.
+      h.set('X-TT-Server-Time', String(Date.now()));
+      h.set('Cache-Control', upstream.ok && ttl>=300 ? 'public, max-age=' + Math.min(ttl, 60) : 'no-store');
       return new Response(upstream.body, { status: upstream.status, headers: h });
     } catch (e) {
       return error(e && e.name==='AbortError'?'Upstream timed out':'Feed unavailable',c,503,'60');
