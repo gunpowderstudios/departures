@@ -209,3 +209,5 @@ html:not(.display-mode) #trainQuick .q-dist,#nearbyRail button{white-space:nowra
 html:not(.display-mode) #trainQuick .q-dist{opacity:.8}
 @media(max-width:700.98px){html:not(.display-mode) #trainQuick{flex-wrap:wrap!important;overflow:visible!important}}
 @media(max-width:700.98px){html:not(.display-mode) #trainQuick button{flex:1 1 30%;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}}
+@media(min-width:701px){html:not(.display-mode) #trainQuick{flex-wrap:wrap!important;overflow:visible!important}html:not(.display-mode) #trainQuick button.q-map{margin-left:auto}}
+@media(max-width:700.98px){html:not(.display-mode) #trainQuick button.q-map{flex:1 1 100%}}
