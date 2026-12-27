@@ -33,3 +33,6 @@
   return out.slice(0,max||6).map(function(x){return x.v;});
  };
 })();
+
+/* Major stations: ranked first when a search matches several (e.g. Liverpool -> Lime Street). */
+(function(){var M={ABD:1,ABW:1,BDM:1,BDQ:1,BHM:1,BMH:1,BOH:1,BRI:1,BRS:1,BTN:1,CAR:1,CBG:1,CDF:1,CHE:1,CHM:1,CNM:1,COL:1,COV:1,DBY:1,DEE:1,DON:1,EDB:1,EXD:1,GLC:1,GLO:1,GLQ:1,GTW:1,HRW:1,HUD:1,HUL:1,INV:1,IPS:1,KGL:1,LAN:1,LCN:1,LDS:1,LEI:1,LIN:1,LIV:1,LUT:1,MAN:1,MAS:1,MKC:1,NCL:1,NMP:1,NOT:1,NRW:1,OXF:1,PBO:1,PLY:1,PMS:1,PNZ:1,POO:1,PRE:1,RDG:1,REA:1,RMD:1,RUG:1,SAL:1,SEV:1,SHF:1,SNS:1,SOC:1,SOS:1,SOU:1,STA:1,STE:1,SWA:1,SWI:1,TMD:1,TON:1,WFJ:1,WIN:1,WKF:1,WVH:1,YRK:1};var L={KGX:1,EUS:1,PAD:1,VIC:1,WAT:1,LST:1,LBG:1,CHX:1,MYB:1,CST:1,FST:1,BFR:1,STP:1,MOG:1,CTK:1};window.ttMajor=function(code){var c=String(code||'').toUpperCase();return L[c]?1:M[c]?0:2;};})();
