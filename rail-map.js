@@ -119,6 +119,13 @@ function openCluster(code,n){
  function finish(){cluster=code;while(svg.firstChild)svg.removeChild(svg.firstChild);var cl=drawCluster(code);resetView();$('clusterBack').hidden=false;$('filter').value='';stationList();setStatus(cl.title+'. Select a station to open its departures.');var f=svg.querySelector('a');if(f&&f.focus)try{f.focus({preventScroll:true});}catch(e){}}
  step();
 }
+function openClusterNow(code){cluster=code;while(svg.firstChild)svg.removeChild(svg.firstChild);var cl=drawCluster(code);resetView();$('clusterBack').hidden=false;$('filter').value='';stationList();setStatus(cl.title+'. Select a station to open its departures.');}
+function nearCluster(at){
+ if(!at||cluster)return;
+ var best=null,bd=30000,r=Math.PI/180;
+ Object.keys(data.clusters).forEach(function(k){data.clusters[k].stations.forEach(function(st){var x=Math.sin((st.lat-at.lat)*r/2),y=Math.sin((st.lon-at.lon)*r/2),z=x*x+Math.cos(at.lat*r)*Math.cos(st.lat*r)*y*y,d=12742000*Math.asin(Math.sqrt(Math.min(1,z)));if(d<bd){bd=d;best=k;}});});
+ if(best)openClusterNow(best);
+}
 function closeCluster(){if(!cluster)return;show(region);}
 function stationList(){
  var box=$('stationList');box.textContent='';$('filter').hidden=false;$('stationTitle').textContent=cluster?data.clusters[cluster].title:'Main stations';
@@ -189,6 +196,7 @@ if(query.back&&/^\?[^#]{0,600}$/.test(query.back))$('backBoard').href='./'+query
 get('map-world.json',function(err,world){if(err){setStatus(err+'. Please try again.');return;}try{countries=decode(world);}catch(e){setStatus('Map data unavailable.');return;}
  get('map-hubs.json',function(err,hubs){if(err){setStatus(err+'. Please try again.');return;}data=hubs;geoLoad(function(){
  show(query.region);
+ var ap=/^(-?\d{1,2}(\.\d+)?),(-?\d{1,3}(\.\d+)?)$/.exec(query.at||'');if(ap&&region==='uk')nearCluster({lat:+ap[1],lon:+ap[3]});
  });
  });
 });
