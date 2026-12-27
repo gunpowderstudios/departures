@@ -9,7 +9,7 @@ function el(tag,cls,text,parent){var n=document.createElement(tag);if(cls)n.clas
 function ukTime(s){if(!s)return '—';if(/^\d{4}-\d\d-\d\dT\d\d:\d\d.*[+-]\d\d:\d\d$/.test(s))return s.slice(11,16);try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(s));}catch(e){return '—';}}
 function est(t,live){if(!t)return null;var e=t.estimate||{};return live&&(e.type==='forecast'||e.type==='actual')&&e.at?e.at:t.scheduled;}
 function mins(n){if(typeof n!=='number'||!isFinite(n))return '';return (n>=60?Math.floor(n/60)+'h ':'')+(n%60)+'m';}
-function get(url,cb,direct){var via=direct||!window.__ttVia?null:window.__ttVia(url),x=new XMLHttpRequest();x.open('GET',via||url,true);x.timeout=20000;var retry=function(){if(via){get(url,cb,true);return true;}return false;};x.onload=function(){try{if(x.status!==200){if(via&&x.status>=500&&retry())return;cb('HTTP '+x.status);return;}cb(null,JSON.parse(x.responseText));}catch(e){if(retry())return;cb('Invalid data');}};x.onerror=function(){if(retry())return;cb('Network error');};x.ontimeout=function(){if(retry())return;cb('Timed out');};try{x.send();}catch(e){if(retry())return;cb('Network error');}}
+function get(url,cb){return window.TTTransport.read(url,function(err,data,meta){cb(err,data,meta);});}
 
 var css=document.createElement('style');
 css.textContent='#thermosOverlay .settings{max-width:620px}#thermosOverlay h2{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.04em;font-size:30px;margin:0 0 4px}'
@@ -29,7 +29,7 @@ function urlFor(trip,a,b){
  return 'https://api.traini.ac/v1/journey/'+encodeURIComponent(a)+'/'+encodeURIComponent(b)+'?limit=3&max_changes=2&min_interchange_min=5';
 }
 function short(t){t=String(t||'').replace(/\s+/g,' ').trim();var m=t.match(/^.{20,110}?[.!]( |$)/);return m?m[0].trim():t.slice(0,110);}
-function judge(trip,data){
+function judge(trip,data,meta){
  if(trip.kind==='any'){
   var js=data&&Array.isArray(data.journeys)?data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length;}):[];
   if(!js.length)return {lvl:1,txt:'No journeys found right now'};
@@ -40,13 +40,15 @@ function judge(trip,data){
  }
  if(!data||data.type!=='ok'||!Array.isArray(data.data))return null;
  if(!data.data.length)return {lvl:1,txt:'No trains found in the next 24 hours'};
+ var live=data.live_data&&data.live_data.type==='arriving'&&TTTransport.isFresh(data.generated_at,meta,150000);
+ if(!live)return null;
  var j=data.data[0],legs=(j.type==='direct'?[j.leg]:(j.legs||[])).filter(Boolean);
  if(legs.some(function(l){var d=l.departs&&l.departs.estimate,a=l.arrives&&l.arrives.estimate;return (d&&d.type==='cancelled')||(a&&a.type==='cancelled');}))return {lvl:2,txt:'Next train cancelled'};
  function late(t){var e=t&&t.estimate;return e&&e.type==='forecast'&&e.at&&t.scheduled?Math.round((Date.parse(e.at)-Date.parse(t.scheduled))/60000):0;}
  var n=Math.max(late(j.departs),late(j.arrives));
- if(n>=10)return {lvl:n>=30?2:1,txt:'Next train running about '+n+' min late'};
- var g=Date.parse(data.generated_at);
- return Math.abs(Date.now()-g)<150000?{lvl:0,txt:'Running on time'}:null;
+ if(n>0)return {lvl:n>=30?2:n>=10?1:0,txt:'Next train running about '+n+' min late'};
+ var confirmed=legs.length&&legs.every(function(l){return l.departs&&l.departs.estimate&&l.departs.estimate.type==='forecast';});
+ return confirmed?{lvl:0,txt:'Running on time'}:null;
 }
 function paint(node,id){
  node.textContent='';var r=res[id];if(!r)return;node.className='th-status th-s'+r.lvl;node.textContent=(r.lvl?'⚠ ':'✓ ')+r.txt;
@@ -59,7 +61,7 @@ function alertDot(){
 function scan(){
  if(document.hidden||navigator.onLine===false)return;var list=read().slice(0,6);lastScan=Date.now();
  list.forEach(function(trip){var a=trip.kind==='any'?trip.a:trip.from,b=trip.kind==='any'?trip.b:trip.to;if(!a||!b)return;
-  get(urlFor(trip,a,b),function(err,data){if(err)return;var j=judge(trip,data);if(j)res[trip.id]=j;else delete res[trip.id];alertDot();var n=document.querySelector('#thermosBody .th-trip[data-id="'+trip.id+'"] .th-status');if(n&&!flip[trip.id])paint(n,trip.id);});
+  get(urlFor(trip,a,b),function(err,data,meta){var j=err?null:judge(trip,data,meta);if(j)res[trip.id]=j;else delete res[trip.id];alertDot();var n=document.querySelector('#thermosBody .th-trip[data-id="'+trip.id+'"] .th-status');if(n&&!flip[trip.id])paint(n,trip.id);});
  });
 }
 function setStatus(trip,box,j){if(j)res[trip.id]=j;else delete res[trip.id];var n=box.parentNode&&box.parentNode.querySelector('.th-status');if(n)paint(n,trip.id);if(!flip[trip.id])alertDot();}
@@ -77,8 +79,8 @@ function loadAny(trip,box){
  var a=flip[trip.id]?trip.b:trip.a,b=flip[trip.id]?trip.a:trip.b,id=++reqId;box.dataset.req=String(id);
  box.textContent='';el('p','th-note','Checking live journeys…',box);
  var url=urlFor(trip,a,b);
- get(url,function(err,data){
-  if(box.dataset.req!==String(id))return;box.textContent='';setStatus(trip,box,err?null:judge(trip,data));
+ get(url,function(err,data,meta){
+  if(box.dataset.req!==String(id))return;box.textContent='';setStatus(trip,box,err?null:judge(trip,data,meta));
   var js=!err&&data&&Array.isArray(data.journeys)?data.journeys.filter(function(j){return Array.isArray(j.legs)&&j.legs.length;}):[];
   if(!js.length){el('p','th-note',err?'Could not get journeys just now.':'No journeys found right now.',box);return;}
   js.sort(function(x,y){return new Date(x.arrivalDateTime)-new Date(y.arrivalDateTime);});
@@ -94,11 +96,11 @@ function load(trip,box){
  if(trip.kind==='any'){loadAny(trip,box);return;}
  var a=flip[trip.id]?trip.to:trip.from,b=flip[trip.id]?trip.from:trip.to,id=++reqId;box.dataset.req=String(id);
  box.textContent='';el('p','th-note','Checking live journeys…',box);
- get(urlFor(trip,a,b),function(err,data){
+ get(urlFor(trip,a,b),function(err,data,meta){
   if(box.dataset.req!==String(id))return;box.textContent='';
   if(err||!data||data.type!=='ok'||!Array.isArray(data.data)){el('p','th-note','Could not get journeys just now. '+(err||''),box);return;}
-  setStatus(trip,box,judge(trip,data));
-  var g=Date.parse(data.generated_at),live=!!(data.live_data&&data.live_data.type==='arriving'&&isFinite(g)&&Math.abs(Date.now()-g)<150000);
+  setStatus(trip,box,judge(trip,data,meta));
+  var live=!!(data.live_data&&data.live_data.type==='arriving'&&TTTransport.isFresh(data.generated_at,meta,150000));
   if(!data.data.length){el('p','th-note','No journeys found in the next 24 hours.',box);return;}
   data.data.slice(0,3).forEach(function(j){line(box,j,live);});
   if(!live)el('p','th-note','Showing scheduled times; live estimates unavailable.',box);

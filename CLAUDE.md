@@ -30,7 +30,7 @@ Live departure boards and a journey planner in a 1980s dot-matrix style. Live at
 
 ## Releasing: version and cache busting
 
-Every release bumps the version, currently `v1.15.x`, in four places:
+Every release bumps the version, currently `v16.0.x`, in four places:
 
 1. `index.html`: menu info, `… · v1.15.33</div>`.
 2. `index.html`: `<span class="version-stamp" …>v1.15.33</span>`.
@@ -45,7 +45,7 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 
 ## Tests
 
-- **Plain Node scripts:** `node tests/transport.cjs`, `node tests/rail-map.cjs` and `node tests/map-gestures.cjs`. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
+- **Plain Node scripts:** `node tests/transport.cjs`, `node tests/bus-calling.cjs`, `node tests/rail-map.cjs`, `node tests/map-gestures.cjs`, `node tests/reliability.cjs`, `node tests/worker.cjs`, `node tests/journey-map.cjs` and `node tests/saved-trips.cjs`. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
 - **Browser smoke test:** `node tests/ui-smoke.cjs`. It covers every page at 7 widths and checks:
   - no script errors and no sideways scroll;
   - only `retro-led-tight.ttf` is loaded;
@@ -54,7 +54,7 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
   - buttons are 44px or 30px tall;
   - page titles are 30px.
 
-  It needs Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
+  The additional `node tests/planner-browser.cjs` checks the journey planner in a browser. Both need Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
 
 ## Design rules
 

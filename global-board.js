@@ -10,12 +10,11 @@ var localWorker=null,localInfo=null,onSearch,onBoard,selected,cache=[],hkList=nu
 };
 var bvg='https://v6.bvg.transport.rest/',hk='https://data.etabus.gov.hk/v1/transport/kmb/',entur='https://api.entur.io/';
 function get(url,done,body){
- var x=new XMLHttpRequest();x.open(body?'POST':'GET',url,true);x.timeout=18000;
- if(url.indexOf(entur)===0)x.setRequestHeader('ET-Client-Name','gunpowderstudios-trainspotting');
- if(body)x.setRequestHeader('Content-Type','application/json');
- x.onload=function(){var data;try{data=JSON.parse(x.responseText);}catch(e){done('Transport data unavailable.');return;}
- if(x.status!==200||!data||data.errors||data.error){done(x.status===429?'Request limit reached. Please try later.':'The network could not return data for this stop.');return;}done(null,data);};
- x.onerror=x.ontimeout=function(){done('Could not reach this network.');};try{x.send(body?JSON.stringify(body):null);}catch(e){done('Connection unavailable.');}return x;
+ var headers=url.indexOf(entur)===0?{'ET-Client-Name':'gunpowderstudios-trainspotting'}:{};
+ return root.TTTransport.read(url,function(err,data){
+  if(err||!data||data.errors||data.error)return done(err||'The network could not return data for this stop.');
+  done(null,data);
+ },{body:body,headers:headers});
 }
 function point(code,name,lat,lon,zone){return {code:String(code||''),name:name||'',lat:Number(lat),lon:Number(lon),zone:zone||''};}
 function clean(list){var used=Object.create(null);return list.filter(function(x){if(!x.code||!x.name||used[x.code])return false;used[x.code]=true;return true;}).slice(0,10);}
