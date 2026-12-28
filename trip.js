@@ -139,7 +139,7 @@ function minutes(n){if(typeof n!=='number'||!isFinite(n))return '—';return (n>
 function estimate(t,live){if(!t)return null;var e=t.estimate||{};return live&&(e.type==='forecast'||e.type==='actual')&&e.at?e.at:t.scheduled;}
 function cancelled(t){return t&&t.estimate&&t.estimate.type==='cancelled';}
 function timeText(t,live){if(!t)return '—';var e=t.estimate||{},scheduled=ukTime(t.scheduled);if(e.type==='cancelled')return scheduled+' · '+(live?'Cancelled':'Cancellation reported (verify)');if(!live)return scheduled+' scheduled';if(e.type==='delayed_no_estimate')return scheduled+' · Delayed (no estimate)';if((e.type==='forecast'||e.type==='actual')&&e.at){var at=ukTime(e.at);return (at!==scheduled?scheduled+' → '+at:at)+(e.type==='actual'?' actual':' expected');}return scheduled+' scheduled';}
-function platform(p,live){if(!p||p.type!=='known'||p.number===null||p.number===undefined)return '';if(!live&&p.source!=='timetable')return '';return ' · Platform '+p.number+(p.source==='timetable'?' (planned)':'');}
+function platform(p,live){if(!p||p.type!=='known'||p.number===null||p.number===undefined)return '';return ' · Platform '+p.number+(p.source==='timetable'?' (planned)':live?'':' (last known)');}
 function name(p){return p&&(p.name||p.commonName||p.crs)||'Station';}
 function same(a,b){return a&&b&&((a.crs&&b.crs&&a.crs===b.crs)||name(a)===name(b));}
 function msOfTfl(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(s)?(/([+-]\d\d:\d\d|Z)$/.test(s)?Date.parse(s):ukEpoch(s.slice(0,10),s.slice(11,16))):NaN;}
@@ -642,8 +642,8 @@ function showRouteMap2(j,trigger){
    mode=routeMapMode(l),ride=model.rides[i],top=el('span','mapstep-mode',undefined,btn),dot=el('span','mapstep-dot',undefined,top);
   dot.style.backgroundColor=mode.col;el('span','',legTitle(l),top);
   if(ride>0)el('span','mapstep-change','Change '+ride,top);
-  var from=el('span','mapstep-place',undefined,btn);el('span','mapstep-time',busTime(l.departureTime),from);el('span','mapstep-name',name(l.departurePoint),from);
-  var to=el('span','mapstep-place',undefined,btn);el('span','mapstep-time',busTime(l.arrivalTime),to);el('span','mapstep-name',name(l.arrivalPoint),to);
+  var from=el('span','mapstep-place',undefined,btn);el('span','mapstep-time',busTime(l.departureTime),from);el('span','mapstep-name',name(l.departurePoint)+tflPlat(l.departurePoint),from);
+  var to=el('span','mapstep-place',undefined,btn);el('span','mapstep-time',busTime(l.arrivalTime),to);el('span','mapstep-name',name(l.arrivalPoint)+tflPlat(l.arrivalPoint),to);
   if(typeof l.duration==='number')el('span','mapstep-duration',minutes(l.duration),btn);
   if(j.rail&&i>0&&name(model.legs[i-1].arrivalPoint)!==name(l.departurePoint))el('span','mapstep-duration','Change stations · transfer not plotted',btn);
   btn.setAttribute('aria-pressed','false');if(model.raw[i].length<2){btn.disabled=true;el('span','mapstep-duration','Location not mapped',btn);}
