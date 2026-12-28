@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python3 tests/health-validation.py
       - run: node tests/transport.cjs && node tests/bus-calling.cjs
       - run: node tests/rail-map.cjs && node tests/map-gestures.cjs
       - run: node tests/reliability.cjs && node tests/worker.cjs && node tests/journey-map.cjs && node tests/saved-trips.cjs
@@ -31,3 +32,4 @@ jobs:
       - run: node tests/ui-smoke.cjs
       - run: node tests/planner-browser.cjs
       - run: node tests/journey-map-browser.cjs
+      - run: node tests/board-recovery.cjs

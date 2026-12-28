@@ -37,6 +37,18 @@ const wait=()=>new Promise(resolve=>setTimeout(resolve,5));
  read('https://proxy-target.example/one',{allow300:true});await wait();assert.equal(requests.length,0); // provider still cooling down
  window.__ttVia=url=>url.startsWith('https://fallback.example/')?'https://worker.example/fallback':null;
  read('https://fallback.example/board');assert.equal(requests[0].timeout,14000);requests.shift().ontimeout();assert.equal(requests[0].timeout,10000);reply(200,{});
+ // A corrupted or stale successful proxy response falls back once, without bypassing a rate limit.
+ results=[];read('https://fallback.example/bad');let invalid=requests.shift();invalid.status=200;invalid.responseText='<html>bad gateway</html>';invalid.onload();
+ assert.equal(requests[0].url,'https://fallback.example/bad');reply(200,{recovered:true});assert.deepEqual(results[0].data,{recovered:true});
+ results=[];read('https://fallback.example/departures');reply(200,[],{Age:'120'});assert.equal(requests[0].url,'https://fallback.example/departures');reply(200,[1]);assert.deepEqual(results[0].data,[1]);
+ results=[];read('https://fallback.example/outage');reply(503,{});reply(503,{});assert.equal(requests.length,0);assert.equal(e.canUseSnapshot(results[0].meta),true);
+ results=[];read('https://limited.example/board');reply(503,{}, {'Retry-After':'60'});assert.equal(e.canUseSnapshot(results[0].meta),false);assert.equal(requests.length,0);
+ assert.equal(e.canUseSnapshot({status:404,retry:0}),false);
+ const stationURL='https://api.traini.ac/v1/departures/NWD';
+ assert.equal(e.validSnapshot(stationURL,{type:'error',data:[]}),false);
+ assert.equal(e.validSnapshot(stationURL,{type:'ok',data:[]}),true);
+ assert.equal(e.validSnapshot('https://api.tfl.gov.uk/StopPoint/123/Arrivals',{}),false);
+ assert.equal(e.validSnapshot('https://api.tfl.gov.uk/Journey/JourneyResults/a/to/b',{journeys:[]}),false);
  assert.equal(e.retrySeconds('5',Date.now()),5);
  // Cache eviction preserves the most recently used entry.
  for(let i=0;i<32;i++){read('https://cache.example/stations/'+i);reply(200,{i});}

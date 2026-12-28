@@ -100,7 +100,7 @@ async function run(){
   let mode='online',response=sample;
   await ctx.route('**/*',async route=>{
    const u=route.request().url();if(u.startsWith(base+'/'))return route.continue();
-   if(u.includes('/v1/journey/')){if(mode==='offline')return route.abort();return route.fulfill({json:response,headers:{'Access-Control-Allow-Origin':'*'}});}
+   if(u.includes('/v1/journey/')){if(mode==='offline')return route.abort();if(mode==='upstreamDown')return route.fulfill({status:503,json:{error:'temporarily unavailable'},headers:{'Access-Control-Allow-Origin':'*'}});return route.fulfill({json:response,headers:{'Access-Control-Allow-Origin':'*'}});}
    if(tfl&&u.includes('/Journey/JourneyResults/'))return route.fulfill({json:tfl,headers:{'Access-Control-Allow-Origin':'*'}});
    return route.abort();
   });
@@ -160,6 +160,8 @@ async function run(){
   mode='offline';await rail();await assertText(p,'#status',/Offline.*saved at/);
   assert.match(await p.locator('article.journey .leg p').first().innerText(),/scheduled/);
   assert.ok(!(await p.locator('article.journey .leg').first().innerText()).includes('expected'),'offline must not show forecast as current');
+  mode='upstreamDown';await rail();await assertText(p,'#status',/Offline.*saved at/);
+  mode='online';await rail();await assertText(p,'#status',/Live estimates where available/);
   if(replay){mode='online';response=replay;await rail();await p.locator('article.journey .map-btn').first().click();await p.locator('#mapOverlay svg').waitFor();await assertText(p,'#mapOverlay',/schematic/i);await p.locator('#mapOverlay .map-close').click();}
   // A transfer between different stations is not a single shared stop.
   const x=point('EUS','London Euston'),y=point('STP','London St Pancras');

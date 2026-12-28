@@ -30,7 +30,7 @@ Live departure boards and a journey planner in a 1980s dot-matrix style. Live at
 
 ## Releasing: version and cache busting
 
-Every release bumps the version, currently `v16.0.x`, in four places:
+Every release bumps the version, currently `v16.x`, in four places:
 
 1. `index.html`: menu info, `… · v1.15.33</div>`.
 2. `index.html`: `<span class="version-stamp" …>v1.15.33</span>`.
@@ -54,7 +54,9 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
   - buttons are 44px or 30px tall;
   - page titles are 30px.
 
-  The additional `node tests/planner-browser.cjs` checks the journey planner in a browser. Both need Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
+  The additional `node tests/planner-browser.cjs` checks the journey planner in a browser. The additional `node tests/board-recovery.cjs` checks kiosk offline/online recovery and preservation of last-known boards. These browser tests need Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
+
+- **Live production check:** `python3 tests/live-health.py`. This probes the real public endpoints without any credentials or private locations; it is deliberately separate from the mocked push/PR checks. Valid empty boards and the known unavailable regional prediction capability do not count as an outage. `python3 tests/health-validation.py` tests the checker without network access. A 403 from a restricted environment needs independent verification before calling it a service outage.
 
 ## Design rules
 

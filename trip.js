@@ -34,8 +34,9 @@ function planCacheable(url){return /^https:\/\/api\.traini\.ac\/v1\/journey\//.t
 function planRead(){try{var o=JSON.parse(localStorage.getItem(PLAN_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
 function planSave(url,text,fetchedAt){if(!planCacheable(url)||!text||text.length>250000)return;try{var o=planRead();o[url]={t:fetchedAt||Date.now(),d:text};Object.keys(o).sort(function(a,b){return o[b].t-o[a].t;}).slice(8).forEach(function(k){delete o[k];});localStorage.setItem(PLAN_KEY,JSON.stringify(o));}catch(e){}}
 function planServe(url,cb){
- if(!planCacheable(url))return false;var hit=planRead()[url];if(!hit||Date.now()-hit.t>24*3600000)return false;
+ if(!planCacheable(url))return false;var hit=planRead()[url];if(!hit||!isFinite(hit.t)||hit.t>Date.now()+60000||Date.now()-hit.t>24*3600000)return false;
  var data;try{data=JSON.parse(hit.d);}catch(e){return false;}
+ if(!TTTransport.validSnapshot(url,data))return false;
  cb(null,data,{offline:true,savedAt:hit.t});
  return true;
 }
@@ -45,13 +46,13 @@ function request(url,cb,opts){
  return window.TTTransport.read(url,function(err,data,meta){
   meta=meta||{};
   if(err){
-   if(!opts.privateLocation&&meta.status===0&&planServe(url,cb))return;
+   if(!opts.privateLocation&&TTTransport.canUseSnapshot(meta)&&planServe(url,cb))return;
    var msg=err;
    if(meta.raw){try{var e=JSON.parse(meta.raw);msg=(e.error&&e.error.message)||e.message||msg;}catch(ignore){}}
    if(meta.retry)msg='Feed busy. Try again in '+Math.ceil(meta.retry/60)+' min.';
    cb(new Error(msg));return;
   }
-  if(!opts.privateLocation&&meta.status===200)planSave(url,meta.raw,meta.fetchedAt);
+  if(!opts.privateLocation&&meta.status===200&&TTTransport.validSnapshot(url,data))planSave(url,meta.raw,meta.fetchedAt);
   cb(null,data,meta);
  },{allow300:url.indexOf('https://api.tfl.gov.uk/Journey/')===0});
 }

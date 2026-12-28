@@ -71,7 +71,7 @@ function isFresh(value,meta,max){
 function read(url,cb,opts){
  opts=opts||{};url=normalizeURL(url);
  var body=opts.body==null?null:JSON.stringify(opts.body),headers=opts.headers||{},allow300=!!opts.allow300;
- var key=JSON.stringify([url,body,headers,allow300]),item=cache[key],host=provider(url),sub={cb:cb,active:true};
+ var key=JSON.stringify([url,body,headers,allow300,!!opts.direct]),item=cache[key],host=provider(url),sub={cb:cb,active:true};
  var handle={abort:function(){sub.active=false;}};
  Object.keys(cooldown).forEach(function(h){if(cooldown[h].until<=Date.now())delete cooldown[h];});
  function deliver(s,err,raw,meta){if(!s.active)return;try{s.cb(err,err?null:JSON.parse(raw),meta);}catch(e){setTimeout(function(){throw e;},0);}}
@@ -105,10 +105,13 @@ function read(url,cb,opts){
    }
    // Never bypass a provider's rate limit, or repeat a rejected/invalid request.
    // One direct attempt is allowed for transport errors or upstream server errors.
-   if(reason&&via&&!retry&&(status===0||status>=500)){start(null);return;}
+   // A successful HTTP status can still contain corrupt JSON or stale cached
+   // predictions. Try the direct source once, just as for a proxy outage.
+   var invalid=reason==='Invalid data response'||reason==='Live data is out of date';
+   if(!reason&&age>90&&ttlFor(url)===10){reason='Live data is out of date';invalid=true;}
+   if(reason&&via&&!retry&&(status===0||status>=500||invalid)){start(null);return;}
    var fetchedAt=receivedAt;
    if(isFinite(age)&&age>0)fetchedAt-=age*1000;
-   if(!reason&&age>90&&ttlFor(url)===10)reason='Live data is out of date';
    finish(reason,raw,{status:status,retry:retry,raw:raw,fetchedAt:fetchedAt,serverNow:serverNow,receivedAt:receivedAt,cached:false});
   }
   x.onload=function(){
@@ -126,6 +129,14 @@ function read(url,cb,opts){
  }
  start(proxy);
  return handle;
+}
+// Only temporary upstream failures may use an explicitly labelled snapshot.
+function canUseSnapshot(meta){return !!meta&&!meta.retry&&(meta.status===0||meta.status>=500||meta.status===200);}
+function validSnapshot(url,data){
+ if(/api\.traini\.ac\/v1\/(departures|journey)\//.test(url))return !!data&&data.type==='ok'&&Array.isArray(data.data);
+ if(/api\.tfl\.gov\.uk\/StopPoint\/[^?]+\/Arrivals/.test(url))return Array.isArray(data);
+ if(/api\.tfl\.gov\.uk\/Journey\/JourneyResults\//.test(url))return !!data&&Array.isArray(data.journeys)&&data.journeys.length>0;
+ return false;
 }
 function refreshDelay(seconds){return seconds+Math.random()*Math.min(5,seconds*.1);}
 function services(list,now){
@@ -198,5 +209,5 @@ function stationContext(code,name,point,result){
  return c;
 }
 function retrySeconds(value,now){var v=String(value||'').trim();if(/^\d+$/.test(v))return Math.max(5,Math.min(86400,Number(v)));var t=Date.parse(v);return isFinite(t)?Math.max(5,Math.min(86400,Math.ceil((t-now)/1000))):120;}
-root.TTTransport={localModeRadius:LOCAL_MODE_RADIUS,closeModeDistance:closeModeDistance,mappedMode:mappedMode,localModeStops:localModeStops,tramParents:tramParents,tramStatus:tramStatus,isFresh:isFresh,refreshDelay:refreshDelay,retrySeconds:retrySeconds,stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
+root.TTTransport={canUseSnapshot:canUseSnapshot,validSnapshot:validSnapshot,localModeRadius:LOCAL_MODE_RADIUS,closeModeDistance:closeModeDistance,mappedMode:mappedMode,localModeStops:localModeStops,tramParents:tramParents,tramStatus:tramStatus,isFresh:isFresh,refreshDelay:refreshDelay,retrySeconds:retrySeconds,stationContext:stationContext,read:read,services:services,vehicles:vehicles,sharedLink:sharedLink,places:places};
 })(window);
