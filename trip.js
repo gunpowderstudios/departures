@@ -694,6 +694,23 @@ function showRouteMap2(j,trigger){
  }
  ov._close=shut;close.onclick=shut;ov.addEventListener('click',function(e){if(e.target===ov)shut();});document.addEventListener('keydown',keys);window.addEventListener('resize',scheduleDraw);document.body.style.overflow='hidden';draw();close.focus();
 }
+/* TfL rarely sends rail platforms, so fill them in from the live departures board for that station. */
+var platCache={};
+function railPlatform(l,p){
+ var m=(l.mode||{}).id;if(!/^(national-rail|overground|elizabeth-line|tflrail)$/.test(m))return;
+ var crs=crsFor(name(l.departurePoint));if(!crs)return;
+ var at=busTime(l.departureTime),arr=String(name(l.arrivalPoint)).toLowerCase().replace(/\s+(rail\s+)?station$/,'');
+ function apply(list){
+  var hit=list.filter(function(d){return ukTime((d.departs||{}).scheduled)===at&&((d.platform||{}).type==='known')&&d.platform.number!==null&&d.platform.number!==undefined;});
+  if(hit.length>1){var w=hit.filter(function(d){return JSON.stringify(d.calling_points||[]).toLowerCase().indexOf(arr)>=0||String((d.destination||{}).name||'').toLowerCase().indexOf(arr)>=0;});hit=w;}
+  if(hit.length===1&&p.parentNode){p.textContent=p.textContent.replace(' → ',' (Platform '+hit[0].platform.number+') → ');}
+ }
+ if(platCache[crs]){if(platCache[crs].list)apply(platCache[crs].list);else platCache[crs].wait.push(apply);return;}
+ var rec=platCache[crs]={wait:[apply]};
+ request('https://api.traini.ac/v1/departures/'+encodeURIComponent(crs)+'?limit=40',function(err,data){
+  var list=(!err&&data&&data.type==='ok'&&Array.isArray(data.data))?data.data:[];rec.list=list;rec.wait.forEach(function(f){try{f(list);}catch(e){}});rec.wait=[];
+ });
+}
 function tflPlat(pt){var v=String((pt||{}).platformName||'').trim();if(!v||/^(null|n\/a|-)$/i.test(v))return '';return ' ('+(/^[0-9A-Za-z]{1,3}$/.test(v)?'Platform '+v:v)+')';}
 function renderBusJourney(j,idx,total){
  var legs=j.legs||[],rides=legs.filter(function(l){return (l.mode||{}).id!=='walking';}),changes=Math.max(0,rides.length-1);
@@ -713,7 +730,8 @@ function renderBusJourney(j,idx,total){
   if(!walk&&boarded)el('div','transfer','Change at '+name(l.departurePoint),c);
   if(!walk)boarded=true;
   var n=el('div','leg',undefined,c);el('h3','',legTitle(l),n);
-  el('p','',busTime(l.departureTime)+' '+name(l.departurePoint)+(walk?'':tflPlat(l.departurePoint))+' → '+busTime(l.arrivalTime)+' '+name(l.arrivalPoint)+(walk?'':tflPlat(l.arrivalPoint)),n);
+  var lp=el('p','',busTime(l.departureTime)+' '+name(l.departurePoint)+(walk?'':tflPlat(l.departurePoint))+' → '+busTime(l.arrivalTime)+' '+name(l.arrivalPoint)+(walk?'':tflPlat(l.arrivalPoint)),n);
+  if(!walk&&!tflPlat(l.departurePoint))railPlatform(l,lp);
   if(instruction)el('p','small',instruction,n);
   if(typeof l.duration==='number')el('p','small dur',minutes(l.duration),n);
   if(walk&&typeof l.duration==='number'&&l.duration>=30)longWalkNote(l,n);
