@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{
  if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);res.end();return;}
  res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
-const pt=(commonName,lat,lon)=>({commonName,lat,lon}),start=pt('Norwood Junction',51.39697,-0.0752),bus=pt('Portland Road bus stop',51.398,-0.0738),
+const pt=(commonName,lat,lon)=>({commonName,lat,lon}),start=pt('Private starting address',51.39697,-0.0752),bus=pt('Portland Road bus stop',51.398,-0.0738),
  vaux=pt('Vauxhall Rail Station',51.486,-0.123),reading=pt('Reading Rail Station',51.459,-0.972),dest=pt('Moreton-in-Marsh Rail Station',51.992,-1.701);
 const time=t=>'2026-12-28T'+t+':00';
 const leg=(mode,a,b,from,to,duration,line)=>({mode:{id:mode},departurePoint:a,arrivalPoint:b,departureTime:time(from),arrivalTime:time(to),duration,routeOptions:line?[{name:line}]:[],path:{lineString:JSON.stringify([[a.lat,a.lon],[b.lat,b.lon]])}});
@@ -31,6 +31,10 @@ async function run(){
  const base='http://127.0.0.1:'+server.address().port,browser=await pw.chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});
  try{
   const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',hasTouch:true});
+  await ctx.addInitScript(()=>{
+   window.__copied='';Object.defineProperty(navigator,'clipboard',{value:{writeText(s){window.__copied=s;return Promise.resolve();}}});
+   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(ok){ok({coords:{latitude:51.39697,longitude:-0.0752,accuracy:20}});}}});
+  });
   await ctx.route('**/*',r=>{
    const url=r.request().url(),match=url.match(/\/v1\/departures\/([A-Z]{3})/);
    if(url.startsWith(base+'/'))return r.continue();
@@ -100,6 +104,12 @@ async function run(){
   await p.waitForFunction(d=>document.querySelector('path[data-leg="2"]').getAttribute('d')!==d,mobileShape);
   await p.keyboard.press('Escape');assert.equal(await dialog.count(),0);
   assert.equal(await launch.evaluate(e=>document.activeElement===e),true);
+  await p.goto(base+'/trip.html');await p.click('#mixedMode');await p.fill('#busTo','Moreton-in-Marsh');await p.click('#busLocate');
+  await p.click('#find');await p.getByRole('button',{name:'Copy trip',exact:true}).click();
+  await p.waitForFunction(()=>window.__copied.indexOf('mode=any')>=0);
+  const copied=await p.evaluate(()=>window.__copied);assert.match(copied,/Portland Road bus stop/);
+  assert.ok(!copied.includes('Private starting address')&&!copied.includes('51.39697')&&!copied.includes('Current location'),'GPS or private address must never appear in a shared journey');
+  assert.match(copied,/origin=Portland%20Road%20bus%20stop/);
   assert.deepEqual(errors,[]);await ctx.close();console.log('Journey map browser checks passed: five sizes, full names, transport colours, changes, fit, drag, pinch, keyboard, focus and label placement.');
  }finally{await browser.close();server.close();}
 }

@@ -92,6 +92,11 @@ async function run(){
   assert.match(await privacy.textContent(),/Postcodes.io/);
   await limited.close();
   const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  await ctx.addInitScript(()=>{
+   window.__copied='';window.__nativeShares=0;window.__rejectClipboard=false;
+   Object.defineProperty(navigator,'clipboard',{value:{writeText(s){if(window.__rejectClipboard)return Promise.reject(new Error('denied'));window.__copied=s;return Promise.resolve();}}});
+   Object.defineProperty(navigator,'share',{value:()=>{window.__nativeShares++;return Promise.resolve();}});
+  });
   let mode='online',response=sample;
   await ctx.route('**/*',async route=>{
    const u=route.request().url();if(u.startsWith(base+'/'))return route.continue();
@@ -106,6 +111,18 @@ async function run(){
    await p.locator('article.journey .map-btn').first().waitFor();
   }
   await rail();await assertText(p,'#status',/Live estimates where available/);
+  await p.getByRole('button',{name:'Copy trip',exact:true}).click();
+  await p.waitForFunction(()=>window.__copied.includes('mode=rail'));
+  const copied=await p.evaluate(()=>window.__copied);
+  assert.match(copied,/Norwood Junction → Crawley/);assert.match(copied,/from=NWD&to=CRW&date=/);assert.match(copied,/&time=/);
+  assert.equal(await p.evaluate(()=>window.__nativeShares),0);
+  await p.evaluate(()=>{window.__rejectClipboard=true;document.execCommand=()=>false;});
+  await p.getByRole('button',{name:'Copy trip',exact:true}).click();
+  await p.locator('.trip-copy-fallback').waitFor();assert.equal(await p.locator('.trip-copy-fallback').inputValue(),copied);
+  await p.evaluate(()=>window.__rejectClipboard=false);
+  const link=copied.split('\n').pop();await p.goto(link);
+  await p.locator('article.journey').first().waitFor();assert.equal(await p.locator('#time').inputValue(),new URL(link).searchParams.get('time'));
+  await rail();
   const timeInput=p.locator('#time');
   for(const [raw,expected] of [['12','12:00'],['9','09:00'],['930','09:30'],['1230','12:30'],['7:05','07:05'],['00','00:00'],['','']]){
    await timeInput.fill(raw);await timeInput.press('Tab');assert.equal(await timeInput.inputValue(),expected,raw);

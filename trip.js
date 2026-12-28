@@ -197,7 +197,7 @@ function platformRows(leg,dep,arr,dp,ap,depClass,arrClass){
  }
  var out=row(dep,dp,false,depClass);row(arr,ap,true,arrClass);return out;
 }
-function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=legs.filter(function(x){return !!x;});if(!legs.length)return false;var card=el('article','journey',undefined,results),summary=el('div','summary',undefined,card);var dm0=Date.parse(estimate(j.departs,live));if(isFinite(dm0)){card.setAttribute('data-dep',dm0);card.setAttribute('data-kind','train');}var bad=legs.some(function(l){return cancelled(l.departs)||cancelled(l.arrives);});el('div','times',ukTime(estimate(j.departs,live))+' → '+ukTime(estimate(j.arrives,live)),summary);var count=legs.length-1;el('div','tripmeta'+(bad?' cancel':''),(bad?(live?'Cancelled · ':'Cancellation reported · '):'')+minutes(j.duration_minutes)+' scheduled · '+(count===0?'Direct':count+' change'+(count===1?'':'s')),summary);if(!bad){var sb=el('button','guide-start','Start journey',card);sb.type='button';sb.onclick=function(){startGuide({railSteps:railSteps(j)});};var rj=railMapJourney(j,live);if(rj&&routeMapModel(rj)){var mb=el('button','map-btn','Map',card);mb.type='button';mb.onclick=function(){showRouteMap(rj);};}}
+function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=legs.filter(function(x){return !!x;});if(!legs.length)return false;var card=el('article','journey',undefined,results);card._shareRail=legs;var summary=el('div','summary',undefined,card);var dm0=Date.parse(estimate(j.departs,live));if(isFinite(dm0)){card.setAttribute('data-dep',dm0);card.setAttribute('data-kind','train');}var bad=legs.some(function(l){return cancelled(l.departs)||cancelled(l.arrives);});el('div','times',ukTime(estimate(j.departs,live))+' → '+ukTime(estimate(j.arrives,live)),summary);var count=legs.length-1;el('div','tripmeta'+(bad?' cancel':''),(bad?(live?'Cancelled · ':'Cancellation reported · '):'')+minutes(j.duration_minutes)+' scheduled · '+(count===0?'Direct':count+' change'+(count===1?'':'s')),summary);if(!bad){var sb=el('button','guide-start','Start journey',card);sb.type='button';sb.onclick=function(){startGuide({railSteps:railSteps(j)},card);};var rj=railMapJourney(j,live);if(rj&&routeMapModel(rj)){var mb=el('button','map-btn','Map',card);mb.type='button';mb.onclick=function(){showRouteMap(rj);};}}
 legs.forEach(function(l,i){var leg=el('div','leg',undefined,card);el('h3','',name(l.from)+' → '+name(l.to),leg);platformRows(leg,'Departs '+timeText(l.departs,live),'Arrives '+timeText(l.arrives,live),platform(l.departure_platform,live),platform(l.arrival_platform,live),cancelled(l.departs)?'cancel':'',cancelled(l.arrives)?'cancel':'');var op=l.train&&l.train.operator;if(op)el('p','small',op.name||op.code||'',leg);if(i<legs.length-1){var conn=(j.connections||[])[i]||{},next=legs[i+1],out=conn.outlook,walk=!same(l.to,next.from),msg=(walk?'Transfer from '+name(l.to)+' to '+name(next.from):'Change at '+name(conn.at||l.to));if(typeof conn.minutes==='number')msg+=' · '+minutes(conn.minutes)+' scheduled to change';if(!live)msg+=' · check connection';else if(out==='at_risk')msg+=' · tight connection / at risk';else if(out==='unknown'||!out)msg+=' · check connection';el('div','connection'+((!live||out!=='safe'||walk)?' warn':''),msg,card);}});plotRoute(j,card,live);drawPlot(card);return true;}
 /* When: Leave at / Arrive by, with an optional date. UK time throughout. */
 function ukParts(ms){var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(ms)),o={};p.forEach(function(x){o[x.type]=x.value;});o.hour=o.hour==='24'?'00':o.hour;return o;}
@@ -760,14 +760,14 @@ function legPlatform(l,arrival){
 }
 function renderBusJourney(j,idx,total){
  var legs=j.legs||[],rides=legs.filter(function(l){return (l.mode||{}).id!=='walking';}),changes=Math.max(0,rides.length-1);
- var c=el('article','journey'+(idx===0&&total>1?' best-route':''),undefined,results);
+ var c=el('article','journey'+(idx===0&&total>1?' best-route':''),undefined,results);c._shareMixed=j;
  if(idx===0&&total>1)el('div','best-tag','Best route · arrives first',c);
  var head=el('div','summary',undefined,c);var fr=rides[0],dm1=fr?msOfTfl(fr.departureTime):NaN;if(isFinite(dm1)){c.setAttribute('data-dep',dm1);c.setAttribute('data-dayiso',String(j.startDateTime||'').slice(0,10));c.setAttribute('data-kind',modeLabel(fr).toLowerCase());}
  var dl=dayLabel(String(j.startDateTime||'').slice(0,10));if(dl)el('div','daytag',dl,head);
  el('div','times',busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime),head);
  el('div','tripmeta',minutes(j.duration)+' · '+(!rides.length?'Walk only':changes?changes+' change'+(changes===1?'':'s'):'Direct'),head);
  try{plotRoute(j,c);}catch(e){}
- var sb=el('button','guide-start','Start journey',c);sb.type='button';sb.onclick=function(){startGuide(j);};
+ var sb=el('button','guide-start','Start journey',c);sb.type='button';sb.onclick=function(){startGuide(j,c);};
  try{if(routeMapModel(j)){var mb=el('button','map-btn','Map',c);mb.type='button';mb.onclick=function(){showRouteMap(j);};}}catch(e){}
  el('div','route-line',legs.map(function(l){var m=(l.mode||{}).id,w=m==='walking';var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';return w?'Walk '+minutes(l.duration):(modeLabel(l)+(line&&line.length<14&&line.toLowerCase()!==modeLabel(l).toLowerCase()?' '+line:''));}).join(' › '),c);
  var boarded=false;
@@ -906,7 +906,7 @@ function homeRoute(opts){
     if(st&&isFinite(st.lat)&&isFinite(st.long))routeLink(box,'Directions to '+start.name,'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(st.lat+','+st.long)+'&travelmode=transit');
     if(isFinite(end.lat)&&isFinite(end.long))routeLink(box,'Directions from '+end.stationName+' to home','https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(end.lat+','+end.long)+'&destination='+encodeURIComponent(b)+'&travelmode=transit');
     el('p','hint','Your nearest station is '+start.km.toFixed(1)+' km away in a straight line. Check that you can reach it before boarding and allow time for the final leg.',box);
-    js.slice(0,5).forEach(function(j){render(j,live);});
+    js.slice(0,5).forEach(function(j){render(j,live);});if(window.__thermosRow)window.__thermosRow('home');
    });
   }
   if(stations.length)useStations();else request('stations.json',function(err,list){if(!active())return;if(!err&&Array.isArray(list))stations=list;useStations();});
@@ -930,7 +930,7 @@ function homeRoute(opts){
    if(!done())return;
    valid.sort(function(x,y){return msOfTfl(x.arrivalDateTime)-msOfTfl(y.arrivalDateTime)||(x.duration||0)-(y.duration||0);});
    status.textContent='Best way home · '+valid.length+(valid.length===1?' route':' routes')+' found by TfL. Check times before travelling.';
-   valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});addNextLines();
+   valid.forEach(function(j,i){renderBusJourney(j,i,valid.length);});addNextLines();if(window.__thermosRow)window.__thermosRow('home');
   },{privateLocation:true});
  }
  if(opts.point){located({coords:opts.point});return;}
@@ -1018,10 +1018,10 @@ function railSteps(j){
  });
  return out;
 }
-function startGuide(j){
+function startGuide(j,shareCard){
  guideStop();var steps=j.railSteps||legSteps(j);if(!steps.length)return;
  var card=document.createElement('section');card.className='guide-card';card.setAttribute('aria-live','polite');results.insertBefore(card,results.firstChild);results.classList.add('guiding');
- guide={steps:steps,i:0,card:card,near:false,alerted:false,alertNow:false,due:'',d:null,pos:null,watch:null,lock:null,audio:null,gpsLost:false};
+ guide={steps:steps,i:0,card:card,shareCard:shareCard,near:false,alerted:false,alertNow:false,due:'',d:null,pos:null,watch:null,lock:null,audio:null,gpsLost:false};
  guideBeep();guideLock();guideRender();guideLive();
  if(navigator.geolocation){try{guide.watch=navigator.geolocation.watchPosition(guideUpdate,function(){if(guide){guide.gpsLost=true;guideRender();}},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});}catch(e){guide.gpsLost=true;guideRender();}}else guide.gpsLost=true,guideRender();
  try{card.scrollIntoView({block:'start'});}catch(e){}
@@ -1033,21 +1033,51 @@ if(query('mode')==='world'){switchMode('world');byId('worldFrom').value=query('f
 if(query('mode')!=='world'&&query('mode')!=='rail'){
  setJourney(query('mode')==='bus'?'london':'mixed');
  bFrom.value=query('origin')||query('busFrom')||(query('from')?from.value:'');ensureLocFrom();if(query('dest'))bTo.value=query('dest');if(/^[0-9A-Za-z]{6,16}$/.test(query('osid')||''))busFromChoice=query('osid');
- if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(query('dll')||''))busToChoice=query('dll');
+ if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(query('dll')||''))busToChoice=query('dll');if(/^[0-9A-Za-z]{6,16}$/.test(query('dsid')||''))busToChoice=query('dsid');
  if(query('here')==='1')locateBus(function(){if(query('go')==='1')find.click();});
 }
 if(query('home')==='1'){var h1=document.querySelector('h1'),intro=document.querySelector('.intro');if(h1)h1.textContent='Get me home';if(intro)intro.textContent=home?'Your route home from where you are now.':'Set your home once and it is saved on this device. Then Get me home plans your route from wherever you are.';document.title='Get me home \u00b7 Tim\u2019s Timetable';}
 if(query('home')==='1'){if(plannerMode==='world'||plannerMode==='bus'||!home){takeHome.onclick();}else{var tries=0;var waitHome=setInterval(function(){if(stations.length||++tries>=30){clearInterval(waitHome);takeHome.onclick();}},200);}}
 
 
-function tripShareURL(kind){
- var base=location.origin+location.pathname.replace(/[^\/]*$/,'')+'trip.html',enc=encodeURIComponent;
- if(kind==='any'){if(!lastBus||lastBus.gps)return '';return base+'?mode='+(lastBus.mixed?'any':'bus')+'&origin='+enc(lastBus.fromName||'')+'&dest='+enc(lastBus.toName||'')+'&go=1';}
- var a=selected(from),b=selected(to),fa=findStation(a),fb=findStation(b);
- return base+'?mode=rail&from='+enc(fa?fa.crsCode:a)+'&to='+enc(fb?fb.crsCode:b)+'&go=1';
+// Share the itinerary that was actually returned, rather than edited search fields.
+function tripShare(kind){
+ var card=(guide&&guide.shareCard)||results.querySelector('article.journey'),base=location.origin+location.pathname.replace(/[^\/]*$/,'')+'trip.html',enc=encodeURIComponent;
+ if(!card)return null;
+ var lines=[],url='',dep='',priv=false;
+ function stopId(p){var v=String((p||{}).naptanId||'');return /^[0-9A-Za-z]{6,16}$/.test(v)?v:'';}
+ if(card._shareMixed){
+  var j=card._shareMixed,legs=j.legs||[],rides=legs.filter(function(l){return (l.mode||{}).id!=='walking';}),s=lastBus;
+  priv=!s||s.gps||String(s.fromName||'')==='Current location';
+  if(priv&&!rides.length)return null;
+  // GPS and home journeys share public stops only, never a precise GPS point or private walking leg.
+  var first=priv?rides[0]:legs[0],last=priv?rides[rides.length-1]:legs[legs.length-1];
+  if(!first||!last)return null;
+  var a=priv?name(first.departurePoint):(s.fromName||name(first.departurePoint)),b=priv?name(last.arrivalPoint):(s.toName||name(last.arrivalPoint));
+  if(!a||!b)return null;
+  dep=first.departureTime;
+  url=base+'?mode='+((s&&!s.mixed)?'bus':'any')+'&origin='+enc(a)+'&dest='+enc(b);
+  if(priv){var aid=stopId(first.departurePoint),bid=stopId(last.arrivalPoint);if(aid)url+='&osid='+enc(aid);if(bid)url+='&dsid='+enc(bid);}
+  lines.push(a+' → '+b);
+  (priv?rides:legs).forEach(function(l){lines.push(busTime(l.departureTime)+' '+name(l.departurePoint)+' → '+busTime(l.arrivalTime)+' '+name(l.arrivalPoint)+' · '+legTitle(l));});
+ }else if(card._shareRail&&card._shareRail.length){
+  var legs=card._shareRail,first=legs[0],last=legs[legs.length-1];
+  dep=(first.departs||{}).scheduled;
+  url=base+'?mode=rail&from='+enc(first.from.crs||name(first.from))+'&to='+enc(last.to.crs||name(last.to));
+  lines.push(name(first.from)+' → '+name(last.to));
+  legs.forEach(function(l){lines.push(ukTime((l.departs||{}).scheduled)+' '+name(l.from)+' → '+ukTime((l.arrives||{}).scheduled)+' '+name(l.to));});
+ }else return null;
+ var stamp=msOfTfl(dep);
+ if(isFinite(stamp)){var p=ukParts(stamp),day=p.year+'-'+p.month+'-'+p.day;url+='&date='+enc(day)+'&time='+enc(p.hour+':'+p.minute);lines.splice(1,0,day);}
+ url+='&go=1';
+ return {text:'Journey on Tim’s Timetable\n'+lines.join('\n')+'\n\n'+url,privateStart:priv};
 }
-function tripShareName(kind){if(kind==='any')return lastBus?(lastBus.fromName+' to '+lastBus.toName):'';var fa=findStation(selected(from)),fb=findStation(selected(to));return (fa?fa.stationName:selected(from))+' to '+(fb?fb.stationName:selected(to));}
 /* Open a shared link and run the search straight away. */
+if(query('go')==='1'&&query('here')!=='1'&&query('home')!=='1'){
+ var shareDate=query('date'),shareTime=normaliseTime(query('time')),w=byId('when');
+ if(/^\d{4}-\d\d-\d\d$/.test(shareDate)&&shareDate>=w.min&&shareDate<=w.max){w.value=shareDate;if(shareTime)byId('time').value=shareTime;}
+ else if(!shareDate&&shareTime)byId('time').value=shareTime;
+}
 if(query('go')==='1'&&query('here')!=='1'){var goTries=0,goTimer=setInterval(function(){if(stations.length||++goTries>=30){clearInterval(goTimer);find.click();}},200);}
 /* Saved trips stay on this device (localStorage). Rail trips only: two station codes. */
 (function(){
@@ -1086,9 +1116,9 @@ if(query('go')==='1'&&query('here')!=='1'){var goTries=0,goTimer=setInterval(fun
  window.__thermosRow=function(kind){
   if(results.querySelector('.thermos-row'))return;
   var row=el('div','thermos-row'),b=el('button','with-icon',''),m=el('span','hint');b.type='button';label(b,false);m.setAttribute('role','status');row.appendChild(b);row.appendChild(document.createTextNode(' '));row.appendChild(m);
-  b.onclick=function(){saveTrip(m,kind);};
-  var sh=el('button','share-btn','Share');sh.type='button';sh.insertAdjacentHTML('afterbegin',(window.__shareIcon||'')+' ');sh.title='Share this trip with a friend';row.insertBefore(sh,m);row.insertBefore(document.createTextNode(' '),m);
-  sh.onclick=function(){var u=tripShareURL(kind);if(!u){m.textContent='Choose a start place first; your current location cannot be shared.';return;}window.__share(u,'Journey on Tim\u2019s Timetable','Journey: '+tripShareName(kind),m);};
+  b.onclick=function(){saveTrip(m,kind);};if(kind==='home')b.hidden=true;
+  var sh=el('button','share-btn','Copy trip');sh.type='button';sh.insertAdjacentHTML('afterbegin',(window.__shareIcon||'')+' ');sh.title='Copy the suggested trip and link for WhatsApp';row.insertBefore(sh,m);row.insertBefore(document.createTextNode(' '),m);
+  sh.onclick=function(){var trip=tripShare(kind);if(!trip){m.textContent='Choose a public starting point and destination to copy this trip.';return;}window.__copyTrip(trip.text,m,trip.privateStart?'Public transport portion copied. Paste into WhatsApp.':'Trip copied. Paste into WhatsApp.');};
   results.insertBefore(row,results.firstChild);
   try{var saved=false;if(kind==='any'){saved=!!lastBus&&read().some(function(x){return x.kind==='any'&&x.a===lastBus.a&&x.b===lastBus.b&&!!x.mixed===!!lastBus.mixed;});}else{saved=railSaved();refreshSave();}label(b,saved);}catch(e){}
  };
