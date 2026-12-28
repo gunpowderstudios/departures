@@ -20,3 +20,5 @@ The website is deployed by GitHub Pages. **Updating this file on GitHub does not
 - Run `node tests/worker.cjs` and `node tests/reliability.cjs` before deployment.
 
 The public site should not claim a Worker release is deployed until the live endpoint is confirmed.
+
+**Credential safety:** deploy the upstream-error redaction fix before rotating the TfL key. Upstream response bodies may contain credential-bearing URLs; the proxy now returns generic errors and redacts the private key from successful TfL payloads. Revoke the previous TfL key and update the Worker secret, then check arrivals and timetables. Do not commit credentials.
