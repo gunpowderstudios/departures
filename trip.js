@@ -694,6 +694,7 @@ function showRouteMap2(j,trigger){
  }
  ov._close=shut;close.onclick=shut;ov.addEventListener('click',function(e){if(e.target===ov)shut();});document.addEventListener('keydown',keys);window.addEventListener('resize',scheduleDraw);document.body.style.overflow='hidden';draw();close.focus();
 }
+function tflPlat(pt){var v=String((pt||{}).platformName||'').trim();if(!v||/^(null|n\/a|-)$/i.test(v))return '';return ' ('+(/^[0-9A-Za-z]{1,3}$/.test(v)?'Platform '+v:v)+')';}
 function renderBusJourney(j,idx,total){
  var legs=j.legs||[],rides=legs.filter(function(l){return (l.mode||{}).id!=='walking';}),changes=Math.max(0,rides.length-1);
  var c=el('article','journey'+(idx===0&&total>1?' best-route':''),undefined,results);
@@ -712,7 +713,7 @@ function renderBusJourney(j,idx,total){
   if(!walk&&boarded)el('div','transfer','Change at '+name(l.departurePoint),c);
   if(!walk)boarded=true;
   var n=el('div','leg',undefined,c);el('h3','',legTitle(l),n);
-  el('p','',busTime(l.departureTime)+' '+name(l.departurePoint)+' → '+busTime(l.arrivalTime)+' '+name(l.arrivalPoint),n);
+  el('p','',busTime(l.departureTime)+' '+name(l.departurePoint)+(walk?'':tflPlat(l.departurePoint))+' → '+busTime(l.arrivalTime)+' '+name(l.arrivalPoint)+(walk?'':tflPlat(l.arrivalPoint)),n);
   if(instruction)el('p','small',instruction,n);
   if(typeof l.duration==='number')el('p','small dur',minutes(l.duration),n);
   if(walk&&typeof l.duration==='number'&&l.duration>=30)longWalkNote(l,n);
