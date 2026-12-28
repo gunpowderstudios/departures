@@ -43,6 +43,9 @@ async function run(){
   const launch=p.locator('article.journey .map-btn').first();await launch.waitFor();
   await p.waitForFunction(()=>document.querySelector('.platform-value').textContent==='3');
   assert.deepEqual(await p.locator('.platform-value').allTextContents(),['3','TBC','TBC','TBC']);
+  assert.ok(await p.locator('.platform-value').evaluateAll(cells=>cells.every(c=>{
+   const style=getComputedStyle(c);return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.borderLeftWidth==='0px'&&style.borderTopWidth==='0px';
+  })), 'platforms are plain text, without shaded boxes or borders');
   assert.equal(await p.locator('.platform-table').count(),2,'walking and buses do not have a platform column');
   for(const width of [1440,1024,768,390,320]){
    await p.setViewportSize({width,height:900});
