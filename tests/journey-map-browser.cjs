@@ -17,15 +17,43 @@ const mixed={journeys:[{startDateTime:time('07:59'),arrivalDateTime:time('11:19'
  leg('walking',start,bus,'07:59','08:03',4),leg('bus',bus,vaux,'08:03','08:45',42,'196'),
  leg('national-rail',vaux,reading,'08:55','10:12',77),leg('national-rail',reading,dest,'10:20','11:19',59)
 ]}]};
+const boards={
+ VXH:{type:'ok',generated_at:new Date().toISOString(),live_data:{type:'arriving'},data:[
+  {departs:{scheduled:time('08:55')+'Z'},destination:{crs:'RDG',name:'Reading'},platform:{type:'known',number:'3',source:'forecast'}}
+ ]},
+ RDG:{type:'ok',generated_at:new Date().toISOString(),live_data:{type:'arriving'},data:[
+  // This is a different day's train. Do not assign its platform.
+  {departs:{scheduled:'2026-12-27T10:20:00Z'},destination:{name:'Moreton-in-Marsh'},platform:{type:'known',number:'9',source:'forecast'}}
+ ]}
+};
 async function run(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port,browser=await pw.chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});
  try{
   const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',hasTouch:true});
-  await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.request().url().includes('/Journey/JourneyResults/')?r.fulfill({json:mixed,headers:{'Access-Control-Allow-Origin':'*'}}):r.abort());
+  await ctx.route('**/*',r=>{
+   const url=r.request().url(),match=url.match(/\/v1\/departures\/([A-Z]{3})/);
+   if(url.startsWith(base+'/'))return r.continue();
+   if(url.includes('/Journey/JourneyResults/'))return r.fulfill({json:mixed,headers:{'Access-Control-Allow-Origin':'*'}});
+   if(match&&boards[match[1]])return r.fulfill({json:boards[match[1]],headers:{'Access-Control-Allow-Origin':'*'}});
+   return r.abort();
+  });
   const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(base+'/trip.html');await p.click('#mixedMode');await p.fill('#busFrom','Norwood Junction');await p.fill('#busTo','Moreton-in-Marsh');await p.click('#find');
-  const launch=p.locator('article.journey .map-btn').first();await launch.click();const dialog=p.getByRole('dialog',{name:'Journey map'});await dialog.waitFor();
+  const launch=p.locator('article.journey .map-btn').first();await launch.waitFor();
+  await p.waitForFunction(()=>document.querySelector('.platform-value').textContent==='3');
+  assert.deepEqual(await p.locator('.platform-value').allTextContents(),['3','TBC','TBC','TBC']);
+  assert.equal(await p.locator('.platform-table').count(),2,'walking and buses do not have a platform column');
+  for(const width of [1440,1024,768,390,320]){
+   await p.setViewportSize({width,height:900});
+   assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.platform-table')].every(t=>{
+    const head=t.querySelector('.platform-head').getBoundingClientRect();
+    return t.getBoundingClientRect().right<=innerWidth&&[...t.querySelectorAll('.platform-value')].every(c=>Math.abs(c.getBoundingClientRect().left-head.left)<2);
+   })), 'platform column must fit and align at '+width);
+  }
+  await p.setViewportSize({width:1440,height:900});
+  if(process.env.PLATFORM_SCREENSHOT)await p.locator('.platform-table').first().screenshot({path:process.env.PLATFORM_SCREENSHOT});
+  await launch.click();const dialog=p.getByRole('dialog',{name:'Journey map'});await dialog.waitFor();
   const map=dialog.locator('.mapstage'),route=map.locator('path[data-leg="2"]'),shape=()=>route.getAttribute('d');
   const zoom=dialog.getByRole('button',{name:'Zoom in',exact:true}),reset=dialog.getByRole('button',{name:'Fit entire journey'}),steps=dialog.locator('.k-map-step');
   assert.equal(await steps.count(),4);

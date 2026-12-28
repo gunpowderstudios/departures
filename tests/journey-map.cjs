@@ -9,7 +9,7 @@ function functionSource(name,next){
 function element(tag){return {tag,attrs:{},children:[],style:{},textContent:'',setAttribute(k,v){this.attrs[k]=v;},appendChild(c){this.children.push(c);return c;}};}
 const ctx={stations,window:{},document:{createElementNS:(ns,tag)=>element(tag)}};
 vm.createContext(ctx);
-const chunks=[['findStation','setStation'],['ukTime','minutes'],['minutes','estimate'],['estimate','cancelled'],['name','same'],['busTime','routeLink']];
+const chunks=[['findStation','setStation'],['ukTime','minutes'],['minutes','estimate'],['estimate','cancelled'],['platform','name'],['validPlatform','platformMode'],['name','same'],['busTime','routeLink']];
 // Some helpers sit next to other declarations. Use known, bounded function
 // bodies for helpers, and the actual contiguous map implementation.
 for(const [a,b] of chunks){

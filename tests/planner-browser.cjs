@@ -19,6 +19,7 @@ const sample={type:'ok',generated_at:new Date().toISOString(),live_data:{type:'a
  {type:'direct',duration_minutes:48,leg:leg(a,b,10,58),departs:time(10),arrives:time(58)},
  {type:'connecting',duration_minutes:48,legs:[leg(a,c,15,20),leg(c,b,30,63)],departs:time(15),arrives:time(63)}
 ]};
+sample.data[0].leg.departure_platform={type:'known',number:'2',source:'forecast'};
 const replay=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],'utf8')):null;
 const tfl=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null;
 const homeRailReplay=process.argv[4]?JSON.parse(fs.readFileSync(process.argv[4],'utf8')):null;
@@ -105,6 +106,8 @@ async function run(){
    await p.locator('article.journey .map-btn').first().waitFor();
   }
   await rail();await assertText(p,'#status',/Live estimates where available/);
+  assert.deepEqual(await p.locator('article.journey').first().locator('.platform-value').allTextContents(),['2','TBC']);
+  assert.equal(await p.locator('article.journey').first().locator('.platform-head').textContent(),'Platform');
   assert.equal(await p.locator('article.journey .map-btn').count(),2);
   assert.equal(await p.locator('article.journey.has-plot').count(),2);
   const direct=p.locator('article.journey .plotter').first(), connecting=p.locator('article.journey .plotter').nth(1);

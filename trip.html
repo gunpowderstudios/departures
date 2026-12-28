@@ -141,6 +141,15 @@ article.journey.has-plot>*{grid-column:1}
 article.journey.has-plot>svg.plotter{grid-column:2;grid-row:1 / span 40;width:144px;margin-top:0;align-self:start;overflow:visible}
 article.journey.has-plot .times{white-space:nowrap;overflow:hidden}@media(max-width:700.98px){article.journey.has-plot .times{font-size:24px!important}}@media(max-width:400.98px){article.journey.has-plot.plot-open .times{font-size:19px!important}}
 @media(max-width:700.98px){article.journey.has-plot{grid-template-columns:minmax(0,1fr) 30px}article.journey.has-plot>svg.plotter{width:30px}article.journey.has-plot.plot-open{grid-template-columns:minmax(0,1fr) 144px}article.journey.has-plot.plot-open>svg.plotter{width:144px}}
+.platform-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:4px 0 6px;grid-column:1 / -1;text-align:left}
+.platform-table th{font-size:13px;color:#b3c8ac;text-align:left;font-weight:600;padding:3px 0}
+.platform-table .platform-head{width:98px;text-align:center}
+.platform-table td{vertical-align:middle;padding:4px 0;border-top:1px solid #29402a}
+.platform-table td.platform-stage{padding-right:10px;overflow-wrap:break-word}
+.platform-table .platform-stage p{margin:0}
+.platform-table .platform-value{font-size:20px;font-weight:700;color:#b6ff95;text-align:center;border-left:1px solid #29402a;background:#102118;overflow-wrap:break-word;line-height:1.25;padding:8px 4px}
+.platform-table .platform-unknown{color:#b3c8ac;font-size:16px;font-weight:600}
+@media(max-width:620px){.platform-table .platform-head{width:74px}.platform-table .platform-value{font-size:18px}.platform-table .platform-unknown{font-size:15px}}
 .locbtn-on{}#busLocate.active,#busLocate[aria-pressed=true]{border-color:#80ff48!important;color:#80ff48!important}
 </style>
 </head>
@@ -166,7 +175,7 @@ article.journey.has-plot .times{white-space:nowrap;overflow:hidden}@media(max-wi
 <p class="example" id="railSave"><button id="saveTrip" type="button" class="with-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg> Add to Saved trips</button> <span class="hint" id="saveMsg" role="status" aria-live="polite"></span></p>
 </form>
 <section aria-label="Journey results"><p id="status" role="status" aria-live="polite"></p><div id="results"></div></section>
-<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a><span class="version">v16.0.25</span></footer>
+<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a><span class="version">v16.0.26</span></footer>
 </main><script src="feeds.js?v=1.1.0"></script><script src="transport-engine.js?v=16.0.3"></script><script src="share.js?v=1.0.0"></script>
-<script src="fuzzy.js?v=16.0.20"></script><script src="trip.js?v=16.0.25"></script><script src="iconfit.js?v=1.0.0"></script>
+<script src="fuzzy.js?v=16.0.20"></script><script src="trip.js?v=16.0.26"></script><script src="iconfit.js?v=1.0.0"></script>
 </body></html>
