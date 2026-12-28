@@ -20,3 +20,7 @@ The website is deployed by GitHub Pages. **Updating this file on GitHub does not
 - Run `node tests/worker.cjs` and `node tests/reliability.cjs` before deployment.
 
 The public site should not claim a Worker release is deployed until the live endpoint is confirmed.
+
+## Experimental journey notifications
+
+The separate [journey-alerts Worker](alerts/README.md) is a disabled-by-default trial. It must be deployed and tested independently; do not deploy it as the live transport proxy.

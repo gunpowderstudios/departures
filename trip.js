@@ -972,7 +972,7 @@ function guideRender(){
  var n=el('button','guide-btn',st.kind==='wait'?'I’ve boarded':st.kind==='ride'?'I’ve got off':'Next step',row);n.type='button';n.onclick=function(){guideAdvance();};
  var s=el('button','guide-btn guide-stop','Stop',row);s.type='button';s.onclick=guideStop;
 }
-function guideAdvance(){if(!guide)return;guide.i++;guide.near=false;guide.alerted=false;guide.alertNow=false;guide.due='';guide.d=null;guideRender();guideLive();if(guide.pos)guideUpdate(guide.pos);}
+function guideAdvance(){if(!guide)return;var was=guide.steps[guide.i];guide.i++;if(window.TTJourneyAlerts){if(was&&was.kind==='wait')TTJourneyAlerts.boarded(guide.steps.slice(0,guide.i).filter(function(s){return s.kind==='wait';}).length);if(guide.i>=guide.steps.length)TTJourneyAlerts.end();}guide.near=false;guide.alerted=false;guide.alertNow=false;guide.due='';guide.d=null;guideRender();guideLive();if(guide.pos)guideUpdate(guide.pos);}
 function guideLive(){
  if(!guide)return;clearTimeout(guide.liveTimer);var st=guide.steps[guide.i];
  if(!st||st.kind!=='wait'||!st.naptan||!st.line)return;
@@ -1003,7 +1003,7 @@ function guideUpdate(p){
  guideRender();
 }
 function guideStop(){
- if(!guide)return;clearTimeout(guide.liveTimer);try{if(guide.watch!=null)navigator.geolocation.clearWatch(guide.watch);}catch(e){}try{if(guide.lock)guide.lock.release();}catch(e){}try{if(guide.audio)guide.audio.close();}catch(e){}
+ if(!guide)return;if(window.TTJourneyAlerts)TTJourneyAlerts.end();clearTimeout(guide.liveTimer);try{if(guide.watch!=null)navigator.geolocation.clearWatch(guide.watch);}catch(e){}try{if(guide.lock)guide.lock.release();}catch(e){}try{if(guide.audio)guide.audio.close();}catch(e){}
  if(guide.card&&guide.card.parentNode)guide.card.parentNode.removeChild(guide.card);results.classList.remove('guiding');guide=null;
 }
 function railSteps(j){
@@ -1018,13 +1018,29 @@ function railSteps(j){
  });
  return out;
 }
+function alertLegs(card){
+ var out=[];
+ if(card&&card._shareRail)card._shareRail.forEach(function(l){
+  if(!l.from||!l.to||!l.from.crs||!l.to.crs)return;
+  var dep=Date.parse((l.departs||{}).scheduled),arr=Date.parse((l.arrives||{}).scheduled),p=l.departure_platform;
+  out.push({mode:'rail',from:l.from.crs,to:l.to.crs,fromName:name(l.from),toName:name(l.to),depart:dep,arrive:arr,platform:p&&p.type==='known'?String(p.number||''):''});
+ });
+ else if(card&&card._shareMixed)(card._shareMixed.legs||[]).forEach(function(l){
+  var m=(l.mode||{}).id;if(m==='walking')return;
+  var mode=/bus/.test(m)?'bus':m==='tram'?'tram':m==='tube'?'tube':m==='ferry'?'ferry':platformMode(l)?'train':'ride';
+  var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';
+  out.push({mode:mode,line:String(line).slice(0,18),depart:msOfTfl(l.departureTime),arrive:msOfTfl(l.arrivalTime)});
+ });
+ return out.length&&out.every(function(l){return isFinite(l.depart)&&isFinite(l.arrive);})?out:[];
+}
 function startGuide(j,shareCard){
  guideStop();var steps=j.railSteps||legSteps(j);if(!steps.length)return;
  var card=document.createElement('section');card.className='guide-card';card.setAttribute('aria-live','polite');results.insertBefore(card,results.firstChild);results.classList.add('guiding');
  guide={steps:steps,i:0,card:card,shareCard:shareCard,near:false,alerted:false,alertNow:false,due:'',d:null,pos:null,watch:null,lock:null,audio:null,gpsLost:false};
+ if(window.TTJourneyAlerts)TTJourneyAlerts.offer(alertLegs(shareCard));
  guideBeep();guideLock();guideRender();guideLive();
  if(navigator.geolocation){try{guide.watch=navigator.geolocation.watchPosition(guideUpdate,function(){if(guide){guide.gpsLost=true;guideRender();}},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});}catch(e){guide.gpsLost=true;guideRender();}}else guide.gpsLost=true,guideRender();
- try{card.scrollIntoView({block:'start'});}catch(e){}
+ try{var alertPanel=byId('journeyAlerts');(alertPanel&&!alertPanel.hidden?alertPanel:card).scrollIntoView({block:'start'});}catch(e){}
 }
 document.addEventListener('visibilitychange',function(){if(guide&&document.visibilityState==='visible')guideLock();});
 byId('worldMode').onclick=function(){switchMode('world');};

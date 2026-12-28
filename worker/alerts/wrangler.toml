@@ -1,0 +1,25 @@
+name = "tt-journey-alerts"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+[vars]
+# The experimental endpoint is not a part of the live proxy.
+ALLOWED_ORIGINS = "http://localhost:5500,http://127.0.0.1:5500"
+# Set ALERTS_ENABLED to true only once keys, rate limiter and DB are configured.
+ALERTS_ENABLED = "false"
+VAPID_SUBJECT = "https://timstimetable.com"
+# Small pilot budgets; raise only after measuring CPU and provider usage.
+ALERT_MAX_ACTIVE = "20"
+ALERT_MAX_FEEDS = "6"
+ALERT_MAX_SENDS = "4"
+[triggers]
+crons = ["* * * * *"]
+[[d1_databases]]
+binding = "DB"
+database_name = "tt-journey-alerts"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+[[ratelimits]]
+name = "ALERT_LIMIT"
+namespace_id = "19531"
+simple = { limit = 12, period = 60 }
