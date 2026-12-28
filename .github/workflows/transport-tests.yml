@@ -30,3 +30,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/ui-smoke.cjs
       - run: node tests/planner-browser.cjs
+      - run: node tests/journey-map-browser.cjs

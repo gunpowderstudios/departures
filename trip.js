@@ -181,7 +181,7 @@ function addLaterControls(){
 }
 function addNextLines(){var cards=[].slice.call(results.querySelectorAll('article.journey[data-dep]'));cards.forEach(function(c){var dep=+c.getAttribute('data-dep'),later=cards.map(function(o){return +o.getAttribute('data-dep');}).filter(function(x){return x>dep;}).sort(function(a,b){return a-b;})[0];c.setAttribute('data-then',later?String(later):'');var n=c.querySelector('.nextline');if(!n){var sum=c.querySelector('.summary');n=document.createElement('div');n.className='nextline';sum.parentNode.insertBefore(n,sum.nextSibling);}paintNext(c,n);});addLaterControls();drawAllPlots();}
 setInterval(function(){[].slice.call(results.querySelectorAll('.nextline')).forEach(function(n){paintNext(n.parentNode,n);});},20000);
-function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=legs.filter(function(x){return !!x;});if(!legs.length)return false;var card=el('article','journey',undefined,results),summary=el('div','summary',undefined,card);var dm0=Date.parse(estimate(j.departs,live));if(isFinite(dm0)){card.setAttribute('data-dep',dm0);card.setAttribute('data-kind','train');}var bad=legs.some(function(l){return cancelled(l.departs)||cancelled(l.arrives);});el('div','times',ukTime(estimate(j.departs,live))+' → '+ukTime(estimate(j.arrives,live)),summary);var count=legs.length-1;el('div','tripmeta'+(bad?' cancel':''),(bad?(live?'Cancelled · ':'Cancellation reported · '):'')+minutes(j.duration_minutes)+' scheduled · '+(count===0?'Direct':count+' change'+(count===1?'':'s')),summary);if(!bad){var sb=el('button','guide-start','Start journey',card);sb.type='button';sb.onclick=function(){startGuide({railSteps:railSteps(j)});};var rj=railMapJourney(j,live);if(rj&&routeMapSvg(rj)){var mb=el('button','map-btn','Map',card);mb.type='button';mb.onclick=function(){showRouteMap(rj);};}}
+function render(j,live){var legs=j.type==='direct'?[j.leg]:(j.legs||[]);legs=legs.filter(function(x){return !!x;});if(!legs.length)return false;var card=el('article','journey',undefined,results),summary=el('div','summary',undefined,card);var dm0=Date.parse(estimate(j.departs,live));if(isFinite(dm0)){card.setAttribute('data-dep',dm0);card.setAttribute('data-kind','train');}var bad=legs.some(function(l){return cancelled(l.departs)||cancelled(l.arrives);});el('div','times',ukTime(estimate(j.departs,live))+' → '+ukTime(estimate(j.arrives,live)),summary);var count=legs.length-1;el('div','tripmeta'+(bad?' cancel':''),(bad?(live?'Cancelled · ':'Cancellation reported · '):'')+minutes(j.duration_minutes)+' scheduled · '+(count===0?'Direct':count+' change'+(count===1?'':'s')),summary);if(!bad){var sb=el('button','guide-start','Start journey',card);sb.type='button';sb.onclick=function(){startGuide({railSteps:railSteps(j)});};var rj=railMapJourney(j,live);if(rj&&routeMapModel(rj)){var mb=el('button','map-btn','Map',card);mb.type='button';mb.onclick=function(){showRouteMap(rj);};}}
 legs.forEach(function(l,i){var leg=el('div','leg',undefined,card);el('h3','',name(l.from)+' → '+name(l.to),leg);el('p',cancelled(l.departs)?'cancel':'','Departs '+timeText(l.departs,live)+platform(l.departure_platform,live),leg);el('p',cancelled(l.arrives)?'cancel':'','Arrives '+timeText(l.arrives,live)+platform(l.arrival_platform,live),leg);var op=l.train&&l.train.operator;if(op)el('p','small',op.name||op.code||'',leg);if(i<legs.length-1){var conn=(j.connections||[])[i]||{},next=legs[i+1],out=conn.outlook,walk=!same(l.to,next.from),msg=(walk?'Transfer from '+name(l.to)+' to '+name(next.from):'Change at '+name(conn.at||l.to));if(typeof conn.minutes==='number')msg+=' · '+minutes(conn.minutes)+' scheduled to change';if(!live)msg+=' · check connection';else if(out==='at_risk')msg+=' · tight connection / at risk';else if(out==='unknown'||!out)msg+=' · check connection';el('div','connection'+((!live||out!=='safe'||walk)?' warn':''),msg,card);}});plotRoute(j,card,live);drawPlot(card);return true;}
 /* When: Leave at / Arrive by, with an optional date. UK time throughout. */
 function ukParts(ms){var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(ms)),o={};p.forEach(function(x){o[x.type]=x.value;});o.hour=o.hour==='24'?'00':o.hour;return o;}
@@ -454,7 +454,7 @@ function drawAllPlots(){[].slice.call(document.querySelectorAll('article.journey
 var plotTimer=0;window.addEventListener('resize',function(){clearTimeout(plotTimer);plotTimer=setTimeout(drawAllPlots,120);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(drawAllPlots,50);});
 /* Route map: a simple dot-matrix style map of the journey, drawn from the leg paths TfL returns, with lines straightened to 45 degree angles. */
-function legCoords(l){var pts=[];try{var ls=l.path&&l.path.lineString;if(ls){var a=JSON.parse(ls);if(Array.isArray(a))a.forEach(function(p){if(p&&isFinite(p[0])&&isFinite(p[1]))pts.push([+p[0],+p[1]]);});}}catch(e){}
+function legCoords(l){var pts=[];try{var ls=l.path&&l.path.lineString;if(ls){var a=JSON.parse(ls);if(Array.isArray(a))a.forEach(function(p){if(p&&p[0]!=null&&p[1]!=null&&isFinite(p[0])&&isFinite(p[1])&&Math.abs(+p[0])<=90&&Math.abs(+p[1])<=180)pts.push([+p[0],+p[1]]);});}}catch(e){}
  if(pts.length<2){var d=l.departurePoint||{},r=l.arrivalPoint||{};if([d.lat,d.lon,r.lat,r.lon].every(function(v){return typeof v==='number'&&isFinite(v);})&&Math.abs(d.lat)<=90&&Math.abs(r.lat)<=90&&Math.abs(d.lon)<=180&&Math.abs(r.lon)<=180)pts=[[d.lat,d.lon],[r.lat,r.lon]];}
  return pts;}
 function rdp(p,eps){if(p.length<3)return p;var a=p[0],b=p[p.length-1],dmax=0,idx=0;
@@ -463,51 +463,127 @@ function rdp(p,eps){if(p.length<3)return p;var a=p[0],b=p[p.length-1],dmax=0,idx
 function octi(p){var out=[p[0]];for(var i=1;i<p.length;i++){var a=out[out.length-1],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1],ax=Math.abs(dx),ay=Math.abs(dy);
   if(ax<1||ay<1||Math.abs(ax-ay)<1){out.push(b);continue;}
   var sx=dx<0?-1:1,sy=dy<0?-1:1;if(ax>ay)out.push([a[0]+sx*(ax-ay),a[1]]);else out.push([a[0],a[1]+sy*(ay-ax)]);out.push(b);}return out;}
-function alongPath(p,f){var cum=[0],i;for(i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));var tot=cum[cum.length-1]||1,want=f*tot;
- for(i=1;i<p.length;i++)if(cum[i]>=want){var seg=(cum[i]-cum[i-1])||1,u=(want-cum[i-1])/seg;return [p[i-1][0]+(p[i][0]-p[i-1][0])*u,p[i-1][1]+(p[i][1]-p[i-1][1])*u];}return p[p.length-1];}
-function routeMapSvg(j){
- var legs=j.legs||[],raw=legs.map(legCoords);if(!raw.some(function(c){return c.length>1;}))return null;
- var all=[].concat.apply([],raw),la=all.map(function(p){return p[0];}),lo=all.map(function(p){return p[1];}),
-  laMin=Math.min.apply(null,la),laMax=Math.max.apply(null,la),loMin=Math.min.apply(null,lo),loMax=Math.max.apply(null,lo),
-  cs=Math.cos((laMin+laMax)/2*Math.PI/180),dxm=Math.max(1e-5,(loMax-loMin)*cs),dym=Math.max(1e-5,laMax-laMin),
-  W=420,px=34,py=70,s=Math.min((W-2*px)/dxm,420/dym),H=Math.round(Math.max(300,dym*s+py+44)),offx=(W-dxm*s)/2;
- function prj(p){return [offx+(p[1]-loMin)*cs*s,py+(laMax-p[0])*s];}
- var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','Route map');svg.style.display='block';
+// Journey maps are schematic, not navigation maps. Keep the route and its
+// label placement in screen coordinates so names stay readable at every zoom.
+function routeMapMode(l){
+ var id=(l.mode||{}).id;
+ if(id==='walking')return {label:'Walk',col:'#b9d9b6',dash:'2 7'};
+ if(id==='bus'||id==='public-bus'||id==='coach')return {label:'Bus / coach',col:'#ffe34c'};
+ if(/^(tube|tram|dlr|metro|light-rail)$/.test(id||''))return {label:'Metro / tram',col:'#8edce2'};
+ if(/^(river-bus|ferry|cable-car)$/.test(id||''))return {label:'Other transport',col:'#b9d9b6',dash:'9 5'};
+ if(/^(national-rail|rail|train|overground|elizabeth-line)$/.test(id||''))return {label:'Train',col:'#80ff48'};
+ return {label:'Other transport',col:'#b9d9b6',dash:'9 5'};
+}
+function routeMapModel(j){
+ var legs=j.legs||[],raw=legs.map(legCoords),all=[].concat.apply([],raw);
+ if(!raw.some(function(c){return c.length>1;}))return null;
+ var lat=all.map(function(p){return p[0];}),lon=all.map(function(p){return p[1];}),
+  laMin=Math.min.apply(null,lat),laMax=Math.max.apply(null,lat),loMin=Math.min.apply(null,lon),loMax=Math.max.apply(null,lon),
+  cs=Math.max(.05,Math.cos((laMin+laMax)/2*Math.PI/180));
+ var model={journey:j,legs:legs,raw:raw,cs:cs,bounds:[loMin*cs,-laMax,loMax*cs,-laMin],geo:[],marks:[],rides:[]};
+ function mark(i,point,time,kind,number,coord){if(coord)model.marks.push({leg:i,point:coord,n:name(point),t:busTime(time),kind:kind,number:number});}
+ var rides=0;
+ legs.forEach(function(l,i){
+  var c=raw[i],walk=(l.mode||{}).id==='walking',number=walk?null:rides++;
+  model.rides.push(number);
+  if(!c.length)return;
+  if(i===0)mark(i,l.departurePoint,l.departureTime,'start','S',c[0]);
+  if(!walk&&i!==0)mark(i,l.departurePoint,l.departureTime,number?'change':'board',number?String(number):'B',c[0]);
+  if(i===legs.length-1)mark(i,l.arrivalPoint,l.arrivalTime,'end','F',c[c.length-1]);
+ });
+ // Keep the geography subtle and never require a network map service.
+ try{var G=window.TT_GEO&&window.TT_GEO.query&&window.TT_GEO.query(loMin,laMin,loMax,laMax);if(G){
+  G.coast.concat(G.rivers).forEach(function(a){if(a.pts&&a.pts.length>1)model.geo.push(a.pts.map(function(p){return [p[1],p[0]];}));});
+ }}catch(e){}
+ return model;
+}
+function routeMapFit(model,W,H){
+ var b=model.bounds,dx=Math.max(0.00005,b[2]-b[0]),dy=Math.max(0.00005,b[3]-b[1]),
+  padX=Math.min(125,Math.max(34,W*.16)),padY=Math.min(76,Math.max(34,H*.16));
+ return Math.min(Math.max(1,W-2*padX)/dx,Math.max(1,H-2*padY)/dy);
+}
+function routeMapSvg(j,view,svg,model){
+ model=model||routeMapModel(j);if(!model)return null;
+ var W=view?view.w:760,H=view?view.h:500,b=model.bounds,zoom=view?view.zoom:1,
+  cx=view?view.cx:(b[0]+b[2])/2,cy=view?view.cy:(b[1]+b[3])/2,s=routeMapFit(model,W,H)*zoom;
+ function prj(p){return [W/2+(p[1]*model.cs-cx)*s,H/2+(-p[0]-cy)*s];}
+ var NS='http://www.w3.org/2000/svg';
+ svg=svg||document.createElementNS(NS,'svg');while(svg.firstChild)svg.removeChild(svg.firstChild);
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','Schematic journey map. Select a journey leg to zoom in.');svg.style.display='block';
  function mk(tag,at,txt,par){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;(par||svg).appendChild(e);return e;}
- var defs=mk('defs',{}),pat=mk('pattern',{id:'dg',width:14,height:14,patternUnits:'userSpaceOnUse'},null,defs);mk('circle',{cx:7,cy:7,r:1.1,fill:'#80ff48','fill-opacity':.1},null,pat);
- mk('rect',{x:0,y:0,width:W,height:H,fill:'url(#dg)'});
- /* Coast and rivers (Natural Earth, public domain) drawn wherever they cross the map. */
- var rlabs=[];try{var G=window.TT_GEO&&window.TT_GEO.query&&window.TT_GEO.query(loMin,laMin,loMax,laMax);if(G){
-  var clipx=function(q){return q[0]>-40&&q[0]<W+40&&q[1]>-40&&q[1]<H+40;};
-  var sm=function(pts){var d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);for(var q=1;q<pts.length-1;q++){var mx=(pts[q][0]+pts[q+1][0])/2,my=(pts[q][1]+pts[q+1][1])/2;d+=' Q'+pts[q][0].toFixed(1)+','+pts[q][1].toFixed(1)+' '+mx.toFixed(1)+','+my.toFixed(1);}var lp=pts[pts.length-1];return d+' L'+lp[0].toFixed(1)+','+lp[1].toFixed(1);};
-  var draw=function(a,label){var pts=a.pts.map(function(p){return prj([p[1],p[0]]);});if(pts.length<2||!pts.some(clipx))return;
-   mk('path',{d:sm(pts),fill:'none',stroke:'#7fa3b0','stroke-width':3,'stroke-linecap':'round','stroke-dasharray':'1 7'});
-   if(label&&a.name&&pts.length>3)rlabs.push({name:a.name,pts:pts});};
-  G.coast.forEach(function(a){draw(a,false);});G.rivers.forEach(function(a){draw(a,true);});}}catch(e){}
- mk('text',{x:20,y:30,'font-size':18,'font-family':'LED,monospace',fill:'#80ff48','letter-spacing':1},busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime));
- mk('text',{x:20,y:48,'font-size':11,'font-family':'LED,monospace',fill:'#b9d9b6','letter-spacing':1},minutes(j.duration).toUpperCase()+(j.rail?' · SCHEMATIC, NOT TRACK ROUTE':''));
- var cols=['#80ff48','#ffe34c'],ride=0,marks=[],paths=[];
- legs.forEach(function(l,i){var c=raw[i];if(c.length<2){paths.push(null);return;}
-  var pj=c.map(prj),simp=octi(rdp(pj,5)),walk=(l.mode||{}).id==='walking',col=walk?'#b9d9b6':cols[ride++%2];
-  paths.push({simp:simp,orig:pj,walk:walk,col:col,leg:l});});
- paths.forEach(function(P){if(!P)return;var d='M'+P.simp.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' L');
-  mk('path',P.walk?{d:d,fill:'none',stroke:'#b9d9b6','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 6'}:{d:d,fill:'none',stroke:P.col,'stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'});});
- paths.forEach(function(P){if(!P||P.walk)return;var sp=(P.leg.path&&P.leg.path.stopPoints)||[],o=P.orig,cum=[0],k;for(k=1;k<o.length;k++)cum.push(cum[k-1]+Math.hypot(o[k][0]-o[k-1][0],o[k][1]-o[k-1][1]));var tot=cum[cum.length-1]||1;
-  sp.forEach(function(st,n){if(n===0||n===sp.length-1||!+st.lat)return;var q=prj([+st.lat,+st.lon]),bi=0,bd=1e9;o.forEach(function(v,vi){var d=Math.hypot(v[0]-q[0],v[1]-q[1]);if(d<bd){bd=d;bi=vi;}});var pt=alongPath(P.simp,cum[bi]/tot);mk('circle',{cx:pt[0].toFixed(1),cy:pt[1].toFixed(1),r:2.6,fill:'#08160c',stroke:P.col,'stroke-width':1.5});});});
- function nm(p){return String((p&&(p.commonName||p.name))||'').toUpperCase().replace(/ (BUS STATION|STATION|STN)$/,'');}
- legs.forEach(function(l,i){var P=paths[i];if(!P)return;var a=P.simp[0],z=P.simp[P.simp.length-1],ride=!P.walk,prev=paths[i-1],next=paths[i+1];
-  if(i===0||(ride&&!(prev&&!prev.walk)))marks.push({x:a[0],y:a[1],n:nm(l.departurePoint),t:busTime(l.departureTime),k:i===0?'start':'board',col:P.col});
-  if(ride&&next&&!next.walk)marks.push({x:z[0],y:z[1],n:nm(l.arrivalPoint),t:busTime(l.arrivalTime)+' · CHANGE',k:'change',col:'#ffe34c'});
-  else if(ride&&i<legs.length-1)marks.push({x:z[0],y:z[1],n:nm(l.arrivalPoint),t:busTime(l.arrivalTime),k:'alight',col:P.col});
-  if(i===legs.length-1)marks.push({x:z[0],y:z[1],n:nm(l.arrivalPoint),t:busTime(l.arrivalTime),k:'end',col:'#80ff48'});});
- var kept=[];marks.forEach(function(m){var dup=kept.filter(function(k){return Math.hypot(k.x-m.x,k.y-m.y)<18;})[0];if(dup){if(m.k==='end'||m.k==='start')dup.k=m.k;return;}kept.push(m);});
- rlabs.forEach(function(rl){var best=null,bs=-1,P=rl.pts;for(var q=0;q<P.length;q++){var c=P[q];if(c[0]<60||c[0]>W-60||c[1]<64||c[1]>H-20)continue;var md=1e9;kept.forEach(function(m){md=Math.min(md,Math.hypot(m.x-c[0],m.y-c[1]));});if(md>bs){bs=md;best=c;}}
-  if(best&&bs>50)mk('text',{x:Math.min(W-110,Math.max(8,best[0]-30)).toFixed(1),y:(best[1]+18).toFixed(1),'font-size':10,'font-family':'LED,monospace',fill:'#7fa3b0','letter-spacing':1},'RIVER '+String(rl.name).toUpperCase());});
- kept.forEach(function(m){var r=m.k==='end'?9:8;mk('circle',{cx:m.x,cy:m.y,r:r,fill:m.k==='end'?'#80ff48':'#08160c',stroke:m.k==='start'?'#b9d9b6':m.col,'stroke-width':2.5});});
- var lab=kept.slice().sort(function(a,b){return a.y-b.y;}),prevY=-99;
- lab.forEach(function(m){var ly=m.y+4;if(ly<prevY+30)ly=prevY+30;prevY=ly;var right=m.x<W*.55,x=right?m.x+22:m.x-22,an=right?'start':'end',n=m.n.length>20?m.n.slice(0,19)+'…':m.n;
-  mk('text',{x:x,y:ly,'text-anchor':an,'font-size':12,'font-family':'LED,monospace',fill:m.k==='end'?'#80ff48':'#b9d9b6','letter-spacing':.8},n);
-  mk('text',{x:x,y:ly+14,'text-anchor':an,'font-size':10,'font-family':'LED,monospace',fill:m.k==='change'?'#ffe34c':'#80ff48','fill-opacity':.9,'letter-spacing':.8},m.t);});
+ mk('desc',{},'SCHEMATIC, NOT TRACK ROUTE. Full station and stop names are in the journey timeline.');
+ var defs=mk('defs',{}),pat=mk('pattern',{id:'journey-dots',width:18,height:18,patternUnits:'userSpaceOnUse'},null,defs);mk('circle',{cx:9,cy:9,r:.85,fill:'#80ff48','fill-opacity':.10},null,pat);
+ mk('rect',{x:0,y:0,width:W,height:H,fill:'url(#journey-dots)'});
+ function path(p){return 'M'+p.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' L');}
+ model.geo.forEach(function(a){var p=a.map(prj);if(p.length>1)mk('path',{d:path(rdp(p,1.2)),fill:'none',stroke:'#7fa3b0','stroke-opacity':.34,'stroke-width':1.4,'stroke-linecap':'round','stroke-dasharray':'2 5'});});
+ // Separate service types by colour and line style. A dark outline keeps
+ // overlapping tracks legible; no invented geometry for missing legs.
+ var paths=[];
+ model.legs.forEach(function(l,i){var c=model.raw[i];if(c.length<2)return;
+  var p=c.map(prj),simp=octi(rdp(p,2.5)),mode=routeMapMode(l),d=path(simp),width=mode.dash?3:5;
+  paths.push({p:simp,mode:mode,leg:i});
+  mk('path',{d:d,fill:'none',stroke:'#08160c','stroke-width':width+4,'stroke-linecap':'round','stroke-linejoin':'round'});
+  var a={d:d,fill:'none',stroke:mode.col,'stroke-width':view&&view.selected===i?width+2:width,'stroke-linecap':'round','stroke-linejoin':'round','data-leg':i};
+  if(mode.dash)a['stroke-dasharray']=mode.dash;
+  mk('path',a);
+  // Intermediate stops become useful at closer zooms, but never crowd the overview.
+  if(zoom>=3&&!mode.dash){var last=null,stops=(l.path&&l.path.stopPoints)||[];stops.forEach(function(st,n){
+   if(!n||n===stops.length-1||!isFinite(+st.lat)||!isFinite(+st.lon)||st.lat==null||st.lon==null)return;
+   var q=prj([+st.lat,+st.lon]),best=null,dist=Infinity;
+   // Snap intermediate dots to the simplified schematic rather than leaving
+   // them floating beside the line.
+   for(var k=1;k<simp.length;k++){var a=simp[k-1],b=simp[k],dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/len)):0,v=[a[0]+t*dx,a[1]+t*dy],d=Math.hypot(v[0]-q[0],v[1]-q[1]);if(d<dist){dist=d;best=v;}}
+   if(best)q=best;if(q[0]<0||q[0]>W||q[1]<0||q[1]>H||last&&Math.hypot(q[0]-last[0],q[1]-last[1])<14)return;
+   last=q;mk('circle',{cx:q[0],cy:q[1],r:3,fill:'#08160c',stroke:mode.col,'stroke-width':1.5});});}
+ });
+ // Cluster nearby markers in the overview; the numbered timeline always
+ // retains every step and selection zooms in, including short walking legs.
+ var marks=model.marks.map(function(m){var p=prj(m.point);return {m:m,x:p[0],y:p[1],priority:m.kind==='end'||m.kind==='start'?3:m.kind==='change'?2:1};})
+  .filter(function(m){return m.x>=10&&m.x<=W-10&&m.y>=10&&m.y<=H-10;})
+  .sort(function(a,b){return b.priority-a.priority;});
+ var kept=[];
+ marks.forEach(function(m){var near=kept.filter(function(k){return Math.hypot(k.x-m.x,k.y-m.y)<28;})[0];if(near){near.cluster=(near.cluster||1)+1;return;}kept.push(m);});
+ var taken=kept.map(function(m){return {x:m.x-14,y:m.y-14,w:28,h:28};});
+ function hits(a,b){return a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y;}
+ var measure=model.measure||null;try{if(!measure)measure=model.measure=document.createElement('canvas').getContext('2d');}catch(e){}
+ function textWidth(str,size){if(measure){measure.font=size+'px system-ui,Arial,sans-serif';return measure.measureText(str).width;}return str.length*size*.64;}
+ function wrapWords(str,max){
+  var words=String(str||'').split(/\s+/),lines=[],line='';
+  words.forEach(function(word){
+   while(textWidth(word,14)>max){var cut=1;while(cut<word.length&&textWidth(word.slice(0,cut+1),14)<=max)cut++;if(line){lines.push(line);line='';}lines.push(word.slice(0,cut));word=word.slice(cut);}
+   if(!word)return;if(line&&textWidth(line+' '+word,14)>max){lines.push(line);line='';}line+=(line?' ':'')+word;
+  });if(line)lines.push(line);return lines;
+ }
+ kept.forEach(function(m){
+  var obj=m.m,col=obj.kind==='change'?'#ffe34c':obj.kind==='start'?'#b9d9b6':'#80ff48';
+  var lines=wrapWords(obj.n,W<420?140:220),sub=obj.t+' · '+(obj.kind==='change'?'Change '+obj.number:obj.kind==='start'?'Start':obj.kind==='end'?'Arrive':'Board');
+  var w=Math.min(W-12,Math.max(textWidth(sub,12),Math.max.apply(null,lines.map(function(l){return textWidth(l,14);})))+15),h=lines.length*18+24;
+  var slots=[[m.x+19,m.y-h/2],[m.x-w-19,m.y-h/2],[m.x-w/2,m.y-h-19],[m.x-w/2,m.y+19],[m.x+19,m.y-h-10],[m.x-w-19,m.y+10],[m.x+19,m.y+10],[m.x-w-19,m.y-h-10]];
+  var best=null,score=Infinity;
+  slots.forEach(function(slot,n){
+   var a={x:Math.max(6,Math.min(W-w-6,slot[0])),y:Math.max(6,Math.min(H-h-6,slot[1])),w:w,h:h};
+   if(h>H-12||taken.some(function(t){return hits(a,t);}))return;
+   var cost=n*2+Math.abs(slot[0]-a.x)+Math.abs(slot[1]-a.y);
+   // Prefer empty space instead of covering the route.
+   paths.forEach(function(p){for(var i=1;i<p.p.length;i++){
+    var p0=p.p[i-1],p1=p.p[i];if(Math.max(p0[0],p1[0])>=a.x&&Math.min(p0[0],p1[0])<=a.x+w&&Math.max(p0[1],p1[1])>=a.y&&Math.min(p0[1],p1[1])<=a.y+h)cost+=30;
+   }});
+   if(cost<score){score=cost;best=a;}
+  });
+  if(best){taken.push(best);
+   mk('line',{x1:m.x,y1:m.y,x2:Math.max(best.x,Math.min(m.x,best.x+w)),y2:Math.max(best.y,Math.min(m.y,best.y+h)),stroke:col,'stroke-opacity':.65,'stroke-width':1});
+   var g=mk('g',{'class':'journey-map-label','data-name':obj.n});
+   mk('rect',{x:best.x,y:best.y,width:w,height:h,rx:5,fill:'#08160c','fill-opacity':.97,stroke:'#314836','stroke-width':.75},null,g);
+   lines.forEach(function(line,i){mk('text',{x:best.x+7,y:best.y+17+i*18,'font-size':14,'font-family':'system-ui,Arial,sans-serif',fill:'#e4f1e2'},line,g);});
+   mk('text',{x:best.x+7,y:best.y+lines.length*18+16,'font-size':12,'font-family':'system-ui,Arial,sans-serif',fill:col},sub,g);
+  }
+ });
+ kept.forEach(function(m){var obj=m.m,col=obj.kind==='change'?'#ffe34c':obj.kind==='start'?'#b9d9b6':'#80ff48',g=mk('g',{'class':'journey-map-marker'});
+  mk('title',{},obj.n+' · '+obj.t+(m.cluster?' · '+m.cluster+' nearby journey points':''),g);
+  mk('circle',{cx:m.x,cy:m.y,r:11,fill:'#08160c',stroke:col,'stroke-width':2.5},null,g);
+  mk('text',{x:m.x,y:m.y+4,'font-size':12,'font-family':'system-ui,Arial,sans-serif','text-anchor':'middle',fill:col},obj.number,g);
+  if(m.cluster){mk('circle',{cx:m.x+10,cy:m.y-10,r:6,fill:'#08160c',stroke:col,'stroke-width':1},null,g);mk('text',{x:m.x+10,y:m.y-7,'font-size':10,'text-anchor':'middle',fill:col,'font-family':'Arial,sans-serif'},'+',g);}
+ });
  return svg;
 }
 function railMapJourney(j,live){
@@ -517,13 +593,106 @@ function railMapJourney(j,live){
  if(!out.length)return null;
  return {legs:out,startDateTime:out[0].departureTime,arrivalDateTime:out[out.length-1].arrivalTime,duration:j.duration_minutes,rail:true};}
 function geoLoad(cb){if(window.TT_GEO)return cb();var e=document.createElement('script');e.src='geo.js?v=1.0.0';e.onload=function(){cb();};e.onerror=function(){cb();};document.head.appendChild(e);}
-function showRouteMap(j){geoLoad(function(){showRouteMap2(j);});}
-function showRouteMap2(j){
- var svg=routeMapSvg(j);if(!svg)return;var old=document.getElementById('mapOverlay');if(old)old.parentNode.removeChild(old);
- var ov=document.createElement('div');ov.id='mapOverlay';ov.className='mapov';var panel=document.createElement('div');panel.className='mappanel';
- panel.appendChild(svg);var bar=document.createElement('div');bar.className='mapbar';var close=document.createElement('button');close.type='button';close.className='map-close';close.textContent='Close';bar.appendChild(close);panel.appendChild(bar);ov.appendChild(panel);document.body.appendChild(ov);
- function shut(){if(ov.parentNode)ov.parentNode.removeChild(ov);document.removeEventListener('keydown',esc);}function esc(ev){if(ev.key==='Escape')shut();}
- close.onclick=shut;ov.addEventListener('click',function(ev){if(ev.target===ov)shut();});document.addEventListener('keydown',esc);
+var routeMapOpen=0;
+function showRouteMap(j){
+ var generation=++routeMapOpen,trigger=document.activeElement;
+ geoLoad(function(){if(generation===routeMapOpen)showRouteMap2(j,trigger);});
+}
+function showRouteMap2(j,trigger){
+ var model=routeMapModel(j);if(!model)return;
+ var old=document.getElementById('mapOverlay');if(old&&old._close)old._close();
+ var ov=el('div','mapov',undefined,document.body);ov.id='mapOverlay';
+ var panel=el('section','mappanel',undefined,ov);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','journey-map-title');
+ var head=el('div','maphead',undefined,panel),heading=el('div','mapheading',undefined,head),
+ title=el('h2','map-title','Journey map',heading);title.id='journey-map-title';
+ var changes=Math.max(0,model.rides.filter(function(n){return n!==null;}).length-1);
+ el('div','map-summary',busTime(j.startDateTime)+' → '+busTime(j.arrivalDateTime)+' · '+minutes(j.duration)+(changes?' · '+changes+' change'+(changes===1?'':'s'):''),heading);
+ function button(parent,cls,label,aria){var b=el('button',cls,label,parent);b.type='button';if(aria)b.setAttribute('aria-label',aria);return b;}
+ var close=button(head,'k-map-control map-close','Close','Close journey map');
+ var body=el('div','mapbody',undefined,panel),left=el('div','mapmain',undefined,body),bar=el('div','mapbar',undefined,left);
+ var out=button(bar,'k-map-control map-zoom','−','Zoom out'),inBtn=button(bar,'k-map-control map-zoom','+','Zoom in'),reset=button(bar,'k-map-control map-reset','Fit route','Fit entire journey');
+ var hint=el('span','map-hint','Drag to move · pinch or scroll to zoom',bar);hint.id='journey-map-help';
+ var stage=el('div','mapstage',undefined,left);stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label','Interactive journey map');stage.setAttribute('aria-describedby',hint.id);
+ var svg=routeMapSvg(j,null,null,model);stage.appendChild(svg);
+ var foot=el('div','mapfoot',undefined,left),legend=el('div','maplegend',undefined,foot),used={};
+ model.legs.forEach(function(l){var m=routeMapMode(l);if(used[m.label])return;used[m.label]=true;var item=el('span','mapkey',undefined,legend),
+  line=el('span','mapkey-line',undefined,item);line.style.borderTopColor=m.col;line.style.borderTopStyle=m.dash?'dashed':'solid';el('span','',m.label,item);});
+ el('div','mapnote','Schematic · not exact tracks or walking directions',foot);
+ var timeline=el('div','maptimeline',undefined,body);
+ el('h3','maptimeline-title','Journey steps',timeline);
+ el('p','maptimeline-hint','Select a step to zoom in.',timeline);
+ var list=el('ol','mapsteps',undefined,timeline),buttons=[],b=model.bounds;
+ var view={w:760,h:500,zoom:1,cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,selected:-1};
+ var raf=0,closed=false,oldOverflow=document.body.style.overflow;
+ function draw(){
+  raf=0;if(closed)return;var r=stage.getBoundingClientRect();view.w=Math.max(1,Math.round(r.width));view.h=Math.max(1,Math.round(r.height));
+  routeMapSvg(j,view,svg,model);out.disabled=view.zoom<=1.001;inBtn.disabled=view.zoom>=127.99;
+ }
+ function scheduleDraw(){if(raf||closed)return;raf=window.requestAnimationFrame?window.requestAnimationFrame(draw):setTimeout(draw,16);}
+ function select(i){view.selected=i;buttons.forEach(function(btn,n){btn.setAttribute('aria-pressed',String(n===i));});}
+ function fit(){view.zoom=1;view.cx=(b[0]+b[2])/2;view.cy=(b[1]+b[3])/2;select(-1);scheduleDraw();}
+ function focusLeg(i){
+  var raw=model.raw[i];if(!raw||raw.length<2)return;var x=raw.map(function(p){return p[1]*model.cs;}),y=raw.map(function(p){return -p[0];}),
+   x0=Math.min.apply(null,x),x1=Math.max.apply(null,x),y0=Math.min.apply(null,y),y1=Math.max.apply(null,y),
+   scale=Math.min(view.w*.65/Math.max(x1-x0,.00005),view.h*.65/Math.max(y1-y0,.00005));
+  view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.zoom=Math.max(1,Math.min(128,scale/routeMapFit(model,view.w,view.h)));select(i);scheduleDraw();
+ }
+ model.legs.forEach(function(l,i){
+  var item=el('li','mapstep',undefined,list),btn=button(item,'k-map-step',undefined,'Zoom to step '+(i+1)+': '+legTitle(l)+', '+name(l.departurePoint)+' to '+name(l.arrivalPoint)),
+   mode=routeMapMode(l),ride=model.rides[i],top=el('span','mapstep-mode',undefined,btn),dot=el('span','mapstep-dot',undefined,top);
+  dot.style.backgroundColor=mode.col;el('span','',legTitle(l),top);
+  if(ride>0)el('span','mapstep-change','Change '+ride,top);
+  var from=el('span','mapstep-place',undefined,btn);el('span','mapstep-time',busTime(l.departureTime),from);el('span','mapstep-name',name(l.departurePoint),from);
+  var to=el('span','mapstep-place',undefined,btn);el('span','mapstep-time',busTime(l.arrivalTime),to);el('span','mapstep-name',name(l.arrivalPoint),to);
+  if(typeof l.duration==='number')el('span','mapstep-duration',minutes(l.duration),btn);
+  if(j.rail&&i>0&&name(model.legs[i-1].arrivalPoint)!==name(l.departurePoint))el('span','mapstep-duration','Change stations · transfer not plotted',btn);
+  btn.setAttribute('aria-pressed','false');if(model.raw[i].length<2){btn.disabled=true;el('span','mapstep-duration','Location not mapped',btn);}
+  btn.onclick=function(){focusLeg(i);};buttons.push(btn);
+ });
+ function clampCentre(){// Keep some part of the journey reachable; Fit route always resets the view.
+  var s=routeMapFit(model,view.w,view.h)*view.zoom,mx=view.w/(3*s),my=view.h/(3*s);
+  view.cx=Math.max(b[0]-mx,Math.min(b[2]+mx,view.cx));view.cy=Math.max(b[1]-my,Math.min(b[3]+my,view.cy));
+ }
+ function pan(dx,dy){var s=routeMapFit(model,view.w,view.h)*view.zoom;view.cx-=dx/s;view.cy-=dy/s;clampCentre();scheduleDraw();}
+ function zoomBy(factor,x,y){
+  var prev=view.zoom,next=Math.max(1,Math.min(128,prev*factor));if(next===prev)return;
+  var r=stage.getBoundingClientRect(),dx=typeof x==='number'?x-r.left-view.w/2:0,dy=typeof y==='number'?y-r.top-view.h/2:0;
+  var s=routeMapFit(model,view.w,view.h);view.cx+=dx/s*(1/prev-1/next);view.cy+=dy/s*(1/prev-1/next);view.zoom=next;clampCentre();scheduleDraw();
+ }
+ out.onclick=function(){zoomBy(1/1.5);};inBtn.onclick=function(){zoomBy(1.5);};reset.onclick=fit;
+ stage.addEventListener('wheel',function(e){e.preventDefault();zoomBy(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY);},{passive:false});
+ stage.addEventListener('dblclick',function(e){e.preventDefault();fit();});
+ stage.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='+'||k==='=')zoomBy(1.5);else if(k==='-')zoomBy(1/1.5);else if(k==='Home')fit();
+  else if(k==='ArrowLeft')pan(70,0);else if(k==='ArrowRight')pan(-70,0);else if(k==='ArrowUp')pan(0,70);else if(k==='ArrowDown')pan(0,-70);else return;e.preventDefault();
+ });
+ // Mouse and legacy iPad touch support; listeners are removed when the
+ // dialog closes, and no PointerEvent support is required.
+ var mouse=null,touch=null,lastTap=0;
+ function mouseDown(e){if(e.button!==0)return;e.preventDefault();mouse={x:e.clientX,y:e.clientY};stage.classList.add('dragging');}
+ function mouseMove(e){if(!mouse)return;pan(e.clientX-mouse.x,e.clientY-mouse.y);mouse={x:e.clientX,y:e.clientY};}
+ function mouseUp(){mouse=null;stage.classList.remove('dragging');}
+ function touchInfo(e){var a=e.touches[0],b=e.touches[1];return a?{x:b?(a.clientX+b.clientX)/2:a.clientX,y:b?(a.clientY+b.clientY)/2:a.clientY,span:b?Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY):0,count:e.touches.length}:null;}
+ function touchStart(e){touch=touchInfo(e);if(touch){touch.moved=touch.count>1;e.preventDefault();}}
+ function touchMove(e){var p=touchInfo(e);if(!touch||!p)return;e.preventDefault();if(p.span&&touch.span)zoomBy(p.span/touch.span,touch.x,touch.y);
+  if(p.count===touch.count)pan(p.x-touch.x,p.y-touch.y);p.moved=true;touch=p;lastTap=0;}
+ function touchEnd(e){if(e.touches.length){touch=touchInfo(e);touch.moved=true;return;}if(touch&&!touch.moved&&e.type!=='touchcancel'){var now=Date.now();if(now-lastTap<350){fit();lastTap=0;}else lastTap=now;}touch=null;}
+ stage.addEventListener('mousedown',mouseDown);window.addEventListener('mousemove',mouseMove);window.addEventListener('mouseup',mouseUp);
+ stage.addEventListener('touchstart',touchStart,{passive:false});stage.addEventListener('touchmove',touchMove,{passive:false});stage.addEventListener('touchend',touchEnd);stage.addEventListener('touchcancel',touchEnd);
+ function shut(){
+  if(closed)return;closed=true;++routeMapOpen;
+  if(ov.parentNode)ov.parentNode.removeChild(ov);document.body.style.overflow=oldOverflow;
+  document.removeEventListener('keydown',keys);window.removeEventListener('resize',scheduleDraw);window.removeEventListener('mousemove',mouseMove);window.removeEventListener('mouseup',mouseUp);
+  if(raf){if(window.cancelAnimationFrame)window.cancelAnimationFrame(raf);else clearTimeout(raf);}
+  if(trigger&&trigger.focus)trigger.focus();
+ }
+ function keys(ev){
+  if(ev.key==='Escape'){ev.preventDefault();shut();return;}
+  if(ev.key!=='Tab')return;var focus=[].slice.call(panel.querySelectorAll('button:not([disabled]),[tabindex="0"]')),first=focus[0],last=focus[focus.length-1];
+  if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus();}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}
+ }
+ ov._close=shut;close.onclick=shut;ov.addEventListener('click',function(e){if(e.target===ov)shut();});document.addEventListener('keydown',keys);window.addEventListener('resize',scheduleDraw);document.body.style.overflow='hidden';draw();close.focus();
 }
 function renderBusJourney(j,idx,total){
  var legs=j.legs||[],rides=legs.filter(function(l){return (l.mode||{}).id!=='walking';}),changes=Math.max(0,rides.length-1);
@@ -535,7 +704,7 @@ function renderBusJourney(j,idx,total){
  el('div','tripmeta',minutes(j.duration)+' · '+(!rides.length?'Walk only':changes?changes+' change'+(changes===1?'':'s'):'Direct'),head);
  try{plotRoute(j,c);}catch(e){}
  var sb=el('button','guide-start','Start journey',c);sb.type='button';sb.onclick=function(){startGuide(j);};
- try{if(routeMapSvg(j)){var mb=el('button','map-btn','Map',c);mb.type='button';mb.onclick=function(){showRouteMap(j);};}}catch(e){}
+ try{if(routeMapModel(j)){var mb=el('button','map-btn','Map',c);mb.type='button';mb.onclick=function(){showRouteMap(j);};}}catch(e){}
  el('div','route-line',legs.map(function(l){var m=(l.mode||{}).id,w=m==='walking';var line=(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'';return w?'Walk '+minutes(l.duration):(modeLabel(l)+(line&&line.length<14&&line.toLowerCase()!==modeLabel(l).toLowerCase()?' '+line:''));}).join(' › '),c);
  var boarded=false;
  legs.forEach(function(l){
