@@ -106,6 +106,16 @@ async function run(){
    await p.locator('article.journey .map-btn').first().waitFor();
   }
   await rail();await assertText(p,'#status',/Live estimates where available/);
+  const timeInput=p.locator('#time');
+  for(const [raw,expected] of [['12','12:00'],['9','09:00'],['930','09:30'],['1230','12:30'],['7:05','07:05'],['00','00:00'],['','']]){
+   await timeInput.fill(raw);await timeInput.press('Tab');assert.equal(await timeInput.inputValue(),expected,raw);
+  }
+  await timeInput.fill('2460');await p.locator('#find').click();await assertText(p,'#status',/Enter a valid 24-hour time/);assert.equal(await timeInput.getAttribute('aria-invalid'),'true');
+  await timeInput.fill('12');
+  const timeRequest=p.waitForRequest(r=>r.url().includes('/v1/journey/')&&new URL(r.url()).searchParams.get('from_time')==='12:00');
+  await timeInput.press('Enter');await timeRequest;assert.equal(await timeInput.inputValue(),'12:00');
+  await p.locator('article.journey').first().waitFor();
+  await rail();await assertText(p,'#status',/Live estimates where available/);
   assert.deepEqual(await p.locator('article.journey').first().locator('.platform-value').allTextContents(),['2','TBC']);
   assert.equal(await p.locator('article.journey').first().locator('.platform-head').textContent(),'Platform');
   assert.equal(await p.locator('article.journey .map-btn').count(),2);

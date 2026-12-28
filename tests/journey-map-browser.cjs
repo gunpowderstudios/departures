@@ -39,7 +39,9 @@ async function run(){
    return r.abort();
   });
   const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(base+'/trip.html');await p.click('#mixedMode');await p.fill('#busFrom','Norwood Junction');await p.fill('#busTo','Moreton-in-Marsh');await p.click('#find');
+  await p.goto(base+'/trip.html');await p.click('#mixedMode');await p.fill('#busFrom','Norwood Junction');await p.fill('#busTo','Moreton-in-Marsh');
+  await p.fill('#time','12');const timedRequest=p.waitForRequest(r=>r.url().includes('/Journey/JourneyResults/')&&new URL(r.url()).searchParams.get('time')==='1200');
+  await p.click('#find');await timedRequest;assert.equal(await p.locator('#time').inputValue(),'12:00');
   const launch=p.locator('article.journey .map-btn').first();await launch.waitFor();
   await p.waitForFunction(()=>document.querySelector('.platform-value').textContent==='3');
   assert.deepEqual(await p.locator('.platform-value').allTextContents(),['3','TBC','TBC','TBC']);
