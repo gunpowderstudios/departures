@@ -35,6 +35,8 @@ html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not(#x1
 html:not(.display-mode) body header .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){height:44px!important;min-height:44px!important}
 /* Buttons on each saved trip. */
 html body #thermosOverlay .th-btn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){box-sizing:border-box;min-height:44px!important}
+/* The focus ring is for the keyboard only. After a click or tap it looked like a second border. */
+html body a:focus:not(:focus-visible),html body button:focus:not(:focus-visible){outline:none}
 /* Departures button at the top of each page: arrow icon, the word Departures, usual button style. */
 html body header a.back svg,html body.sub-page a.button svg{width:20px!important;height:20px!important;flex:none}
 html body header a.back:not(#x1):not(#x2){padding-left:6px!important;flex:none}

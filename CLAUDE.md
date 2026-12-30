@@ -112,6 +112,7 @@ The yellow typing flash on new departures stays.
 - **Text:** dot-matrix 14px, uppercase, padding `6px 10px`, border radius 8px.
 - **Not selected:** grey border and grey text. **Hover:** green border only. **Selected** (`.active`, `aria-pressed="true"`, `aria-expanded="true"`): green border and green text.
 - **Main action** (`.primary`): strong green outline and green text, turning solid green only while pressed. Don't use solid green with dark text.
+- **Focus ring:** only for the keyboard (`:focus-visible`), never after a click or tap.
 - **Icons:** 22px in header buttons, 20px for chevrons.
 - **Chevrons:** use an SVG chevron, not the `‹` or `›` characters, which sit low in this font.
 - **Left alone on purpose:** suggestion rows (`k-…`, `role=option`), the board's destination rows (`.train-toggle`) and the "Select live location" card.
