@@ -5,7 +5,7 @@
 /* Colours of the train page: black board, off-white letters. Buses set their own colours in the same way (dotmatrix.css). */
 html[data-theme="3"] body.retro:not(.bus-mode){--ink:#e6e4d8;--ok:#e6e4d8;--white:#e6e4d8;--muted:#b5b3a8;--bad:#ffc53d;--panel:#131313;--bg:#0b0b0b;--line:#2e2e2c}
 /* The same colours for the parts that have their own green: glows, lines, the opened row and the small buttons. */
-html[data-theme="3"] body.retro:not(.bus-mode) #stationName:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextTime:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextDest:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .next-label:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .clock:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .clock *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-shadow:0 0 6px rgba(230,228,216,.2)!important}
+html[data-theme="3"] body.retro:not(.bus-mode) #stationName:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextTime:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextDest:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .next-label:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .clock:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .clock *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-shadow:none!important}
 html[data-theme="3"] body.retro:not(.bus-mode) #board *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-shadow:none!important}
 html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-title:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-title *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#b5b3a8!important}
 html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:rgba(181,179,168,.25)}
@@ -53,6 +53,46 @@ html.flaps body #rows .destination-line:not(#x1):not(#x2)::after{position:absolu
 html.flaps body #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board thead th *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .arr-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .planned:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important;color:#b5b3a8}
 html.flaps body #board thead th:nth-child(5):not(#x1):not(#x2){text-align:center!important}
 html.flaps body #board #rows .service-row td:not(#x1):not(#x2)::before{display:none!important}
+
+/* The rest of the train page's text, in the flaps' font: transport and station buttons, labels, the date and notes. */
+html.flaps body .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #trainQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #mapBtn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #displayNearby *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #warning:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #busFix:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .notice:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-panel>span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-title:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-title span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .flap-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;font-weight:400;font-synthesis:none}
+html.flaps body .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #trainQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #mapBtn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #displayNearby *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:16px!important;text-transform:none!important}
+html.flaps body #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:17px!important;color:#b5b3a8;text-shadow:none!important;text-transform:none!important}
+
+/* Station name, clock and next train. Widths are fixed, as on a real board, so nothing jumps when the words change. */
+html.flaps .flaphead{font-size:calc(var(--flap-h,40px)*.64)}
+html.flaps .board-summary .station-strip,html.flaps .board-summary .clock-block{-webkit-align-self:flex-start;align-self:start}
+html.flaps .flaphead-stationName{margin-bottom:6px}
+html.flaps .board-summary.flap-stack{grid-template-columns:minmax(0,1fr);grid-template-areas:"station" "clock" "next"}
+html.flaps .board-summary.flap-stack .clock-block{justify-self:end}
+html.flaps .flaphead-nextTime{-webkit-flex:none;flex:none;width:4em}
+html.flaps .flaphead-nextDest{-webkit-flex:0 1 11em;flex:0 1 11em;width:auto;min-width:0;margin-left:auto}
+html.flaps .clock{display:-webkit-flex!important;display:flex!important;-webkit-align-items:flex-end;align-items:flex-end;-webkit-justify-content:flex-end;justify-content:flex-end;margin-bottom:6px}
+html.flaps .flaphead-clock{-webkit-flex:none;flex:none;width:calc(var(--flap-h,40px)*2.6)}
+html.flaps .flaphead-seconds{-webkit-flex:none;flex:none;width:calc(var(--flap-h,24px)*1.35);margin-left:6px}
+html.flaps .flapbox-secs .flap+.flap{margin-left:2px}
+@media(max-width:700.98px){
+ /* The date wraps under the clock, which leaves the station name as much room as possible. */
+ html.flaps body .board-summary .clock-block:not(#x1){width:-webkit-min-content;width:min-content;max-width:none}
+}
+
+/* Calling points: the same flaps, smaller. */
+html.flaps .flapbox-mini{--flap-h:28px}
+html.flaps body #board #rows .stop-panel .stop-line:not(.stop-title):not(#x1){-webkit-align-items:center;align-items:center;padding:2px 0!important;border:0!important}
+html.flaps #rows .stop-line .flapbox-name{-webkit-flex:1 1 0%;flex:1 1 0%;width:auto;min-width:0}
+html.flaps #rows .stop-line .flapbox-time,html.flaps #rows .stop-line .flapbox-word{-webkit-flex:none;flex:none;width:86px;margin-left:4px}
+html.flaps #rows .stop-line .flapbox span:not(#x1){margin:0}
+html.flaps #rows .stop-line .flapbox-time .flap+.flap:not(#x1){margin-left:2px}
+html.flaps #rows .stop-line .flap-note{margin:0 4px 0 10px;white-space:nowrap;font-size:15px}
+html.flaps #rows .stop-line .flap-note:empty{display:none}
+html.flaps #rows .stop-line .flapbox-word .flap-text{font-size:15px}
+html.flaps .flapbox-secs .flap::after,html.flaps .flapbox-mini .flap::after{top:50%;height:1px;background:rgba(11,11,11,.5);box-shadow:none}
+html.flaps .flapbox-secs .flap::before{display:none}
+html.flaps .flapbox-secs .flap-text{font-size:calc(var(--flap-h,24px)*.72)}
+html.flaps .flapbox-mini .flap::before{height:6px;top:calc(50% - 3px)}
+/* The stop you asked for stands out by being brighter. */
+html.flaps body #rows .stop-line:not(.target) .flapbox-name .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#c9c7bc}
+html.flaps body #rows .stop-line.target .flapbox-name .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#fff}
 
 /* Phones: time, destination and platform are flaps; arrival and status are plain text on the second line.
    600px is where the board's own phone rows start (index.html). */

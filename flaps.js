@@ -1,11 +1,13 @@
 /* Theme 3's split-flap train board, like the boards at London stations in the 1970s and 80s.
-   index.html builds the train rows as usual, then calls TTFlaps.render(), which puts flaps over the text in each cell.
+   index.html builds the train page as usual, then calls TTFlaps.render(), which puts flaps over the text in each cell and in an opened train's calling points.
+   TTFlaps.head() does the same for the station name, clock and next train; the clock's tick calls it every second.
    The real text stays in the page for screen readers and is only hidden from view, so everything that reads or taps a row still works.
    Trains only: buses, the other themes and Readable text never see any of this. The look is in flaps.css, which only applies under html.flaps. */
 (function(){
 'use strict';
 var root=document.documentElement,LATE='!',DIGIT_MS=75,NAME_MS=130,ROW_MS=130,ANIMATED_ROWS=14;
-var slots=[],pending=false,ruler=null,hour=new Date().getHours();
+var slots=[],pending=false,ruler=null,hour=new Date().getHours(),names=[],panel={key:'',lines:[]},heads=null;
+var HEADS=[['stationName','name'],['clock','time'],['seconds','secs'],['nextTime','word'],['nextDest','name']];
 function active(){
  var b=document.body;
  return !!b&&root.getAttribute('data-theme')==='3'&&!root.classList.contains('readable-text')&&b.classList.contains('retro')&&!b.classList.contains('bus-mode');
@@ -44,7 +46,7 @@ function drop(f,list,ms,wait){
   paint(f,1,from);paint(f,2,from);paint(f,0,to);paint(f,3,to);
   f.leaf.style.webkitAnimationDuration=f.leaf.style.animationDuration=ms+'ms';
   f.leaf.classList.remove('go');void f.leaf.offsetWidth;f.leaf.classList.add('go');
-  if(window.TrainspotSounds&&window.TrainspotSounds.flap)window.TrainspotSounds.flap(hour);
+  if(!f.mute&&window.TrainspotSounds&&window.TrainspotSounds.flap)window.TrainspotSounds.flap(hour);
   setTimeout(function(){if(me!==f.run)return;paint(f,1,to);f.leaf.classList.remove('go');next();},ms+12);
  }
  setTimeout(next,wait);
@@ -70,14 +72,90 @@ function show(f,to,steps,ms,wait,quiet){
 }
 
 function isTime(t){return /^\d\d:\d\d$/.test(t);}
-function build(kind,c){
- var s={kind:kind,box:el('flapbox flapbox-'+(c===1?'name':kind)),flaps:[]};
+// kind: 'time' is four digits with a colon, 'secs' two digits, 'name' one flap lined up left, 'word' one flap centred.
+function build(kind,cls){
+ var s={kind:kind,box:el('flapbox flapbox-'+kind+(cls?' '+cls:'')),flaps:[]};
  s.box.setAttribute('aria-hidden','true');
- (kind==='time'?[0,1,3,4]:[0]).forEach(function(k){
+ (kind==='time'?[0,1,3,4]:kind==='secs'?[0,1]:[0]).forEach(function(k){
   if(k===3)el('flap-colon',s.box).setAttribute('data-v',':');
-  var f=flap(c===1?'flap-left':c===4?'flap-status':'');s.flaps.push(f);s.box.appendChild(f.el);
+  var f=flap(kind==='name'?'flap-left':'');s.flaps.push(f);s.box.appendChild(f.el);
  });
  return s;
+}
+function showDigits(s,v,steps,wait,quiet){
+ var t=words(v).replace(':','');if(s.kind==='time')s.box.classList.toggle('flapbox-blank',!t);
+ s.flaps.forEach(function(f,i){show(f,t?late(v)+t.charAt(i):'',steps,DIGIT_MS,wait,quiet);});
+}
+function stop(s){if(s)s.flaps.forEach(function(f){f.run++;});}
+
+/* Station name, clock and next train. The page keeps writing to the real elements; the flaps sit beside them and copy the text. */
+function attachHeads(){
+ if(!heads)heads=HEADS.map(function(h){
+  var from=document.getElementById(h[0]),s=build(h[1],'flaphead flaphead-'+h[0]);
+  from.classList.add('flap-said');from.parentNode.insertBefore(s.box,from.nextSibling);
+  if(h[0]==='seconds')s.flaps.forEach(function(f){f.mute=true;});
+  s.from=from;return s;
+ });
+ // Heights follow the size the page gives the clock and the next train's time.
+ // The station name and clock are always the same size, so if a long name won't fit beside the clock, both get smaller together.
+ // The numbers are parts of the flap height, from flaps.css: the clock and seconds are 3.3 wide, and a name has .22 of padding.
+ function px(i){return parseFloat(window.getComputedStyle(heads[i].from).fontSize)||20;}
+ var top=Math.max(38,px(1)*1.12),next=Math.max(34,px(3)*1.25),strip=heads[0].box.parentNode,row=strip.parentNode.clientWidth,letters=7.5,t=heads[0].from.textContent.trim().toUpperCase();
+ pen();if(ruler){ruler.font='400 100px "Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif';letters=ruler.measureText(t).width/100+t.length*.025;}
+ var name=letters*.64+.22;
+ if(row){
+  var beside=(row-20-(parseFloat(window.getComputedStyle(strip.parentNode).columnGap)||12))/(name+3.3),stack=beside<28,date=document.getElementById('date');
+  // On wider screens the date can be wider than the clock above it.
+  if(date&&window.getComputedStyle(date).whiteSpace==='nowrap')beside=Math.min(beside,(row-40-date.offsetWidth)/name);
+  // A very long name gets a row of its own, above the clock.
+  strip.parentNode.classList.toggle('flap-stack',stack);
+  top=Math.max(20,Math.min(top,stack?(row-12)/name:beside));
+ }
+ top=Math.floor(top);heads[0].box.style.maxWidth=Math.ceil(Math.max(7.4*top,name*top+12))+'px';
+ [top,top,Math.max(20,top*.46),next,next].forEach(function(h,i){heads[i].box.style.setProperty('--flap-h',Math.round(h)+'px');});
+}
+function one(from,to){return [to];}
+function head(){
+ if(!heads||!root.classList.contains('flaps'))return;
+ var quiet=still();
+ heads.forEach(function(s,i){
+  var t=s.from.textContent.trim();
+  if(s.kind==='time'||s.kind==='secs'){t=/\d/.test(t)?t:'';showDigits(s,t,function(a,b){return a?[b]:digitSteps(a,b);},0,quiet);return;}
+  t=t==='—'?'':t.toUpperCase();
+  var pool=i===0?Array.prototype.map.call(document.querySelectorAll('#trainQuick [data-station]'),function(b){return (b.title||b.textContent).trim().toUpperCase();}):names;
+  show(s.flaps[0],t,s.kind==='name'?function(a,b){return nameSteps(a,b,pool);}:one,NAME_MS,0,quiet);
+ });
+}
+
+/* The calling points of the opened train, as smaller flaps. They start blank each time a train is opened, then only move when a time changes. */
+function attachPanel(body){
+ var toggle=body.querySelector('.train-toggle[aria-expanded="true"]'),tr=toggle,key=toggle?toggle.getAttribute('data-focus-key'):'';
+ while(tr&&tr.nodeName!=='TR')tr=tr.parentNode;
+ var box=tr&&tr.nextElementSibling,lines=box&&box.querySelector('.stop-panel')?Array.prototype.slice.call(box.querySelectorAll('.stop-line:not(.stop-title)')):[];
+ if(!lines.length)key='';
+ if(panel.key!==key){panel.lines.forEach(function(l){stop(l.name);stop(l.time);});panel={key:key,lines:[]};}
+ return lines.map(function(line,i){
+  var said=line.querySelectorAll('.flap-said'),a=said[0]||line.children[0],b=said[1]||line.children[1],m=/^(.*?)\s*(\d\d:\d\d|—)$/.exec(b.textContent.trim()),l=panel.lines[i];
+  var v={line:l,name:a.textContent.trim().toUpperCase(),note:m?m[1]:'',t:m?m[2]:b.textContent.trim(),bad:b.classList.contains('bad')};
+  if(v.t==='—')v.t='';
+  // No time, only a note such as "Delayed": the note goes on the flap.
+  if(!v.t&&v.note){v.t=v.note.toUpperCase();v.note='';}
+  var kind=!v.t||isTime(v.t)?'time':'word';
+  if(!l)l=v.line=panel.lines[i]={name:build('name','flapbox-mini'),note:el('flap-note')};
+  if(!l.time||l.time.kind!==kind){if(l.time){stop(l.time);if(l.time.box.parentNode)l.time.box.parentNode.removeChild(l.time.box);}l.time=build(kind,'flapbox-mini');}
+  l.note.setAttribute('aria-hidden','true');l.note.textContent=v.note;l.note.className='flap-note'+(v.bad?' bad':'');
+  a.classList.add('flap-said');b.classList.add('flap-said');
+  [l.name.box,l.note,l.time.box].forEach(function(x){if(x.parentNode!==line)line.appendChild(x);});
+  return v;
+ });
+}
+function showPanel(list){
+ var pool=list.map(function(v){return v.name;});
+ list.forEach(function(v,i){
+  var wait=i*45,quiet=still()||i>=30,t=(v.bad&&v.t?LATE:'')+v.t;
+  show(v.line.name.flaps[0],v.name,function(a,b){return nameSteps(a,b,pool).slice(-2);},NAME_MS,wait,quiet);
+  if(v.line.time.kind==='time')showDigits(v.line.time,t,digitSteps,wait+60,quiet);else show(v.line.time.flaps[0],t,one,NAME_MS,wait+60,quiet);
+ });
 }
 // Find the cell's own text, and mark it so flaps.css can hide it from view.
 function source(td,c){
@@ -97,18 +175,24 @@ function measure(rows){
  document.getElementById('board').style.setProperty('--flap-h',h+'px');
 }
 // Read every width first, then write, so the page is laid out once.
+function pen(){if(!ruler){var c=document.createElement('canvas');ruler=c.getContext&&c.getContext('2d');}}
 function fit(){
- if(!ruler){var c=document.createElement('canvas');ruler=c.getContext&&c.getContext('2d');}
- var all=[];slots.forEach(function(row){row.forEach(function(s){if(s)all=all.concat(s.flaps);});});
+ pen();
+ var all=[];function add(s){if(s)all=all.concat(s.flaps);}
+ slots.forEach(function(row){row.forEach(add);});(heads||[]).forEach(add);panel.lines.forEach(function(l){add(l.name);add(l.time);});
  all.forEach(function(f){
   f.faces[0].style.fontSize='';var w=f.el.offsetWidth;if(!w){f.room=0;return;}
   var c=window.getComputedStyle(f.faces[0],'::before'),left=f.el.classList.contains('flap-left');
   f.size=parseFloat(c.fontSize);f.gap=parseFloat(c.letterSpacing)||0;f.font=c.fontWeight+' '+f.size+'px '+c.fontFamily;
-  f.room=w-(left?parseFloat(c.paddingLeft)+(f.el.offsetHeight>40?28:25):8);
+  f.room=w-(left?parseFloat(c.paddingLeft)+(!f.arrow?8:f.el.offsetHeight>40?28:25):8);
  });
  all.forEach(function(f){if(f.leaf.classList.contains('go'))return;for(var i=0;i<4;i++)paint(f,i,f.v);});
 }
-function clear(){slots.forEach(function(row){row.forEach(function(s){if(s)s.flaps.forEach(function(f){f.run++;});});});slots=[];}
+function clear(){
+ slots.forEach(function(row){row.forEach(stop);});slots=[];
+ panel.lines.forEach(function(l){stop(l.name);stop(l.time);});panel={key:'',lines:[]};
+ if(heads)heads.forEach(function(s){stop(s);s.box.parentNode.removeChild(s.box);s.from.classList.remove('flap-said');});heads=null;
+}
 // now: the hour on the board's clock, so the sound knows about quiet hours.
 function render(now){
  if(typeof now==='number')hour=now;
@@ -121,12 +205,12 @@ function render(now){
  var body=document.getElementById('rows'),board=document.getElementById('board');if(!body||!board)return;
  var rows=Array.prototype.slice.call(body.querySelectorAll('.service-row')),global=board.getAttribute('data-layout')==='global',columns=[];
  measure(rows);
- while(slots.length>rows.length)slots.pop().forEach(function(s){if(s)s.flaps.forEach(function(f){f.run++;});});
+ while(slots.length>rows.length)slots.pop().forEach(stop);
  var cells=rows.map(function(tr){return Array.prototype.map.call(tr.cells,function(td,c){
   var said=source(td,c),t=said.textContent.trim();if(t==='—')t='';
   // No arrival time, only a note such as "Delayed": put the note on the flap instead of under it.
   var note=c===3&&!t?td.querySelector('.arr-note'):null;if(note){t=note.textContent.trim();note.classList.add('flap-noted');td.classList.add('flap-has-note');}
-  var kind=isTime(t)&&c!==4||!t&&(c===0||c===3&&!global)?'time':'word';
+  var kind=isTime(t)&&c!==4||!t&&(c===0||c===3&&!global)?'time':c===1?'name':'word';
   var v=(td.classList.contains('bad')&&t?LATE:'')+(kind==='time'?t:t.toUpperCase());
   (columns[c]=columns[c]||[]).push(v);return {td:td,said:said,kind:kind,v:v};
  });});
@@ -134,15 +218,15 @@ function render(now){
   var mine=slots[r]=slots[r]||[];
   row.forEach(function(cell,c){
    var s=mine[c],old=cell.td.querySelector('.flapbox');
-   if(!s||s.kind!==cell.kind)s=mine[c]=build(cell.kind,c);
+   if(!s||s.kind!==cell.kind){s=mine[c]=build(cell.kind);if(c===1)s.flaps[0].arrow=true;if(c===4)s.flaps[0].el.classList.add('flap-status');}
    if(old!==s.box){if(old)old.parentNode.removeChild(old);cell.said.parentNode.insertBefore(s.box,cell.said.nextSibling);}
   });
  });
- fit();
+ var points=attachPanel(body);names=(columns[1]||[]).map(words);
+ attachHeads();fit();head();showPanel(points);
  cells.forEach(function(row,r){row.forEach(function(cell,c){
-  var s=slots[r][c],quiet=still()||r>=ANIMATED_ROWS,wait=r*ROW_MS+c*60,t=words(cell.v);
-  if(s.kind==='time')s.box.classList.toggle('flapbox-blank',!t);
-  if(s.kind==='time')s.flaps.forEach(function(f,i){show(f,t?late(cell.v)+t.charAt(i<2?i:i+1):'',digitSteps,DIGIT_MS,wait,quiet);});
+  var s=slots[r][c],quiet=still()||r>=ANIMATED_ROWS,wait=r*ROW_MS+c*60;
+  if(s.kind==='time')showDigits(s,cell.v,digitSteps,wait,quiet);
   else show(s.flaps[0],cell.v,function(a,b){return nameSteps(a,b,columns[c]);},NAME_MS,wait,quiet);
  });});
 }
@@ -150,5 +234,5 @@ function render(now){
 function soon(){if(pending)return;pending=true;setTimeout(function(){pending=false;render();},60);}
 window.addEventListener('resize',soon);window.addEventListener('orientationchange',soon);
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){if(active())soon();});
-window.TTFlaps={active:active,render:render};
+window.TTFlaps={active:active,render:render,head:head};
 })();
