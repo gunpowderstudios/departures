@@ -47,7 +47,7 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 
 ## Tests
 
-- **Plain Node scripts:** `node tests/transport.cjs`, `node tests/bus-calling.cjs`, `node tests/rail-map.cjs`, `node tests/map-gestures.cjs`, `node tests/reliability.cjs`, `node tests/worker.cjs`, `node tests/journey-map.cjs` and `node tests/saved-trips.cjs`. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
+- **Plain Node scripts:** `node tests/transport.cjs`, `node tests/bus-calling.cjs`, `node tests/rail-map.cjs`, `node tests/map-gestures.cjs`, `node tests/reliability.cjs`, `node tests/worker.cjs`, `node tests/journey-map.cjs`, `node tests/saved-trips.cjs` and `node tests/offline-files.cjs`. The last one fails if a page asks for a CSS or JS file under a different `?v=` number from the one in `sw.js`, which would break the page offline. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
 - **Browser smoke test:** `node tests/ui-smoke.cjs`. It covers every page at 7 widths and checks:
   - no script errors and no sideways scroll;
   - only the theme's own font is loaded (`retro-led-tight.ttf`, or the `doto-400` pair in themes 2 and 3);
