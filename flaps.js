@@ -6,11 +6,11 @@
 (function(){
 'use strict';
 var root=document.documentElement,LATE='!',DIGIT_MS=75,NAME_MS=130,ROW_MS=130,ANIMATED_ROWS=14;
-var slots=[],pending=false,ruler=null,hour=new Date().getHours(),names=[],panel={key:'',lines:[]},heads=null;
+var slots=[],pending=false,ruler=null,hour=new Date().getHours(),names=[],panel={key:'',lines:[]},heads=null,planned=[];
 var HEADS=[['stationName','name'],['clock','time'],['seconds','secs'],['nextTime','word'],['nextDest','name']];
 function active(){
  var b=document.body;
- return !!b&&root.getAttribute('data-theme')==='3'&&!root.classList.contains('readable-text')&&b.classList.contains('retro')&&!b.classList.contains('bus-mode');
+ return !!b&&root.getAttribute('data-theme')==='3'&&!root.classList.contains('readable-text')&&(b.classList.contains('trip-page')||b.classList.contains('retro')&&!b.classList.contains('bus-mode'));
 }
 function still(){return document.hidden||!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function el(cls,parent){var e=document.createElement('span');e.className=cls;if(parent)parent.appendChild(e);return e;}
@@ -179,7 +179,7 @@ function pen(){if(!ruler){var c=document.createElement('canvas');ruler=c.getCont
 function fit(){
  pen();
  var all=[];function add(s){if(s)all=all.concat(s.flaps);}
- slots.forEach(function(row){row.forEach(add);});(heads||[]).forEach(add);panel.lines.forEach(function(l){add(l.name);add(l.time);});
+ slots.forEach(function(row){row.forEach(add);});(heads||[]).forEach(add);planned.forEach(add);panel.lines.forEach(function(l){add(l.name);add(l.time);});
  all.forEach(function(f){
   f.faces[0].style.fontSize='';var w=f.el.offsetWidth;if(!w){f.room=0;return;}
   var c=window.getComputedStyle(f.faces[0],'::before'),left=f.el.classList.contains('flap-left');
@@ -188,9 +188,41 @@ function fit(){
  });
  all.forEach(function(f){if(f.leaf.classList.contains('go'))return;for(var i=0;i<4;i++)paint(f,i,f.v);});
 }
+/* Plan a trip: each journey's times and platforms (trip.html). A platform that arrives later drops into place. */
+function wrap(home){
+ var said=document.createElement('span');while(home.firstChild)said.appendChild(home.firstChild);
+ home.appendChild(said);said.className='flap-said';return said;
+}
+function plan(){
+ var results=document.getElementById('results'),fresh=false;if(!results)return;
+ root.classList.add('flaps');
+ planned=planned.filter(function(s){if(results.contains(s.home))return true;stop(s);return false;});
+ function cover(home,make){
+  var said=home.querySelector('.flap-said');
+  if(said&&home._flaps)return;
+  // The page has written new text, which replaces the flaps. Put the same ones back so they fall from the old value.
+  fresh=true;said=said||wrap(home);var old=home._flaps;
+  home._flaps=make(home,said,old);home._flaps.forEach(function(s){s.from=said;s.home=home;if(planned.indexOf(s)<0)planned.push(s);});
+ }
+ Array.prototype.forEach.call(results.querySelectorAll('.journey .times'),function(home,i){cover(home,function(h,said,old){
+  var line=el('plan-times',h),list=old||[build('time'),build('time')],m=/(\d\d:\d\d)\D+(\d\d:\d\d)/.exec(said.textContent)||[];
+  line.setAttribute('aria-hidden','true');line.appendChild(list[0].box);
+  el('plan-arrow',line).innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
+  line.appendChild(list[1].box);list.forEach(function(s,k){s.text=m[k+1]||'';s.wait=Math.min(i,8)*ROW_MS+k*120;});return list;
+ });});
+ Array.prototype.forEach.call(results.querySelectorAll('.journey .platform-value'),function(home,i){cover(home,function(h,said,old){
+  var s=old?old[0]:build('word');h.appendChild(s.box);s.text=said.textContent.trim().toUpperCase();s.wait=Math.min(i,16)*60+200;return [s];
+ });});
+ fit();
+ planned.forEach(function(s){if(s.kind==='time')showDigits(s,s.text,digitSteps,s.wait,still());else show(s.flaps[0],s.text,one,NAME_MS,s.wait,still());});
+ // The route line beside each journey is drawn to match the rows' height, so ask the page to draw it again.
+ if(fresh)resized();
+}
+function resized(){var e=document.createEvent('Event');e.initEvent('resize',false,false);window.dispatchEvent(e);}
 function clear(){
  slots.forEach(function(row){row.forEach(stop);});slots=[];
  panel.lines.forEach(function(l){stop(l.name);stop(l.time);});panel={key:'',lines:[]};
+ planned.forEach(function(s){stop(s);var x=s.box;if(x.parentNode&&/plan-times/.test(x.parentNode.className))x=x.parentNode;if(x.parentNode)x.parentNode.removeChild(x);s.from.classList.remove('flap-said');s.home._flaps=null;});planned=[];
  if(heads)heads.forEach(function(s){stop(s);s.box.parentNode.removeChild(s.box);s.from.classList.remove('flap-said');});heads=null;
 }
 // now: the hour on the board's clock, so the sound knows about quiet hours.
@@ -200,8 +232,9 @@ function render(now){
   if(!root.classList.contains('flaps'))return;
   root.classList.remove('flaps');clear();
   // Names are visible again, so let the page work out their size.
-  var e=document.createEvent('Event');e.initEvent('resize',false,false);window.dispatchEvent(e);return;
+  resized();return;
  }
+ if(document.body.classList.contains('trip-page')){plan();return;}
  var body=document.getElementById('rows'),board=document.getElementById('board');if(!body||!board)return;
  var rows=Array.prototype.slice.call(body.querySelectorAll('.service-row')),global=board.getAttribute('data-layout')==='global',columns=[];
  measure(rows);
@@ -234,5 +267,12 @@ function render(now){
 function soon(){if(pending)return;pending=true;setTimeout(function(){pending=false;render();},60);}
 window.addEventListener('resize',soon);window.addEventListener('orientationchange',soon);
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){if(active())soon();});
+// trip.js writes results at its own pace, so watch for them rather than hooking into each place.
+(function(){
+ var results=document.body&&document.body.classList.contains('trip-page')&&document.getElementById('results');
+ if(!results)return;
+ if(window.MutationObserver)new window.MutationObserver(function(){render();}).observe(results,{childList:true,subtree:true});
+ render();
+})();
 window.TTFlaps={active:active,render:render,head:head};
 })();

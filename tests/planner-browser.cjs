@@ -205,7 +205,8 @@ async function run(){
   assert.equal(await searchHome.getAttribute('href'),'trip.html?home=1');
   assert.ok(await searchHome.isVisible());
   await searchHome.click();
-  await hp.waitForFunction(()=>document.getElementById('status').textContent.includes('found by TfL'));
+  // The new page may not have built its status line yet.
+  await hp.waitForFunction(()=>document.getElementById('status')&&document.getElementById('status').textContent.includes('found by TfL'));
   assert.equal(new URL(hp.url()).search,'?home=1');
   assert.equal(await hp.locator('#busFrom').inputValue(),'Current location');
   assert.equal(await hp.locator('#busTo').inputValue(),'Norwood Junction');

@@ -28,6 +28,10 @@ html body.sub-page button:not([class^="k-"]):not([class*=" k-"]):not([role=optio
 html body .overlay .actions button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5),html body #locationOverlay .loc-foot button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5),html body #soonBtn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5),html body #soonReset:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5){min-height:30px!important}
 /* Main action buttons in the popups: normal weight, like every other button */
 html body .overlay button.primary:not(#x1){font-weight:400!important}
+/* Inputs and selects are the same height as the buttons, so they line up side by side. */
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html body select:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){box-sizing:border-box;height:44px!important;min-height:44px!important;padding-top:6px!important;padding-bottom:6px!important}
+/* The live board's transport tabs too. */
+html:not(.display-mode) body header .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){height:44px!important;min-height:44px!important}
 /* Departures button at the top of each page: arrow icon, the word Departures, usual button style. */
 html body header a.back svg,html body.sub-page a.button svg{width:20px!important;height:20px!important;flex:none}
 html body header a.back:not(#x1):not(#x2){padding-left:6px!important;flex:none}
@@ -57,6 +61,8 @@ html[data-look="mixed"]:not(.readable-text) body:not(.bus-mode) #board .service-
 @media(max-width:700.98px){html[data-look="mixed"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:18px!important}}
 @media(max-width:389.98px){html[data-look="mixed"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:16px!important}}
 
+/* Themes 2 and 3: every card has the same padding at every width. */
+html[data-look="mixed"] body .panel:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .journey:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .guide-card:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .station-panel:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .device:not(#x1):not(#x2):not(#x3){padding:16px}
 /* Name of the current theme, small, at the top right of the header on every page. It sits in the empty strip above the header (16px at its narrowest), so it moves nothing. */
 html body header{position:relative}
 html body header::after{content:"Theme 1";position:absolute;top:-15px;right:0;font:400 12px/14px var(--dm-font,"Trainspot LED","Courier New",monospace);color:#b9d9b6;text-transform:none;white-space:nowrap;pointer-events:none}

@@ -20,7 +20,7 @@ Live departure boards and a journey planner in a 1980s dot-matrix style. Live at
 | `about.html`, `make-your-own/index.html`, `led.html` | Content pages. `make-your-own/` uses `<base href="../">`. `tablet.html` only redirects to it. |
 | `thermos.js` | Saved trips. Older code and storage keys still say "thermos"; users see "Saved trips". |
 | `theme.js` | The **Theme** setting (`html[data-theme]`, stored as `tt-theme`), on every page. Each window keeps its own theme; new windows start with the last one chosen. The theme's name shows above the header at the top right (end of `ui.css`). Also swaps the dot-matrix font for themes that have their own. |
-| `flaps.js`, `flaps.css` | Theme 3's split-flap board for trains. `render()` in `index.html` builds the rows as usual, then `TTFlaps.render()` puts flaps over them. Everything is under `html.flaps`. |
+| `flaps.js`, `flaps.css`, `flaps-plan.css` | Theme 3's split-flap board for trains. `render()` in `index.html` builds the rows as usual, then `TTFlaps.render()` puts flaps over them. Everything is under `html.flaps`. On `trip.html`, `plan()` puts flaps over journey times and platforms as `trip.js` writes them, and `flaps-plan.css` holds the page's theme 3 look. |
 | `display.js` | Display (full-screen) mode and the cog menu. |
 | `sw.js` | Service worker: `CACHE` name plus `STATIC` list of cached files. |
 | `dotmatrix.css` | Dot-matrix font settings and minimum text sizes (`--dm-*` variables). |
@@ -51,10 +51,10 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 - **Plain Node scripts:** `node tests/transport.cjs`, `node tests/bus-calling.cjs`, `node tests/rail-map.cjs`, `node tests/map-gestures.cjs`, `node tests/reliability.cjs`, `node tests/worker.cjs`, `node tests/journey-map.cjs`, `node tests/saved-trips.cjs` and `node tests/offline-files.cjs`. The last one fails if a page asks for a CSS or JS file under a different `?v=` number from the one in `sw.js`, which would break the page offline. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
 - **Browser smoke test:** `node tests/ui-smoke.cjs`. It covers every page at 7 widths and checks:
   - no script errors and no sideways scroll;
-  - only the theme's own fonts are loaded (`retro-led-tight.ttf`, the `doto-400` pair in themes 2 and 3, and `roboto-condensed-500.ttf` in theme 3);
+  - only the theme's own fonts are loaded (`retro-led-tight.ttf`, the `doto-400` pair in themes 2 and 3, and `roboto-condensed-500.ttf` and `-300.ttf` in theme 3);
   - the live board header stays on one row;
   - the Departures button sits beside the title;
-  - buttons are 44px or 30px tall;
+  - buttons are 44px or 30px tall, and inputs, selects and the transport tabs are 44px;
   - page titles are 30px.
 
   It checks theme 1; run `THEME=2 node tests/ui-smoke.cjs` for theme 2, and the same with 3. `WIDTHS=360,390` limits the widths, so runs can go side by side.
@@ -87,6 +87,8 @@ The yellow typing flash on new departures stays.
 - Theme 2 uses our own version of Doto 400 (`doto-400.ttf`, licence in `doto-OFL.txt`) instead. It keeps Doto's 7-dot capitals, but the dots are round and larger, letters take only the width they need, the space is half width, and several characters are redrawn (including 0, 1, 5, 6, 9, A, B, D, V, &, a 6-dot-wide M and W, the colon and some lowercase letters). Digits are equal width except the narrower 1, so the clock uses fixed-width cells (end of `ui.css`). In `doto-400.ttf` lowercase letters draw as capitals; `doto-400-mixed.ttf` has real lowercase. Don't replace either with a download from Google Fonts. `theme.js` points the same three names at it, so write CSS with those names as usual.
 - Theme 3 shows trains on a split-flap board, like London stations in the 1970s and 80s (`flaps.js`, `flaps.css`). Times are one flap per digit, names are in capitals, and only flaps whose value changes move. The font is Roboto Condensed at weight 500 (`roboto-condensed-500.ttf`, licence in `roboto-condensed-OFL.txt`), used only for the board. Letters are `#e6e4d8`, late trains `#ffc53d`, the board `#131313`.
 - On the train page, the station name, clock, next train and an opened train's calling points are flaps too, and the buttons and labels use the same font in upper and lower case. The seconds flap silently. `TTFlaps.head()` updates the header every second from `tick()`, copying the real elements beside the flaps.
+- **Captions** on Plan a trip (`.hint`, and the line under "Set your home") are 15px, normal weight and grey, close under what they explain. In theme 3 they use the light weight, `roboto-condensed-300.ttf` ("Flap Condensed Light").
+- Plan a trip and Get me home use the same colours and font in theme 3. Only journey times and platforms are flaps; forms stay plain text. The route line and map are recoloured by CSS from the colours `trip.js` draws with, so if you change those colours, update `flaps-plan.css`.
 - In theme 3, buses, the other pages, and the brand are the same as theme 2, except that the line at the foot of every page is in Roboto Condensed (end of `ui.css`). Readable text shows the normal rows instead of flaps. The typing effect for new trains is off while the flaps are on. Each falling flap makes a soft tick instead (`flap()` in `station-sounds.js`), which follows the Sound button, volume and quiet hours.
 - Flap text is drawn by CSS from `data-v`, and the row's real text stays in the page for screen readers. Don't put text inside the flaps.
 - In themes 2 and 3 (`html[data-look="mixed"]`), board information (statuses, calling points, operators, the "Next Train" label) is in upper and lower case, using the `-mixed` font files as "Board Mixed" (end of `ui.css`). The station name, destinations, the time to the next train, buttons, headings and other labels stay in capitals.
@@ -101,7 +103,7 @@ The yellow typing flash on new departures stays.
 
 **Buttons** (in `ui.css`)
 
-- **Default:** 44px tall.
+- **Default:** 44px tall. Inputs and selects are the same height, in every theme.
 - **Small:** 30px tall, for popup action rows such as Cancel, Save, Done and More options, and for the board's Next 30 mins and Reset.
 - **Text:** dot-matrix 14px, uppercase, padding `6px 10px`, border radius 8px.
 - **Not selected:** grey border and grey text. **Hover:** green border only. **Selected** (`.active`, `aria-pressed="true"`, `aria-expanded="true"`): green border and green text.
@@ -109,6 +111,10 @@ The yellow typing flash on new departures stays.
 - **Icons:** 22px in header buttons, 20px for chevrons.
 - **Chevrons:** use an SVG chevron, not the `‹` or `›` characters, which sit low in this font.
 - **Left alone on purpose:** suggestion rows (`k-…`, `role=option`), the board's destination rows (`.train-toggle`) and the "Select live location" card.
+
+**Cards**
+
+- In themes 2 and 3, cards (`.panel`, `.journey`, `.guide-card`, the map's `.station-panel` and `.device`) have 16px padding at every width (`ui.css`). Theme 1 keeps its own.
 
 **Departures button**
 

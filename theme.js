@@ -4,7 +4,7 @@
    EXTRA adds fonts under names of their own, for the parts a theme styles differently (see ui.css). */
 (function(){
 'use strict';
-var key='tt-theme',root=document.documentElement,FONTS={'2':'doto-400.ttf','3':'doto-400.ttf'},EXTRA={'2':{'Board Mixed':'doto-400-mixed.ttf'},'3':{'Board Mixed':'doto-400-mixed.ttf','Flap Condensed':'roboto-condensed-500.ttf'}},NAMES=['Trainspot LED','Trainspot LED Tight','LED','Matrix'],faces=null;
+var key='tt-theme',root=document.documentElement,FONTS={'2':'doto-400.ttf','3':'doto-400.ttf'},EXTRA={'2':{'Board Mixed':'doto-400-mixed.ttf'},'3':{'Board Mixed':'doto-400-mixed.ttf','Flap Condensed':'roboto-condensed-500.ttf','Flap Condensed Light':'roboto-condensed-300.ttf'}},NAMES=['Trainspot LED','Trainspot LED Tight','LED','Matrix'],faces=null;
 // Resolve files next to this script, because make-your-own/ is a folder down.
 var base=document.currentScript?document.currentScript.src.replace(/[^\/]*$/,''):'./';
 function valid(v){return v==='2'||v==='3'?v:'1';}

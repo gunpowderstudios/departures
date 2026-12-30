@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
-const THEME=process.env.THEME||'1',ALLOWED={1:['retro-led-tight.ttf'],2:['doto-400.ttf','doto-400-mixed.ttf'],3:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf']}[THEME],FONT=ALLOWED[0];
+const THEME=process.env.THEME||'1',ALLOWED={1:['retro-led-tight.ttf'],2:['doto-400.ttf','doto-400-mixed.ttf'],3:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf','roboto-condensed-300.ttf']}[THEME],FONT=ALLOWED[0];
 const WIDTHS=(process.env.WIDTHS||'360,390,600,700,701,1000,1280').split(',').map(Number);
 const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
 const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];
@@ -101,12 +101,16 @@ server.listen(0,'127.0.0.1',async()=>{
             .filter(e=>e.getClientRects().length&&!e.closest('.overlay'))
             .map(e=>[e.id||e.textContent.trim().slice(0,20),Math.round(e.getBoundingClientRect().height)])
             .filter(([,h])=>h!==44&&h!==30);
+          out.badBoxes=[...document.querySelectorAll('input,select,.top-tabs button')]
+            .filter(e=>e.getClientRects().length&&!/^(checkbox|radio|range)$/.test(e.type))
+            .map(e=>[e.id||e.name||e.tagName,Math.round(e.getBoundingClientRect().height)]).filter(([,h])=>h!==44);
           const h1=document.querySelector('h1:not(#stationName)');if(h1)out.h1=getComputedStyle(h1).fontSize;
           return out;
         },{HEADER});
         if(width>=701&&r.headerRow===false)fail(where,'live board header buttons are not on one row');
         if(r.backBeside===false)fail(where,'Departures button is not beside the title');
         if(r.backH&&r.backH!==44)fail(where,'Departures button is '+r.backH+'px tall, expected 44');
+        r.badBoxes.forEach(([n,h])=>fail(where,'"'+n+'" is '+h+'px tall, expected 44 like the buttons'));
         r.badButtons.forEach(([n,h])=>fail(where,'button "'+n+'" is '+h+'px tall, expected 44 (default) or 30 (small)'));
         if(r.h1&&r.h1!=='30px')fail(where,'page title is '+r.h1+', expected 30px');
         if(page===''){
