@@ -85,8 +85,8 @@ function unlock(preview){
   failed=false;
   function done(){pending=false;if(!running()){fallback();return;}failed=false;status();if(preview&&running()){
    var selected=pref.style==='off'?pref.lastStyle:pref.style;
-   play(selected==='click'?'click':'chime');
-   if(selected==='both')play('click',.85);
+   if(selected==='click'&&flapsOn())flapPreview();else play(selected==='click'?'click':'chime');
+   if(selected==='both'){if(flapsOn())setTimeout(flapPreview,850);else play('click',.85);}
   }}
   if(!running()&&ctx.resume){pending=true;var p=ctx.resume();if(p&&p.then){p.then(done,function(){pending=false;fallback();});}else done();}
   else done();
@@ -149,7 +149,7 @@ setInterval(ambSync,60000);
  document.addEventListener('click',first,true);document.addEventListener('keydown',first,true);
 })();
 function toggle(){
- if(pref.style!=='off')typingEnd();
+ if(pref.style!=='off'){typingEnd();flapStop();}
  if(pref.style!=='off'){pref.lastStyle=pref.style;pref.style='off';try{media.pause();}catch(e){}save();status();return;}
  if(pref.style==='off'){pref.style=pref.lastStyle;save();}
  unlock(true);status();
@@ -220,6 +220,54 @@ function typingEnd(){
  typingActive=false;
  if(typingFile){typingFile=false;++fileAttempt;try{media.loop=false;media.pause();media.currentTime=0;}catch(e){}if(typingBlobUrl){try{(window.URL||window.webkitURL).revokeObjectURL(typingBlobUrl);}catch(e){}typingBlobUrl=null;try{media.setAttribute('src','station-preview.mp3');}catch(e){}}}
 }
+/* Theme 3's split-flap board: one soft tick each time a flap falls (flaps.js calls flap()). Many flaps falling together blend into a flutter,
+   because ticks are at least 24ms apart. Compatible audio can only play a file, so there it loops a short flutter until the flaps stop. */
+var flapBuffers=[],flapLast=0,flapFile='',flapLooping=false,flapTimer=0;
+function flapsOn(){return !!(window.TTFlaps&&window.TTFlaps.active());}
+// A tick is muffled noise that starts fast and dies away within 45ms.
+function flapWave(rate,brightness){
+ var n=Math.floor(rate*.045),out=[],low=0,smooth=1-Math.exp(-2*Math.PI*brightness/rate);
+ for(var i=0;i<n;i++){low+=((Math.random()*2-1)-low)*smooth;out.push(low*Math.min(1,i/(rate*.0015))*Math.pow(1-i/n,3));}
+ var peak=out.reduce(function(m,x){return Math.max(m,Math.abs(x));},.001);
+ return out.map(function(x){return x/peak;});
+}
+function flapLoop(){
+ if(flapFile||!window.Blob||!(window.URL||window.webkitURL))return flapFile;
+ try{
+  var rate=22050,n=Math.floor(rate*1.2),mix=[],view=new DataView(new ArrayBuffer(44+n*2)),i,t;
+  for(i=0;i<n;i++)mix.push(0);
+  for(t=0;t<1.2;t+=.03+Math.random()*.015){var level=.12+Math.random()*.1,start=Math.floor(t*rate);flapWave(rate,1300+Math.random()*900).forEach(function(x,j){mix[(start+j)%n]+=x*level;});}
+  ['RIFF','WAVE','fmt ','data'].forEach(function(s,k){for(var j=0;j<4;j++)view.setUint8([0,8,12,36][k]+j,s.charCodeAt(j));});
+  view.setUint32(4,36+n*2,true);view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);view.setUint32(40,n*2,true);
+  for(i=0;i<n;i++)view.setInt16(44+i*2,Math.max(-1,Math.min(1,mix[i]))*32767,true);
+  flapFile=(window.URL||window.webkitURL).createObjectURL(new window.Blob([view.buffer],{type:'audio/wav'}));
+ }catch(e){}
+ return flapFile;
+}
+function flapStop(){
+ clearTimeout(flapTimer);if(!flapLooping)return;flapLooping=false;
+ if(media.getAttribute('src')!==flapFile)return;
+ ++fileAttempt;try{media.loop=false;media.pause();media.setAttribute('src','station-preview.mp3');}catch(e){}
+}
+function flapTick(){
+ if(useFile()){
+  if(!flapLooping){
+   // A chime may be using the player; let it finish.
+   if(!media.paused||!flapLoop())return;
+   flapLooping=true;filePlay('flap',flapFile);media.loop=true;
+  }
+  clearTimeout(flapTimer);flapTimer=setTimeout(flapStop,220);return;
+ }
+ var now=ctx.currentTime;if(now>=flapLast&&now-flapLast<.024)return;flapLast=now;
+ try{
+  if(!flapBuffers.length||flapBuffers[0].sampleRate!==ctx.sampleRate)flapBuffers=[1200,1500,1800,2200].map(function(b){var w=flapWave(ctx.sampleRate,b),buf=ctx.createBuffer(1,w.length,ctx.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<w.length;i++)d[i]=w[i];return buf;});
+  var src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=flapBuffers[Math.floor(Math.random()*flapBuffers.length)];
+  g.gain.value=pref.volume/100*(.14+Math.random()*.12);src.connect(g);g.connect(ctx.destination);src.start(now);
+ }catch(e){}
+}
+function flap(hour){if(canType(hour))flapTick();}
+// Turning the sound on, or Test sound, gives a second of flapping.
+function flapPreview(){var left=26,iv=setInterval(function(){if(!left--||!running()||pref.volume<=0){clearInterval(iv);return;}flapTick();},38);}
 function snapshot(mode,rows,count){
  var map=Object.create(null),first=null,visible=[];
  rows.forEach(function(d,i){
@@ -263,13 +311,13 @@ function typingAlert(hour){
 }
 window.TrainspotSounds={
  typingAlert:typingAlert,
- reset:function(){baseline=null;typingEnd();},typingStart:typingStart,typingKey:typingKey,typingEnd:typingEnd,
+ reset:function(){baseline=null;typingEnd();},typingStart:typingStart,typingKey:typingKey,typingEnd:typingEnd,flap:flap,
  update:function(mode,rows,opts){
   if(!opts.fresh){baseline=null;return;}
   var next=snapshot(mode,rows,opts.count||6),event=opts.continuous?compare(baseline,next,opts.now):'';
   baseline=next;
   if(!event||document.hidden||pref.style==='off'||!running()||(pref.quiet&&(opts.hour>=21||opts.hour<6)))return;
-  if(event==='advance'){if(!opts.typing&&(pref.style==='click'||pref.style==='both'))play('click');}
+  if(event==='advance'){if(!opts.typing&&!flapsOn()&&(pref.style==='click'||pref.style==='both'))play('click');}
   else if(!opts.typing||pref.style==='click')play(pref.style==='click'?'click':'chime');
   return event;
  }

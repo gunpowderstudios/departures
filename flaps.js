@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 var root=document.documentElement,LATE='!',DIGIT_MS=75,NAME_MS=130,ROW_MS=130,ANIMATED_ROWS=14;
-var slots=[],pending=false,ruler=null;
+var slots=[],pending=false,ruler=null,hour=new Date().getHours();
 function active(){
  var b=document.body;
  return !!b&&root.getAttribute('data-theme')==='3'&&!root.classList.contains('readable-text')&&b.classList.contains('retro')&&!b.classList.contains('bus-mode');
@@ -44,6 +44,7 @@ function drop(f,list,ms,wait){
   paint(f,1,from);paint(f,2,from);paint(f,0,to);paint(f,3,to);
   f.leaf.style.webkitAnimationDuration=f.leaf.style.animationDuration=ms+'ms';
   f.leaf.classList.remove('go');void f.leaf.offsetWidth;f.leaf.classList.add('go');
+  if(window.TrainspotSounds&&window.TrainspotSounds.flap)window.TrainspotSounds.flap(hour);
   setTimeout(function(){if(me!==f.run)return;paint(f,1,to);f.leaf.classList.remove('go');next();},ms+12);
  }
  setTimeout(next,wait);
@@ -108,7 +109,9 @@ function fit(){
  all.forEach(function(f){if(f.leaf.classList.contains('go'))return;for(var i=0;i<4;i++)paint(f,i,f.v);});
 }
 function clear(){slots.forEach(function(row){row.forEach(function(s){if(s)s.flaps.forEach(function(f){f.run++;});});});slots=[];}
-function render(){
+// now: the hour on the board's clock, so the sound knows about quiet hours.
+function render(now){
+ if(typeof now==='number')hour=now;
  if(!active()){
   if(!root.classList.contains('flaps'))return;
   root.classList.remove('flaps');clear();
