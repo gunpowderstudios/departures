@@ -1,6 +1,6 @@
-# Theme 2 font scripts
+# Doto font scripts
 
-These build theme 2's two font files, `doto-400.ttf` (lowercase drawn as capitals) and `doto-400-mixed.ttf` (real lowercase). The website doesn't use this folder.
+These build the dot-matrix font's two files, `doto-400.ttf` (lowercase drawn as capitals) and `doto-400-mixed.ttf` (real lowercase). The website doesn't use this folder.
 
 To change a character:
 

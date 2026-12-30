@@ -220,7 +220,7 @@ function typingEnd(){
  typingActive=false;
  if(typingFile){typingFile=false;++fileAttempt;try{media.loop=false;media.pause();media.currentTime=0;}catch(e){}if(typingBlobUrl){try{(window.URL||window.webkitURL).revokeObjectURL(typingBlobUrl);}catch(e){}typingBlobUrl=null;try{media.setAttribute('src','station-preview.mp3');}catch(e){}}}
 }
-/* Theme 3's split-flap board: one soft tick each time a flap falls (flaps.js calls flap()). Many flaps falling together blend into a flutter,
+/* Train Flip's split-flap board: one soft tick each time a flap falls (flaps.js calls flap()). Many flaps falling together blend into a flutter,
    because ticks are at least 24ms apart. Compatible audio can only play a file, so there it loops a short flutter until the flaps stop. */
 var flapBuffers=[],flapLast=0,flapFile='',flapLooping=false,flapTimer=0;
 function flapsOn(){return !!(window.TTFlaps&&window.TTFlaps.active());}

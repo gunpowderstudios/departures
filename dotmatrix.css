@@ -3,9 +3,9 @@
    - Everything is in the dot-matrix (LED) font: change --dm-font to change it all.
    - Nothing is smaller than --dm-min. Dots turn to mush below about 14px, so small text is for nobody.
    - The font only comes in one weight: never let the browser fake a bold, it smears the dots. */
-@font-face{font-family:"Trainspot LED Tight";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:"Trainspot LED";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:LED;src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}   /* (the older name the About and Trip pages use) */
+@font-face{font-family:"Trainspot LED Tight";src:url("doto-400.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Trainspot LED";src:url("doto-400.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:LED;src:url("doto-400.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}   /* (the older name the About and Trip pages use) */
 
 :root{--dm-font:"Trainspot LED","Courier New",monospace;--dm-min:14px;--dm-body:16px}
 html{font-synthesis:none}

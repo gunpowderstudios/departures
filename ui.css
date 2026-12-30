@@ -1,4 +1,8 @@
-@font-face{font-family:"Trainspot LED";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Trainspot LED";src:url("doto-400.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+/* "Board Mixed" has real lowercase letters. The Flap Condensed pair is for the Train Flip theme. A browser only downloads the fonts a page uses. */
+@font-face{font-family:"Board Mixed";src:url("doto-400-mixed.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Flap Condensed";src:url("roboto-condensed-500.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Flap Condensed Light";src:url("roboto-condensed-300.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 /* One size for headlines across the app.
    Page titles (h1) and popup titles: 30px. Section headings within a page (h2): 22px.
    The live board's station name (#stationName) is part of the display, not a headline, so it keeps its own size.
@@ -50,38 +54,37 @@ html body header .brand .brand-title{font-size:17px!important;line-height:1.06!i
 @media(max-width:700.98px){html body header .brand small,html body header .brand .brand-thanks{display:none!important}}
 @media(min-width:701px){html body header .brand,html body header .brand .brand-title{font-size:19px!important}html body header .brand br{display:none}}
 
-/* Themes 2 and 3 share these rules (theme 3 looks the same as theme 2 for now): theme.js sets data-look="mixed" for both.
-   Normal letter and word spacing: this font is wider, so the extra spacing the default font needs makes it too wide.
+/* Both themes share these rules (theme.js always sets data-theme).
+   Normal letter and word spacing: the font already has room round its letters, so the extra spacing in dotmatrix.css would make it too wide.
    The :not(#…) parts only raise specificity, so this wins over every page's own spacing. */
-html[data-look="mixed"] body,html[data-look="mixed"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6),html[data-look="mixed"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::before,html[data-look="mixed"] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::after{letter-spacing:normal!important;word-spacing:normal!important}
+html[data-theme] body,html[data-theme] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6),html[data-theme] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::before,html[data-theme] body *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6)::after{letter-spacing:normal!important;word-spacing:normal!important}
 
-/* Themes 2 and 3: board information (statuses, calling points, operators, the "Next Train" label) in upper and lower case.
+/* Board information (statuses, calling points, operators, the "Next Train" label) in upper and lower case.
    "Board Mixed" has lowercase letters; the names used everywhere else draw capitals, so the station name, destinations, buttons, headings and labels stay in capitals. */
-html[data-look="mixed"]:not(.readable-text) body #nextLabel,html[data-look="mixed"]:not(.readable-text) body #board .service-row td,html[data-look="mixed"]:not(.readable-text) body #board .service-row td *,html[data-look="mixed"]:not(.readable-text) body #rows .stop-panel,html[data-look="mixed"]:not(.readable-text) body #rows .stop-panel *:not(button),html[data-look="mixed"]:not(.readable-text) body #modeBoard .regional-row,html[data-look="mixed"]:not(.readable-text) body #modeBoard .regional-row *,html[data-look="mixed"]:not(.readable-text) body #modeBoard .near-row,html[data-look="mixed"]:not(.readable-text) body #modeBoard .near-row *{font-family:"Board Mixed","Trainspot LED","Courier New",monospace!important;text-transform:none!important}
-html[data-look="mixed"]:not(.readable-text) body #board .service-row .destination-name:not(#x1),html[data-look="mixed"]:not(.readable-text) body #board .service-row .destination-name:not(#x1) *,html[data-look="mixed"]:not(.readable-text) body #modeBoard .destination-name:not(#x1),html[data-look="mixed"]:not(.readable-text) body #modeBoard .regional-row>span:nth-child(2):not(#x1),html[data-look="mixed"]:not(.readable-text) body #modeBoard .near-row>span:nth-child(2):not(#x1){font-family:"Trainspot LED","Courier New",monospace!important}
+html[data-theme]:not(.readable-text) body #nextLabel,html[data-theme]:not(.readable-text) body #board .service-row td,html[data-theme]:not(.readable-text) body #board .service-row td *,html[data-theme]:not(.readable-text) body #rows .stop-panel,html[data-theme]:not(.readable-text) body #rows .stop-panel *:not(button),html[data-theme]:not(.readable-text) body #modeBoard .regional-row,html[data-theme]:not(.readable-text) body #modeBoard .regional-row *,html[data-theme]:not(.readable-text) body #modeBoard .near-row,html[data-theme]:not(.readable-text) body #modeBoard .near-row *{font-family:"Board Mixed","Trainspot LED","Courier New",monospace!important;text-transform:none!important}
+html[data-theme]:not(.readable-text) body #board .service-row .destination-name:not(#x1),html[data-theme]:not(.readable-text) body #board .service-row .destination-name:not(#x1) *,html[data-theme]:not(.readable-text) body #modeBoard .destination-name:not(#x1),html[data-theme]:not(.readable-text) body #modeBoard .regional-row>span:nth-child(2):not(#x1),html[data-theme]:not(.readable-text) body #modeBoard .near-row>span:nth-child(2):not(#x1){font-family:"Trainspot LED","Courier New",monospace!important}
 /* "On time" reads "On Time", and "Next train" reads "Next Train". Status is trains only: bus times are "3 min". */
-html[data-look="mixed"]:not(.readable-text) body #nextLabel:not(#x1){text-transform:capitalize!important}
-html[data-look="mixed"]:not(.readable-text) body:not(.bus-mode) #board .service-row td:last-child{text-transform:capitalize!important}
-/* Themes 2 and 3 on phones: bus destinations a little smaller, because the font is wider and long names such as Wallington lost their last letter. */
-@media(max-width:700.98px){html[data-look="mixed"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:18px!important}}
-@media(max-width:389.98px){html[data-look="mixed"]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:16px!important}}
+html[data-theme]:not(.readable-text) body #nextLabel:not(#x1){text-transform:capitalize!important}
+html[data-theme]:not(.readable-text) body:not(.bus-mode) #board .service-row td:last-child{text-transform:capitalize!important}
+/* Phones: bus destinations a little smaller, because the font is wide and long names such as Wallington lost their last letter. */
+@media(max-width:700.98px){html[data-theme]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:18px!important}}
+@media(max-width:389.98px){html[data-theme]:not(.readable-text) body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name:not(#x1){font-size:16px!important}}
 
-/* Themes 2 and 3: every card has the same padding at every width. */
-html[data-look="mixed"] body .panel:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .journey:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .guide-card:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .station-panel:not(#x1):not(#x2):not(#x3),html[data-look="mixed"] body .device:not(#x1):not(#x2):not(#x3){padding:16px}
+/* Every card has the same padding at every width. */
+html[data-theme] body .panel:not(#x1):not(#x2):not(#x3),html[data-theme] body .journey:not(#x1):not(#x2):not(#x3),html[data-theme] body .guide-card:not(#x1):not(#x2):not(#x3),html[data-theme] body .station-panel:not(#x1):not(#x2):not(#x3),html[data-theme] body .device:not(#x1):not(#x2):not(#x3){padding:16px}
 /* Name of the current theme, small, at the top right of the header on every page. It sits in the empty strip above the header (16px at its narrowest), so it moves nothing. */
 html body header{position:relative}
-html body header::after{content:"Theme 1";position:absolute;top:-15px;right:0;font:400 12px/14px var(--dm-font,"Trainspot LED","Courier New",monospace);color:#b9d9b6;text-transform:none;white-space:nowrap;pointer-events:none}
-html[data-theme="2"] body header::after{content:"Theme 2 (Doto)"}
-html[data-theme="3"] body header::after{content:"Theme 3";color:#b5b3a8}
+html body header::after{content:"Dot Matrix";position:absolute;top:-15px;right:0;font:400 12px/14px var(--dm-font,"Trainspot LED","Courier New",monospace);color:#b9d9b6;text-transform:none;white-space:nowrap;pointer-events:none}
+html[data-theme="flip"] body header::after{content:"Train Flip";color:#b5b3a8}
 
-/* The clock's fixed-width digit cells (dotmatrix.css) are sized for the default font. Doto's digits are .63em wide with a narrower 1, so themes 2 and 3 use .63em. */
-html[data-look="mixed"]:not(.readable-text) body .clock i.dg{width:.63em}
+/* The clock's fixed-width digit cells (dotmatrix.css) are a little too wide for this font, whose digits are .63em wide with a narrower 1. */
+html[data-theme]:not(.readable-text) body .clock i.dg{width:.63em}
 
-/* Theme 3: the line at the foot of every page (Make your own, About, copyright and version) uses the split-flap board's font. */
-html[data-theme="3"]:not(.readable-text) body .about-link:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body .about-link *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer p:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer a:not(.button):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer .footer-links:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer .version:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important}
-/* "Free & open source · No ads · No tracking" on the live board. Themes 1 and 2 show it on phones, above that line; theme 3 shows it at every width, below it (.slogan-below). */
+/* Train Flip: the line at the foot of every page (Make your own, About, copyright and version) uses the split-flap board's font. */
+html[data-theme="flip"]:not(.readable-text) body .about-link:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"]:not(.readable-text) body .about-link *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"]:not(.readable-text) body footer p:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"]:not(.readable-text) body footer a:not(.button):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"]:not(.readable-text) body footer .footer-links:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"]:not(.readable-text) body footer .version:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important}
+/* "Free & open source · No ads · No tracking" on the live board. Dot Matrix shows it on phones, above that line; Train Flip shows it at every width, below it (.slogan-below). */
 html body .foot-slogan.slogan-below{display:none}
-html[data-theme="3"] body .foot-slogan:not(.slogan-below){display:none}
-html[data-theme="3"]:not(.display-mode) body .foot-slogan.slogan-below{display:block;text-align:center;margin:0 8px 70px;color:#6f8a6a;font-size:16px;text-shadow:none}
-html[data-theme="3"]:not(.display-mode) body .about-link{margin-bottom:6px}
-html[data-theme="3"]:not(.readable-text) body .foot-slogan:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important}
+html[data-theme="flip"] body .foot-slogan:not(.slogan-below){display:none}
+html[data-theme="flip"]:not(.display-mode) body .foot-slogan.slogan-below{display:block;text-align:center;margin:0 8px 70px;color:#6f8a6a;font-size:16px;text-shadow:none}
+html[data-theme="flip"]:not(.display-mode) body .about-link{margin-bottom:6px}
+html[data-theme="flip"]:not(.readable-text) body .foot-slogan:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important}

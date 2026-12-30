@@ -1,4 +1,4 @@
-/* Theme 3's split-flap train board, like the boards at London stations in the 1970s and 80s.
+/* Train Flip's split-flap train board, like the boards at London stations in the 1970s and 80s.
    index.html builds the train page as usual, then calls TTFlaps.render(), which puts flaps over the text in each cell and in an opened train's calling points.
    TTFlaps.head() does the same for the station name, clock and next train; the clock's tick calls it every second.
    The real text stays in the page for screen readers and is only hidden from view, so everything that reads or taps a row still works.
@@ -10,7 +10,7 @@ var slots=[],pending=false,ruler=null,hour=new Date().getHours(),names=[],panel=
 var HEADS=[['stationName','name'],['clock','time'],['seconds','secs'],['nextTime','word'],['nextDest','name']];
 function active(){
  var b=document.body;
- return !!b&&root.getAttribute('data-theme')==='3'&&!root.classList.contains('readable-text')&&(b.classList.contains('trip-page')||b.classList.contains('retro')&&!b.classList.contains('bus-mode'));
+ return !!b&&root.getAttribute('data-theme')==='flip'&&!root.classList.contains('readable-text')&&(b.classList.contains('trip-page')||b.classList.contains('retro')&&!b.classList.contains('bus-mode'));
 }
 function still(){return document.hidden||!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function el(cls,parent){var e=document.createElement('span');e.className=cls;if(parent)parent.appendChild(e);return e;}

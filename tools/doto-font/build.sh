@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds theme 2's fonts, doto-400.ttf and doto-400-mixed.ttf. See README.md.
+# Rebuilds the dot-matrix fonts, doto-400.ttf and doto-400-mixed.ttf. See README.md.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)

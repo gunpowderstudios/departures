@@ -76,8 +76,8 @@ function drawBeside(n,onOpen,label,selected){
   make('circle',{cx:n.x,cy:n.y,r:r*.5,fill:n.s.mapped?'#7fb66b':'#a0ff72','class':'core'},a);
   make('circle',{cx:n.x,cy:n.y,r:17,fill:'transparent','class':'hit'},a);
 }
-// Theme 3's font is much narrower than the dot-matrix ones, so its labels are placed by their own width and kept further off the dots.
-function flapFont(){var h=doc.documentElement;return !!(h&&h.getAttribute&&h.getAttribute('data-theme')==='3'&&!/readable-text/.test(h.className));}
+// Train Flip's font is much narrower than the dot-matrix ones, so its labels are placed by their own width and kept further off the dots.
+function flapFont(){var h=doc.documentElement;return !!(h&&h.getAttribute&&h.getAttribute('data-theme')==='flip'&&!/readable-text/.test(h.className));}
 function drawHubs(proj){
  var nodes=hubs(false).map(function(s){var p=proj.project(s.lon,s.lat);return {s:s,x:p[0],y:p[1],side:p[0]<380?'left':'right'};}),by={};nodes.forEach(function(n){by[n.s.code]=n;});
  (region==='uk'?data.corridors:[]).forEach(function(c){var p=c.map(function(code){return by[code];}).filter(Boolean);if(p.length>1)make('polyline',{points:p.map(function(n){return n.x.toFixed(1)+','+n.y.toFixed(1);}).join(' '),fill:'none',stroke:'#5bbb3e','stroke-width':3,'stroke-dasharray':'0.1 7','stroke-linecap':'round','stroke-linejoin':'round'});});

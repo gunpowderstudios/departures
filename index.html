@@ -293,8 +293,8 @@ html.display-mode #soundBtn{display:none!important}
  html.display-mode .hero{padding:6px 0 8px}
 }
 /* Original 5 × 7 LED glyphs, visibly low resolution. */
-@font-face{font-family:"Trainspot LED Tight";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:"Trainspot LED";src:url("retro-led-tight.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Trainspot LED Tight";src:url("doto-400.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Trainspot LED";src:url("doto-400.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 body.retro{--bg:#030905;--panel:#08160c;--ink:#80ff48;--muted:#b9d9b6;--line:#203b23;--ok:#80ff48;--bad:#ff866d;--white:#a3ff72}
 body.retro h1,body.retro .clock,body.retro #nextTime,body.retro #nextDest,body.retro #board .service-row td{font-family:"Trainspot LED","Courier New",monospace;font-weight:400;letter-spacing:.035em;text-shadow:0 0 5px rgba(100,255,70,.25);font-synthesis:none}
 body.retro #board .service-row td .train-toggle{font-weight:400;font-family:inherit;letter-spacing:inherit}
@@ -751,7 +751,7 @@ button,select,input,label,.trip-link,.quick,.top-tabs button,#liveBtn{font-famil
 @media(min-width:651px) and (max-width:1180px){html:not(.display-mode) header .brand-thanks .sep,html:not(.display-mode) header .brand-thanks .free{display:none!important}.top-tabs{margin-left:12px!important;gap:4px!important}#liveBtn{margin:0 4px 0 6px!important;padding:7px 12px!important}html:not(.display-mode) header .brand{flex:0 0 auto}}
 html:not(.display-mode) .mobile-thanks,html:not(.display-mode) .mobile-thanks *{font-family:"Trainspot LED","Courier New",monospace!important;font-weight:400!important;letter-spacing:.02em}
 @media(min-width:651px) and (max-width:1000px){html:not(.display-mode) header .brand{flex:0 0 auto;min-width:0}html:not(.display-mode) header .brand-title{display:block!important;font-size:18px!important;white-space:nowrap!important}html:not(.display-mode) header .brand-thanks{display:none!important}html:not(.display-mode) .mobile-thanks{font-size:var(--dm-min)}html:not(.display-mode) header{grid-template-columns:auto minmax(0,1fr) 44px 44px 44px!important}html:not(.display-mode) header .top-tabs{margin-left:10px!important}}
-</style><link rel="stylesheet" href="dotmatrix.css?v=16.0.21"><style>
+</style><link rel="stylesheet" href="dotmatrix.css?v=16.0.22"><style>
 /* Keep the primary transport buttons together. Let whole control groups wrap. */
 @media (min-width:851px){
  html:not(.display-mode) body main #displayTopDock header{
@@ -819,7 +819,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 #modeBoard .no-stops>div[role=row]{grid-template-columns:17% 63% 20%}
 #modeBoard .no-stops>div[role=row]>span:last-child{display:block;grid-column:3;grid-row:1;text-align:right;color:inherit;font:inherit}
 @media(max-width:720px){#modeBoard .no-stops>div[role=row]{grid-template-columns:20% 51% 29%}}
-</style><style>.stop-times .regional-row span:nth-child(3):before{content:""}@media(max-width:720px){.stop-times .regional-row span:nth-child(3):before{content:"Scheduled "}}</style><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><script src="theme.js?v=1.3.4"></script><style>
+</style><style>.stop-times .regional-row span:nth-child(3):before{content:""}@media(max-width:720px){.stop-times .regional-row span:nth-child(3):before{content:"Scheduled "}}</style><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><script src="theme.js?v=1.3.5"></script><style>
 /* Compact departure board on landscape tablets, independent of device model. */
 @media (min-width:721px) and (max-width:1200px) and (orientation:landscape){
  html body #board[data-layout="bus"] #widths col:nth-child(1){width:10%!important}
@@ -1064,7 +1064,7 @@ html body .stop-panel>.stop-title:not(#x1){font-size:inherit;color:#b9d9b6}
 html body:not(.bus-mode) .train-toggle[aria-expanded="true"] .destination-name:not(#x1){white-space:normal!important;overflow:visible}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
-<link rel="stylesheet" href="ui.css?v=1.0.26"><link rel="stylesheet" href="flaps.css?v=1.1.6">
+<link rel="stylesheet" href="ui.css?v=1.0.27"><link rel="stylesheet" href="flaps.css?v=1.1.7">
 </head>
 <body>
 <main>
@@ -1101,7 +1101,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div data-nosnippet id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
 <label for="destination">Only trains calling at (optional)</label><div class="station-autocomplete"><input id="destination" maxlength="80" placeholder="Start typing a destination…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationOptions"><div id="destinationOptions" class="station-options" role="listbox" aria-label="Destination suggestions"></div></div>
-<label for="theme">Theme</label><select id="theme"><option value="1" selected>Theme 1 (default)</option><option value="2">Theme 2 (Doto)</option><option value="3">Theme 3</option></select>
+<label for="theme">Theme</label><select id="theme"><option value="dots" selected>Dot Matrix</option><option value="flip">Train Flip</option></select>
 <label class="check"><input id="readableText" type="checkbox">Clear text mode (easier to read)</label>
 <label for="count">Departures shown</label><select id="count"><option value="4">4 departures</option><option value="6">6 departures</option><option value="8" selected>8 departures</option><option value="10">10 departures</option></select>
 <label class="check"><input id="calling" type="checkbox">Show scrolling calling points (trains and buses)</label><label class="check"><input id="dim" type="checkbox" checked>Dim display between 21:00 and 06:00</label>
@@ -1142,8 +1142,8 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <script src="transport-engine.js?v=16.0.37"></script>
 <script src="global-board.js?v=16.0.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
-<script src="station-sounds.js?v=1.8.12"></script>
-<script src="flaps.js?v=1.1.2"></script>
+<script src="station-sounds.js?v=1.8.13"></script>
+<script src="flaps.js?v=1.1.3"></script>
 <script src="disruptions.js?v=1.0.1"></script>
 <script>
 (function(){
@@ -1763,7 +1763,7 @@ function reset(){
  var context=[tramMode(),config.busRoute,config.busStops[config.busRoute],(config.busStopIds[config.busRoute]||[]).join(',')].join('|');
  if(context!==busContext){if(busContext&&busFilter!==config.busRoute)busFilter='';busContext=context;}makeQuick();
  stopRetroTyping();if(window.TrainspotSounds)window.TrainspotSounds.reset();expandedTrain='';arrivalFilter=null;cancel();rows=[];page=0;lastUpdate=0;goodFeed=false;retryUntil=0;backoff=30;stationName=(config.railFavourites.filter(function(x){return x.code===(network==='gb'?config.station.toUpperCase():config.station);})[0]||{}).name||stations[config.station.toUpperCase()]||config.station;destinationName=config.destination;busName=config.busStops[config.busRoute]||defaultStops[config.busRoute]|| (config.busRoute?'Route '+config.busRoute:'London buses');activeStops=[];bothDirections=false;header();warning('');put('updated','');notice('Connecting to live '+(mode==='train'?'railway data':tramMode()?'tram data':'bus data')+'…');paging();tick();load(true);}
-function showSettings(){if(network!=='gb')$('settingsTitle').nextElementSibling.textContent='Use Location to change stations.';$('station').value=stationLabel(config.station);$('destination').value=stationLabel(config.destination);$('theme').value=window.TTTheme?window.TTTheme.get():'1';$('count').value=String(config.count);$('readableText').checked=!!(window.TTReadable&&window.TTReadable.get());$('calling').checked=config.calling;$('dim').checked=config.dim;put('formError','');$('overlay').className='overlay open';$(network==='gb'?'station':'theme').focus();}
+function showSettings(){if(network!=='gb')$('settingsTitle').nextElementSibling.textContent='Use Location to change stations.';$('station').value=stationLabel(config.station);$('destination').value=stationLabel(config.destination);$('theme').value=window.TTTheme?window.TTTheme.get():'dots';$('count').value=String(config.count);$('readableText').checked=!!(window.TTReadable&&window.TTReadable.get());$('calling').checked=config.calling;$('dim').checked=config.dim;put('formError','');$('overlay').className='overlay open';$(network==='gb'?'station':'theme').focus();}
 function closeSettings(){hideSuggestions('station');hideSuggestions('destination');$('overlay').className='overlay';$(document.documentElement.classList.contains('display-mode')?'displayMenuBtn':'settingsBtn').focus();}
 $('menuSettings').onclick=showSettings;$('cancelBtn').onclick=closeSettings;$('refreshBtn').onclick=function(){if(foreign&&lastGeo&&lastGeo.mapCode){findMapStops(lastGeo,true);return;}if(Date.now()-lastAttempt>=30000)load(true);};$('prevPage').onclick=function(){if(page>0){page--;render();}};$('nextPage').onclick=function(){if((page+1)*pageSize()<rows.length){page++;render();}};
 $('trainTab').onclick=function(){if(mode!=='train'){mode='train';reset();}};$('busTab').onclick=function(){if(tramMode()){var r=config.busRoutes.filter(function(x){return x!=='tram';})[0];if(!r){showLocation(false);return;}config.busRoute=r;busFilter='';save();reset();return;}if(mode!=='bus'){if(config.busRoute==='tram')config.busRoute=busRoutesHere()[0]||'';busFilter='';mode='bus';reset();}};

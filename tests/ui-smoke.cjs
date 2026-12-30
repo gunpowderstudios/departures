@@ -1,7 +1,7 @@
 // Browser smoke test for the pages and their shared UI rules (see CLAUDE.md).
 // Run with: node tests/ui-smoke.cjs
 // Needs Playwright and Chrome (not a repo dependency): npm i -g playwright, or set PLAYWRIGHT_PATH to a playwright folder.
-// THEME=2 or THEME=3 checks another theme (default 1). WIDTHS=360,390 checks only those widths, so runs can be split up.
+// THEME=flip checks the Train Flip theme (default: dots, Dot Matrix). WIDTHS=360,390 checks only those widths, so runs can be split up.
 // It serves the repo itself on a free port, so no other server is needed.
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
@@ -27,7 +27,8 @@ const server=http.createServer((req,res)=>{
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
-const THEME=process.env.THEME||'1',ALLOWED={1:['retro-led-tight.ttf'],2:['doto-400.ttf','doto-400-mixed.ttf'],3:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf','roboto-condensed-300.ttf']}[THEME],FONT=ALLOWED[0];
+const THEME=process.env.THEME||'dots',ALLOWED={dots:['doto-400.ttf','doto-400-mixed.ttf'],flip:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf','roboto-condensed-300.ttf']}[THEME],FONT=ALLOWED&&ALLOWED[0];
+if(!ALLOWED){console.error('Unknown THEME "'+THEME+'". Use dots or flip.');process.exit(2);}
 const WIDTHS=(process.env.WIDTHS||'360,390,600,700,701,1000,1280').split(',').map(Number);
 const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
 const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];
@@ -87,7 +88,7 @@ server.listen(0,'127.0.0.1',async()=>{
         // Live data can fail offline; only report script errors that are not network related.
         errors.filter(m=>!/fetch|network|Failed to load|NetworkError/i.test(m)).forEach(m=>fail(where,'script error: '+m));
         if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))fail(where,'scrolls sideways');
-        for(const f of fonts)if(ALLOWED.indexOf(f)<0)fail(where,'loads font '+f+' (only '+ALLOWED.join(', ')+' should be used in theme '+THEME+')');
+        for(const f of fonts)if(ALLOWED.indexOf(f)<0)fail(where,'loads font '+f+' (only '+ALLOWED.join(', ')+' should be used in the '+THEME+' theme)');
         if(!fonts.has(FONT))fail(where,'does not load '+FONT);
         const r=await p.evaluate(({HEADER})=>{
           const out={};
@@ -128,5 +129,5 @@ server.listen(0,'127.0.0.1',async()=>{
     }
   }finally{await browser.close();server.close();}
   if(failures.length){console.error(failures.length+' UI check(s) failed:\n- '+failures.join('\n- '));process.exit(1);}
-  console.log('UI smoke checks passed: '+PAGES.length+' pages at '+WIDTHS.length+' widths in theme '+THEME+', no script errors, no sideways scroll, one dot-matrix font, desktop header on one row, phone top controls aligned, phone menu opens and closes, button sizes, title size.');
+  console.log('UI smoke checks passed: '+PAGES.length+' pages at '+WIDTHS.length+' widths in the '+THEME+' theme, no script errors, no sideways scroll, one dot-matrix font, desktop header on one row, phone top controls aligned, phone menu opens and closes, button sizes, title size.');
 });
