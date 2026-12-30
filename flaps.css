@@ -49,6 +49,12 @@ html.flaps body #rows .train-toggle:not(#x1):not(#x2){display:block!important;wi
 html.flaps body #rows .destination-line:not(#x1):not(#x2){display:block!important;position:relative;width:100%}
 html.flaps body #rows .destination-line:not(#x1):not(#x2)::after{position:absolute;right:11px;top:50%;margin:-3px 0 0;z-index:5;color:#b5b3a8}
 
+/* Platform numbers are short, so that column is half its usual width and the destination gets the rest. */
+html.flaps #board[data-layout="rail"] #widths col:nth-child(2){width:44%!important}
+html.flaps #board[data-layout="rail"] #widths col:nth-child(3){width:7%!important}
+html.flaps body #board[data-layout="rail"] thead th:nth-child(3):not(#x1):not(#x2){padding-left:0!important;padding-right:0!important;text-align:center!important}
+@media(max-width:1100px){html.flaps #board[data-layout="rail"] #col3 .full-platform{display:none!important}html.flaps #board[data-layout="rail"] #col3 .short-platform{display:inline!important}}
+
 /* Headings and small print in the flaps' font, as on the real boards. */
 html.flaps body #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board thead th *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .arr-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .planned:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important;color:#b5b3a8}
 html.flaps body #board thead th:nth-child(5):not(#x1):not(#x2){text-align:center!important}
@@ -90,6 +96,8 @@ html.flaps .flapbox-secs .flap::after,html.flaps .flapbox-mini .flap::after{top:
 html.flaps .flapbox-secs .flap::before{display:none}
 html.flaps .flapbox-secs .flap-text{font-size:calc(var(--flap-h,24px)*.72)}
 html.flaps .flapbox-mini .flap::before{height:6px;top:calc(50% - 3px)}
+/* The list lines up with the flaps above it (3px is the space round each flap), with a gap before the next train. */
+html.flaps body #board #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:8px 3px 22px!important;border:0!important;background:none!important;box-shadow:none!important}
 /* The stop you asked for stands out by being brighter. */
 html.flaps body #rows .stop-line:not(.target) .flapbox-name .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#c9c7bc}
 html.flaps body #rows .stop-line.target .flapbox-name .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#fff}
@@ -113,6 +121,7 @@ html.flaps body #rows .stop-line.target .flapbox-name .flap-text:not(#x1):not(#x
  html.flaps body #board thead th:not(#x1):not(#x2){display:block!important;width:auto!important;padding:0!important;border:0!important;text-align:left!important}
  html.flaps body #board thead th:nth-child(3):not(#x1):not(#x2){text-align:center!important}
  html.flaps body #board thead th:nth-child(n+4):not(#x1):not(#x2){display:none!important}
+ html.flaps body #board #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:4px 8px 20px!important}
  html.flaps #rows td:nth-child(n+4) .flapbox{display:none}
  html.flaps body #board #rows .service-row td:nth-child(n+4):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board #rows .service-row td:nth-child(n+4) .flap-said:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board #rows .service-row td:nth-child(4):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;font-size:16px!important}
  html.flaps #rows td:nth-child(n+4) .flap-said{position:static!important;width:auto!important;height:auto!important;clip:auto}
