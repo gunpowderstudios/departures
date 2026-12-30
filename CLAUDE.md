@@ -32,7 +32,7 @@ Live departure boards and a journey planner in a 1980s dot-matrix style. Live at
 
 ## Releasing: version and cache busting
 
-Every release bumps the version, currently `v1.15.x`, in four places:
+Every release bumps the version, currently `v16.x`, in four places:
 
 1. `index.html`: menu info, `… · v1.15.33</div>`.
 2. `index.html`: `<span class="version-stamp" …>v1.15.33</span>`.
@@ -47,7 +47,7 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 
 ## Tests
 
-- **Plain Node scripts:** `node tests/transport.cjs`, `node tests/rail-map.cjs` and `node tests/map-gestures.cjs`. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
+- **Plain Node scripts:** `node tests/transport.cjs`, `node tests/bus-calling.cjs`, `node tests/rail-map.cjs`, `node tests/map-gestures.cjs`, `node tests/reliability.cjs`, `node tests/worker.cjs`, `node tests/journey-map.cjs` and `node tests/saved-trips.cjs`. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
 - **Browser smoke test:** `node tests/ui-smoke.cjs`. It covers every page at 7 widths and checks:
   - no script errors and no sideways scroll;
   - only the theme's own font is loaded (`retro-led-tight.ttf`, or the `doto-400` pair in themes 2 and 3);
@@ -58,7 +58,9 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 
   It checks theme 1; run `THEME=2 node tests/ui-smoke.cjs` for theme 2, and the same with 3. `WIDTHS=360,390` limits the widths, so runs can go side by side.
 
-  It needs Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
+  The additional `node tests/planner-browser.cjs` checks the journey planner in a browser. The additional `node tests/board-recovery.cjs` checks kiosk offline/online recovery and preservation of last-known boards. These browser tests need Node 20 or later, Playwright and Chrome, which aren't repo dependencies. Install Playwright with `npm i -g playwright`; the test finds a global install, or point `PLAYWRIGHT_PATH` at a playwright folder. The repo's `.tool-versions` asks asdf for Node 24.
+
+- **Live production check:** `python3 tests/live-health.py`. This probes the real public endpoints without any credentials or private locations; it is deliberately separate from the mocked push/PR checks. Valid empty boards and the known unavailable regional prediction capability do not count as an outage. `python3 tests/health-validation.py` tests the checker without network access. A 403 from a restricted environment needs independent verification before calling it a service outage.
 
 ## Design rules
 

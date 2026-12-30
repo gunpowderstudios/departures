@@ -162,9 +162,11 @@ html body #thermosBtn .thermos-label,html body #displayThermosBtn .thermos-label
  html:not(.display-mode) body header.has-menu.icons-open #menuToggle .mt-close{display:block}
  html:not(.display-mode) body header.has-menu.icons-open #menuToggle .mt-open{display:none}
  html:not(.display-mode) body header.has-menu #locationBtn#locationBtn#locationBtn{position:absolute!important;top:0!important;right:50px!important;left:auto!important;order:0!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;z-index:5;margin:0!important;display:flex!important;align-items:center;justify-content:center}
- html:not(.display-mode) body header.has-menu .brand{flex:1 1 100%!important;width:100%;max-width:none;box-sizing:border-box;padding-right:100px}
+ html:not(.display-mode) body header.has-menu .brand{flex:1 1 100%!important;width:100%;max-width:none;box-sizing:border-box;padding-right:200px}
+ html:not(.display-mode) body header.has-menu #searchBtn#searchBtn#searchBtn{position:absolute!important;top:0!important;right:150px!important;left:auto!important;order:0!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;margin:0!important;z-index:5;display:flex!important;align-items:center;justify-content:center}
+ html:not(.display-mode) body header.has-menu #tripBtn#tripBtn#tripBtn{position:absolute!important;top:0!important;right:100px!important;left:auto!important;order:0!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;margin:0!important;z-index:5;display:flex!important;align-items:center;justify-content:center}
  html:not(.display-mode) body header.has-menu .brand .brand-thanks{display:none!important}
- html:not(.display-mode) body header.has-menu:not(.icons-open) #homeBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #tripBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #thermosBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #mapBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #searchBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #liveBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #headerSound,html:not(.display-mode) body header.has-menu:not(.icons-open) #shareBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #settingsBtn{display:none!important}
+ html:not(.display-mode) body header.has-menu:not(.icons-open) #homeBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #thermosBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #mapBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #liveBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #headerSound,html:not(.display-mode) body header.has-menu:not(.icons-open) #shareBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #settingsBtn{display:none!important}
  html body.bus-mode #rows .service-row td.bus-destination{font-size:22px!important;line-height:1.15!important}
  html body.bus-mode #rows .service-row td.bus-destination .train-toggle .destination-name{white-space:normal!important;overflow:hidden;text-overflow:clip;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;font-size:inherit!important}
 }
@@ -201,3 +203,14 @@ html:not(.readable-text) #disruptionNote{text-transform:uppercase}
 
 /* Trial: the bus board in the same yellow as the typing flash (#ffe34c). */
 body.retro.bus-mode{--ink:#ffe34c;--ok:#ffe34c;--white:#ffe34c}
+@media(max-width:380.98px){html:not(.display-mode) body header.has-menu .train-icon{width:26px!important;height:26px!important;margin-right:5px!important}html:not(.display-mode) body header.has-menu .brand .brand-title{letter-spacing:0!important}html:not(.display-mode) body header.has-menu .brand{padding-right:198px}}
+@media(max-width:340.98px){html:not(.display-mode) body header.has-menu .train-icon{display:none!important}}
+html:not(.display-mode) #trainQuick .q-dist,#nearbyRail button{white-space:nowrap}
+html:not(.display-mode) #trainQuick .q-dist{opacity:.8}
+@media(max-width:700.98px){html:not(.display-mode) #trainQuick{flex-wrap:wrap!important;overflow:visible!important}}
+@media(max-width:700.98px){html:not(.display-mode) #trainQuick button{flex:1 1 30%;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}}
+@media(min-width:701px){html:not(.display-mode) #trainQuick{flex-wrap:wrap!important;overflow:visible!important}html:not(.display-mode) #trainQuick button.q-map{margin-left:auto}}
+@media(max-width:700.98px){html:not(.display-mode) #trainQuick button.q-map{flex:1 1 100%}}
+.where-suggest .wt{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(150,160,150,.4);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.where-suggest .wt .wi{display:inline-flex}
+.where-suggest .wt.major{border-color:#80ff48;color:#80ff48}
