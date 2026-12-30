@@ -1,0 +1,79 @@
+/* Theme 3's split-flap train board. flaps.js adds html.flaps and the flaps themselves; without it, nothing here applies to the rows.
+   The repeated :not(#x…) parts only raise specificity, to win over the board's layered rules. */
+@font-face{font-family:"Flap Condensed";src:url("roboto-condensed-500.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+
+/* Colours of the train page: black board, off-white letters. Buses set their own colours in the same way (dotmatrix.css). */
+html[data-theme="3"] body.retro:not(.bus-mode){--ink:#e6e4d8;--ok:#e6e4d8;--white:#e6e4d8;--muted:#b5b3a8;--bad:#ffc53d;--panel:#131313;--bg:#0b0b0b;--line:#2e2e2c}
+/* The same colours for the parts that have their own green: glows, lines, the opened row and the small buttons. */
+html[data-theme="3"] body.retro:not(.bus-mode) #stationName:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextTime:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextDest:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .next-label:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .clock:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .clock *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-shadow:0 0 6px rgba(230,228,216,.2)!important}
+html[data-theme="3"] body.retro:not(.bus-mode) #board *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-shadow:none!important}
+html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-title:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-title *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#b5b3a8!important}
+html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"] body.retro:not(.bus-mode) #rows .stop-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:rgba(181,179,168,.25)}
+html[data-theme="3"] body.retro:not(.bus-mode) .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"].display-mode body.retro:not(.bus-mode) button.active:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:#131313!important}
+
+.flapbox{display:none}
+html.flaps .flap-said,html.flaps #rows .flap-noted{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0);white-space:nowrap!important}
+html.flaps .flapbox{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;height:var(--flap-h,40px)}
+html.flaps .flap{position:relative;display:block;-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;height:var(--flap-h,40px);-webkit-perspective:500px;perspective:500px}
+html.flaps .flapbox-time{max-width:calc(var(--flap-h,40px)*2.75)}
+html.flaps .flapbox-time .flap+.flap{margin-left:2px}
+html.flaps .flap-half{position:absolute;display:block;left:0;right:0;height:50%;overflow:hidden}
+html.flaps .flap-up{top:0;border-radius:4px 4px 0 0;background:#333;background:linear-gradient(#373737,#303030)}
+html.flaps .flap-dn{bottom:0;border-radius:0 0 4px 4px;background:#2c2c2c;background:linear-gradient(#2a2a2a,#2f2f2f)}
+html.flaps .flap-text{position:absolute;display:block;left:0;right:0;height:var(--flap-h,40px);font-size:calc(var(--flap-h,40px)*.64)}
+html.flaps .flap-up .flap-text{top:0}
+html.flaps .flap-dn .flap-text{bottom:0}
+html.flaps .flap-status .flap-text,html.flaps td:nth-child(4) .flapbox-word .flap-text{font-size:calc(var(--flap-h,40px)*.48)}
+html.flaps .flapbox-blank .flap-colon{visibility:hidden}
+html.flaps body .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before,html.flaps body .flap-colon:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{content:attr(data-v);display:block;font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;font-style:normal;font-variant-numeric:tabular-nums;line-height:var(--flap-h,40px)!important;letter-spacing:.025em!important;text-align:center;text-transform:none!important;text-shadow:none!important;white-space:pre;color:#e6e4d8}
+html.flaps body .flap-left .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{text-align:left;padding-left:calc(var(--flap-h,40px)*.22)}
+html.flaps body .flap-late:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#ffc53d}
+html.flaps .flap-colon{display:block;-webkit-flex:none;flex:none;width:calc(var(--flap-h,40px)*.2);font-size:calc(var(--flap-h,40px)*.64)}
+
+/* The falling leaf. Only there while it falls, so a resting board costs nothing to draw. */
+html.flaps .flap-leaf{position:absolute;display:none;left:0;right:0;top:0;height:50%;z-index:2;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+html.flaps .flap-leaf.go{display:block;-webkit-animation:flap-fall 110ms ease-in both;animation:flap-fall 110ms ease-in both}
+html.flaps .flap-leaf .flap-half{height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+html.flaps .flap-leaf .flap-dn{top:0;bottom:auto;-webkit-transform:rotateX(180deg);transform:rotateX(180deg)}
+@-webkit-keyframes flap-fall{from{-webkit-transform:rotateX(0)}to{-webkit-transform:rotateX(-180deg)}}
+@keyframes flap-fall{from{transform:rotateX(0)}to{transform:rotateX(-180deg)}}
+/* The gap between the halves (fainter behind small letters), and the hinge notches at each side. */
+html.flaps .flap::after{content:"";position:absolute;left:0;right:0;top:calc(50% - .75px);height:1.5px;background:#0b0b0b;box-shadow:0 1px 0 rgba(255,255,255,.07);z-index:3}
+html.flaps .flap-status::after,html.flaps td:nth-child(4) .flapbox-word .flap::after,html.flaps .flap-small::after{top:50%;height:1px;background:rgba(11,11,11,.5);box-shadow:none}
+html.flaps .flap::before{content:"";position:absolute;left:0;right:0;top:calc(50% - 5px);height:10px;z-index:4;background:linear-gradient(#131313,#131313) left/3px 100% no-repeat,linear-gradient(#131313,#131313) right/3px 100% no-repeat}
+
+/* Rows: the flaps are the row, so no lines and only a small gap. */
+html.flaps body #board #rows .service-row:not(#x1):not(#x2){border:0!important}
+html.flaps body #board #rows .service-row td:not(#x1):not(#x2){padding:3px 3px!important;border:0!important;background:none!important;vertical-align:top!important}
+html.flaps body #rows .train-toggle:not(#x1):not(#x2){display:block!important;width:100%;min-height:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+html.flaps body #rows .destination-line:not(#x1):not(#x2){display:block!important;position:relative;width:100%}
+html.flaps body #rows .destination-line:not(#x1):not(#x2)::after{position:absolute;right:11px;top:50%;margin:-3px 0 0;z-index:5;color:#b5b3a8}
+
+/* Headings and small print in the flaps' font, as on the real boards. */
+html.flaps body #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board thead th *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .arr-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .planned:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important;color:#b5b3a8}
+html.flaps body #board thead th:nth-child(5):not(#x1):not(#x2){text-align:center!important}
+html.flaps body #board #rows .service-row td:not(#x1):not(#x2)::before{display:none!important}
+
+/* Phones: time, destination and platform are flaps; arrival and status are plain text on the second line.
+   600px is where the board's own phone rows start (index.html). */
+@media(max-width:600px){
+ html.flaps #board{--flap-h:40px!important}
+ html.flaps body #board #rows .service-row:not(#x1):not(#x2){grid-template-columns:100px minmax(0,1fr) 36px!important;gap:4px!important;padding:5px 8px 7px!important;border:0!important;align-items:start!important}
+ html.flaps body #board #rows .service-row td:not(#x1):not(#x2){padding:0!important}
+ html.flaps body #board #rows .service-row td:nth-child(2):not(#x1):not(#x2){grid-column:2!important}
+ html.flaps body #board #rows .service-row td:nth-child(3):not(#x1):not(#x2){grid-column:3!important;grid-row:1!important}
+ html.flaps body #board #rows .service-row td:nth-child(4):not(#x1):not(#x2):not(#x3)::before{display:inline!important}
+ html.flaps #rows .flap-has-note .flap-said:not(#x1):not(#x2){display:none!important}
+ html.flaps #rows .flap-noted:not(#x1):not(#x2){position:static!important;display:inline!important;width:auto!important;height:auto!important;margin:0!important;clip:auto}
+ html.flaps body #board #rows .service-row td:nth-child(4):not(#x1):not(#x2){grid-column:1 / 3!important;grid-row:2!important}
+ html.flaps body #board #rows .service-row td:nth-child(5):not(#x1):not(#x2){grid-column:2 / 4!important;grid-row:2!important;justify-self:end}
+ /* The desktop headings are hidden on phones; show the three that sit over flaps. */
+ html.flaps body #board thead:not(#x1):not(#x2){position:static!important;display:block!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important}
+ html.flaps body #board thead tr:not(#x1):not(#x2){display:grid!important;grid-template-columns:100px minmax(0,1fr) 36px;grid-gap:4px;padding:6px 8px 0}
+ html.flaps body #board thead th:not(#x1):not(#x2){display:block!important;width:auto!important;padding:0!important;border:0!important;text-align:left!important}
+ html.flaps body #board thead th:nth-child(3):not(#x1):not(#x2){text-align:center!important}
+ html.flaps body #board thead th:nth-child(n+4):not(#x1):not(#x2){display:none!important}
+ html.flaps #rows td:nth-child(n+4) .flapbox{display:none}
+ html.flaps body #board #rows .service-row td:nth-child(n+4):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board #rows .service-row td:nth-child(n+4) .flap-said:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board #rows .service-row td:nth-child(4):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;font-size:16px!important}
+ html.flaps #rows td:nth-child(n+4) .flap-said{position:static!important;width:auto!important;height:auto!important;clip:auto}
+}

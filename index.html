@@ -1064,7 +1064,7 @@ html body .stop-panel>.stop-title:not(#x1){font-size:inherit;color:#b9d9b6}
 html body:not(.bus-mode) .train-toggle[aria-expanded="true"] .destination-name:not(#x1){white-space:normal!important;overflow:visible}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
-<link rel="stylesheet" href="ui.css?v=1.0.20">
+<link rel="stylesheet" href="ui.css?v=1.0.20"><link rel="stylesheet" href="flaps.css?v=1.0.0">
 </head>
 <body>
 <main>
@@ -1142,6 +1142,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <script src="global-board.js?v=16.0.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.11"></script>
+<script src="flaps.js?v=1.0.0"></script>
 <script src="disruptions.js?v=1.0.1"></script>
 <script>
 (function(){
@@ -1191,7 +1192,7 @@ function ukParts(d){try{return clockFormatter('clock',{timeZone:networks[network
 function isoTime(s){return typeof s==='string'&&s.length>=16?s.slice(11,16):'—';}
 function ukTime(ms){return ukParts(new Date(ms)).slice(0,2).join(':');}
 function countdown(ms){return ms<60000?'Due':Math.ceil(ms/60000)+' min';}
-function theme(){document.body.className=config.theme==='amber'?'':config.theme;document.body.classList.toggle('bus-mode',mode==='bus');tick();scheduleDestinationFit();}
+function theme(){document.body.className=config.theme==='amber'?'':config.theme;document.body.classList.toggle('bus-mode',mode==='bus');if(window.TTFlaps)window.TTFlaps.render();tick();scheduleDestinationFit();}
 function warning(s){put('warning',s);$('warning').style.display=s?'block':'none';}
 function connection(s,kind){put('connection',s);$('dot').className='dot '+(kind||'');}
 function cell(tr,s,cls){var td=document.createElement('td');td.textContent=s;if(cls)td.className=cls;tr.appendChild(td);return td;}
@@ -1450,7 +1451,7 @@ function trainDetails(d,tr,dt){
 var retroTimer=null,retroQueue=[],retroSerial=0;
 function retroKey(d){var t=d.departs||{},train=d.train||{};return t.scheduled?[train.uid||train.headcode||'',t.scheduled,(d.destination||{}).name||''].join('|'):'';}
 function newRetroRows(next,feed){
- var result=Object.create(null);if((window.TTReadable&&window.TTReadable.get())||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||config.theme!=='retro'||mode!=='train'||page!==0||!feed||!hasFresh()||document.hidden)return result;
+ var result=Object.create(null);if((window.TTFlaps&&window.TTFlaps.active())||(window.TTReadable&&window.TTReadable.get())||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||config.theme!=='retro'||mode!=='train'||page!==0||!feed||!hasFresh()||document.hidden)return result;
  var seen=Object.create(null);rows.slice(0,pageSize()).forEach(function(d){var key=retroKey(d);if(key)seen[key]=true;});
  next.slice(0,pageSize()).forEach(function(d){var key=retroKey(d);if(key&&!seen[key])result[key]=true;});return result;
 }
@@ -1546,7 +1547,7 @@ else if(d.global){
  cell(tr,ge.type==='cancelled'?'Cancelled':ge.type==='forecast'?(hasFresh()?(d.departs.delay_minutes===0?'On time':d.estimatedTime):'Last known'):'Scheduled',ge.type==='cancelled'||d.departs.delay_minutes>0?'bad':ge.type==='forecast'&&hasFresh()?'ok':'bus-scheduled');
 }
 else{var t=d.departs||{},e=t.estimate||{},plat=d.platform||{},dest=d.destination||{};cell(tr,isoTime(t.scheduled));var dt=cell(tr,dest.name||'Unknown');var calls=(d.calling_points||[]).filter(function(c){return !c.time||!c.time.estimate||c.time.estimate.type!=='cancelled';}).map(function(c){return c.station&&c.station.name;}).filter(Boolean);if(config.calling&&calls.length)callingTicker(dt,calls);else if(d.service_class==='bus')sub(dt,'Rail replacement bus','operator replacement');else if(d.train&&d.train.operator&&d.train.operator.name)sub(dt,d.train.operator.name,'operator');var pt=cell(tr,plat.type==='known'?plat.number:'—');if(plat.type==='known'&&plat.source==='timetable')sub(pt,'Plan','planned');var status='No live info',cls='muted';if(e.type==='cancelled'){status='Cancelled';cls='bad';}else if(e.type==='delayed_no_estimate'){status='Delayed';cls='bad';}else if(e.type==='forecast'){if(!hasFresh()){status='Last known';cls='muted';}else if(t.delay_minutes===0){status='On time';cls='ok';}else{status=isoTime(e.at);cls=t.delay_minutes>0?'bad':'ok';}}var details=network==='ch'?stopDisclosure(tr,dt,'ch|'+retroKey(d)+'|'+d.train.operator.name,calls):trainDetails(d,tr,dt);if(network==='ch'&&e.type==='no_information')status='Scheduled';cell(tr,status,cls);}
-tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);if(retroNew&&mode==='train'&&retroNew[retroKey(d)])prepareRetro(tr,d.global?gt:dt);});tick();sizeCallingTickers();scheduleDestinationFit();runRetroTyping(retroDelay);busFix();restoreBoardFocus(focusKey);}
+tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);if(retroNew&&mode==='train'&&retroNew[retroKey(d)])prepareRetro(tr,d.global?gt:dt);});tick();sizeCallingTickers();scheduleDestinationFit();runRetroTyping(retroDelay);busFix();if(window.TTFlaps)window.TTFlaps.render();restoreBoardFocus(focusKey);}
 /* Offline memory: the last good departures are kept on this device, so a fresh open with no signal still shows something useful. */
 var CACHE_KEY='tt-offline-v1',CACHE_MAX=12,CACHE_AGE=12*3600000;
 function cacheable(url){return /^https:\/\/api\.traini\.ac\/v1\/departures\//.test(url)||/^https:\/\/api\.tfl\.gov\.uk\/StopPoint\/[^?]+\/Arrivals/.test(url);}
