@@ -172,7 +172,14 @@ function measure(rows){
  if(rows.length)size=parseFloat(window.getComputedStyle(rows[0].cells[0]).fontSize)||size;
  root.classList.add('flaps');
  var h=Math.round(Math.max(28,Math.min(least-6,size*1.75)));
- document.getElementById('board').style.setProperty('--flap-h',h+'px');
+ var board=document.getElementById('board');board.style.setProperty('--flap-h',h+'px');
+ columns(board,h);
+}
+// The time columns are wider than their flaps (13% and 14% of 96%), which left big gaps after Departs and Arrives. Halve those gaps; Destination takes the space.
+function columns(board,h){
+ var arr=document.getElementById('arrHead'),w=board.offsetWidth,five=!!arr&&arr.style.display!=='none';
+ board.classList.toggle('flap-cols',five);if(!five)return;
+ [['--dep-col',13],['--arr-col',14]].forEach(function(c){var col=w*c[1]/96,time=Math.min(h*2.75,col-6);board.style.setProperty(c[0],Math.round(time+Math.max(6,(col-time)/2))+'px');});
 }
 // Read every width first, then write, so the page is laid out once.
 function pen(){if(!ruler){var c=document.createElement('canvas');ruler=c.getContext&&c.getContext('2d');}}

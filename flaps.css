@@ -47,17 +47,24 @@ html.flaps body #board #rows .service-row:not(#x1):not(#x2){border:0!important}
 html.flaps body #board #rows .service-row td:not(#x1):not(#x2){padding:3px 3px!important;border:0!important;background:none!important;vertical-align:top!important}
 html.flaps body #rows .train-toggle:not(#x1):not(#x2){display:block!important;width:100%;min-height:0!important;padding:0!important;margin:0!important;border-radius:0!important}
 html.flaps body #rows .destination-line:not(#x1):not(#x2){display:block!important;position:relative;width:100%}
-html.flaps body #rows .destination-line:not(#x1):not(#x2)::after{position:absolute;right:11px;top:50%;margin:-3px 0 0;z-index:5;color:#b5b3a8}
+html.flaps body #rows .destination-line:not(#x1):not(#x2)::after{position:absolute;right:11px;top:50%;margin:-5px 0 0;z-index:5;color:#b5b3a8}
+html.flaps body #rows .train-toggle[aria-expanded="true"] .destination-line:not(#x1):not(#x2)::after{margin-top:-4px}
 
 /* Platform numbers are short, so that column is half its usual width and the destination gets the rest. */
 html.flaps #board[data-layout="rail"] #widths col:nth-child(2){width:44%!important}
 html.flaps #board[data-layout="rail"] #widths col:nth-child(3){width:7%!important}
-html.flaps body #board[data-layout="rail"] thead th:nth-child(3):not(#x1):not(#x2){padding-left:0!important;padding-right:0!important;text-align:center!important}
+/* The gaps after Departs and Arrives: widths from columns() in flaps.js. */
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(1){width:var(--dep-col)!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(2){width:auto!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(3){width:7.3%!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(4){width:var(--arr-col)!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(5){width:18.75%!important}
+/* Every heading starts at the left edge of its flap (cells have 3px padding; the letters have about 1px of their own). */
+html.flaps body #board[data-layout="rail"] thead th:not(#x1):not(#x2){padding-left:2px!important;padding-right:0!important;text-align:left!important}
 @media(max-width:1100px){html.flaps #board[data-layout="rail"] #col3 .full-platform{display:none!important}html.flaps #board[data-layout="rail"] #col3 .short-platform{display:inline!important}}
 
 /* Headings and small print in the flaps' font, as on the real boards. */
 html.flaps body #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board thead th *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .arr-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .planned:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important;color:#b5b3a8}
-html.flaps body #board thead th:nth-child(5):not(#x1):not(#x2){text-align:center!important}
 html.flaps body #board #rows .service-row td:not(#x1):not(#x2)::before{display:none!important}
 
 /* The rest of the train page's text, in the flaps' font: transport and station buttons, labels, the date and notes. */
@@ -119,8 +126,7 @@ html.flaps body #rows .stop-line.target .flapbox-name .flap-text:not(#x1):not(#x
  /* The desktop headings are hidden on phones; show the three that sit over flaps. */
  html.flaps body #board thead:not(#x1):not(#x2){position:static!important;display:block!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important}
  html.flaps body #board thead tr:not(#x1):not(#x2){display:grid!important;grid-template-columns:100px minmax(0,1fr) 36px;grid-gap:4px;padding:6px 8px 0}
- html.flaps body #board thead th:not(#x1):not(#x2){display:block!important;width:auto!important;padding:0!important;border:0!important;text-align:left!important}
- html.flaps body #board thead th:nth-child(3):not(#x1):not(#x2){text-align:center!important}
+ html.flaps body #board[data-layout="rail"] thead th:not(#x1):not(#x2){display:block!important;width:auto!important;padding:0!important;border:0!important;text-align:left!important}
  html.flaps body #board thead th:nth-child(n+4):not(#x1):not(#x2){display:none!important}
  html.flaps body #board #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:4px 8px 20px!important}
  html.flaps #rows td:nth-child(n+4) .flapbox{display:none}
