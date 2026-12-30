@@ -1,6 +1,6 @@
 /* Theme 3's split-flap train board. flaps.js adds html.flaps and the flaps themselves; without it, nothing here applies to the rows.
    The repeated :not(#x…) parts only raise specificity, to win over the board's layered rules. */
-@font-face{font-family:"Flap Condensed";src:url("roboto-condensed-500.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+/* The "Flap Condensed" font is set up in theme.js, because every page uses it. */
 
 /* Colours of the train page: black board, off-white letters. Buses set their own colours in the same way (dotmatrix.css). */
 html[data-theme="3"] body.retro:not(.bus-mode){--ink:#e6e4d8;--ok:#e6e4d8;--white:#e6e4d8;--muted:#b5b3a8;--bad:#ffc53d;--panel:#131313;--bg:#0b0b0b;--line:#2e2e2c}

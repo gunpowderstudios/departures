@@ -65,3 +65,12 @@ html[data-theme="3"] body header::after{content:"Theme 3"}
 
 /* The clock's fixed-width digit cells (dotmatrix.css) are sized for the default font. Doto's digits are .63em wide with a narrower 1, so themes 2 and 3 use .63em. */
 html[data-look="mixed"]:not(.readable-text) body .clock i.dg{width:.63em}
+
+/* Theme 3: the line at the foot of every page (Make your own, About, copyright and version) uses the split-flap board's font. */
+html[data-theme="3"]:not(.readable-text) body .about-link:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body .about-link *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer p:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer a:not(.button):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer .footer-links:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="3"]:not(.readable-text) body footer .version:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important}
+/* "Free & open source · No ads · No tracking" on the live board. Themes 1 and 2 show it on phones, above that line; theme 3 shows it at every width, below it (.slogan-below). */
+html body .foot-slogan.slogan-below{display:none}
+html[data-theme="3"] body .foot-slogan:not(.slogan-below){display:none}
+html[data-theme="3"]:not(.display-mode) body .foot-slogan.slogan-below{display:block;text-align:center;margin:0 8px 70px;color:#6f8a6a;font-size:16px;text-shadow:none}
+html[data-theme="3"]:not(.display-mode) body .about-link{margin-bottom:6px}
+html[data-theme="3"]:not(.readable-text) body .foot-slogan:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important}

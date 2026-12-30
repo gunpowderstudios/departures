@@ -819,7 +819,7 @@ body.retro #modeBoard .regional-head,body.retro #board thead th{font-size:16px;f
 #modeBoard .no-stops>div[role=row]{grid-template-columns:17% 63% 20%}
 #modeBoard .no-stops>div[role=row]>span:last-child{display:block;grid-column:3;grid-row:1;text-align:right;color:inherit;font:inherit}
 @media(max-width:720px){#modeBoard .no-stops>div[role=row]{grid-template-columns:20% 51% 29%}}
-</style><style>.stop-times .regional-row span:nth-child(3):before{content:""}@media(max-width:720px){.stop-times .regional-row span:nth-child(3):before{content:"Scheduled "}}</style><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><script src="theme.js?v=1.3.2"></script><style>
+</style><style>.stop-times .regional-row span:nth-child(3):before{content:""}@media(max-width:720px){.stop-times .regional-row span:nth-child(3):before{content:"Scheduled "}}</style><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><script src="theme.js?v=1.3.3"></script><style>
 /* Compact departure board on landscape tablets, independent of device model. */
 @media (min-width:721px) and (max-width:1200px) and (orientation:landscape){
  html body #board[data-layout="bus"] #widths col:nth-child(1){width:10%!important}
@@ -1064,7 +1064,7 @@ html body .stop-panel>.stop-title:not(#x1){font-size:inherit;color:#b9d9b6}
 html body:not(.bus-mode) .train-toggle[aria-expanded="true"] .destination-name:not(#x1){white-space:normal!important;overflow:visible}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
-<link rel="stylesheet" href="ui.css?v=1.0.20"><link rel="stylesheet" href="flaps.css?v=1.1.2">
+<link rel="stylesheet" href="ui.css?v=1.0.22"><link rel="stylesheet" href="flaps.css?v=1.1.3">
 </head>
 <body>
 <main>
@@ -1096,6 +1096,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div hidden data-nosnippet id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
 <p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span data-nosnippet class="version-stamp" aria-label="App version">v16.0.37</span></p>
+<p class="foot-slogan slogan-below">Free &amp; open source · No ads · No tracking</p>
 </main>
 <div data-nosnippet id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
