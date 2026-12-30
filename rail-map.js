@@ -20,7 +20,7 @@ function projectCountry(c,hubs){
 function arrangeLabels(nodes,min,max,gap){nodes.sort(function(a,b){return a.y-b.y;});nodes.forEach(function(n,i){n.labelY=Math.max(n.y,i?nodes[i-1].labelY+gap:min);});for(var i=nodes.length-1;i>=0;i--)nodes[i].labelY=Math.min(nodes[i].labelY,i===nodes.length-1?max:nodes[i+1].labelY-gap);}
 function placeLabels(nodes,o){
  // Put each name beside its dot; try nearby spots first, then a short leader line. Big stations place first.
- o=o||{};var fs=o.fs||19,cw=fs*.72,W=o.W||760,H=o.H||VH,k=fs/13,placed=[],rects=[];
+ o=o||{};var fs=o.fs||19,cw=fs*(o.cw||.72),W=o.W||760,H=o.H||VH,k=fs/13,placed=[],rects=[];
  function over(a,b,m){m=m||0;return !(a[2]+m<=b[0]||b[2]+m<=a[0]||a[3]+m<=b[1]||b[3]+m<=a[1]);}
  var order=nodes.slice().sort(function(a,b){return (b.major?1:0)-(a.major?1:0)||a.y-b.y;});
  order.forEach(function(n){
@@ -31,7 +31,7 @@ function placeLabels(nodes,o){
    var a=c[i][0],dx=c[i][1],dy=c[i][2],tx=n.x+dx,x0=a==='start'?tx:a==='end'?tx-w:tx-w/2,ty=n.y+dy,R=[x0,ty-fs+2,x0+w,ty+4],pen=0;
    if(R[0]<4||R[2]>W-4||R[1]<4||R[3]>H-4)pen+=50;
    for(var j=0;j<rects.length;j++)if(over(R,rects[j],2))pen+=10;
-   for(var m=0;m<nodes.length;m++){var d=nodes[m];if(d!==n&&over(R,[d.x-9,d.y-9,d.x+9,d.y+9],0))pen+=6;}
+   for(var m=0;m<nodes.length;m++){var d=nodes[m];if(d!==n&&over(R,[d.x-9,d.y-9,d.x+9,d.y+9],0))pen+=o.dot||6;}
    if(!best||pen<best.pen)best={pen:pen,anchor:a,tx:tx,ty:ty,R:R};
    if(!pen)break;
   }
@@ -76,10 +76,12 @@ function drawBeside(n,onOpen,label,selected){
   make('circle',{cx:n.x,cy:n.y,r:r*.5,fill:n.s.mapped?'#7fb66b':'#a0ff72','class':'core'},a);
   make('circle',{cx:n.x,cy:n.y,r:17,fill:'transparent','class':'hit'},a);
 }
+// Theme 3's font is much narrower than the dot-matrix ones, so its labels are placed by their own width and kept further off the dots.
+function flapFont(){var h=doc.documentElement;return !!(h&&h.getAttribute&&h.getAttribute('data-theme')==='3'&&!/readable-text/.test(h.className));}
 function drawHubs(proj){
  var nodes=hubs(false).map(function(s){var p=proj.project(s.lon,s.lat);return {s:s,x:p[0],y:p[1],side:p[0]<380?'left':'right'};}),by={};nodes.forEach(function(n){by[n.s.code]=n;});
  (region==='uk'?data.corridors:[]).forEach(function(c){var p=c.map(function(code){return by[code];}).filter(Boolean);if(p.length>1)make('polyline',{points:p.map(function(n){return n.x.toFixed(1)+','+n.y.toFixed(1);}).join(' '),fill:'none',stroke:'#5bbb3e','stroke-width':3,'stroke-dasharray':'0.1 7','stroke-linecap':'round','stroke-linejoin':'round'});});
- if(region==='uk'){var big={EDB:1,GLC:1,NCL:1,LDS:1,MAN:1,BHM:1,BRI:1,CDF:1,EUS:1,LIV:1,SHF:1};nodes.forEach(function(n){n.fs=19;n.major=!!big[n.s.code];});placeLabels(nodes,{fs:19});
+ if(region==='uk'){var big={EDB:1,GLC:1,NCL:1,LDS:1,MAN:1,BHM:1,BRI:1,CDF:1,EUS:1,LIV:1,SHF:1};nodes.forEach(function(n){n.fs=flapFont()?17.5:19;n.major=!!big[n.s.code];});placeLabels(nodes,flapFont()?{fs:17.5,cw:.52,dot:12}:{fs:19});
   nodes.forEach(function(n){var cl=data.clusters&&data.clusters[n.s.code];drawBeside(n,cl?function(){openCluster(n.s.code,n);}:null,cl?'Show '+cl.label+' stations':null,n.s.code==='EUS');});return;}
  ['left','right'].forEach(function(side){var group=nodes.filter(function(n){return n.side===side;});arrangeLabels(group,22,715,23);group.forEach(function(n){
   var cl=data.clusters&&data.clusters[n.s.code];
@@ -110,7 +112,7 @@ function drawClusterLand(cl,code){
 }
 function drawCluster(code){
  var cl=data.clusters[code],nodes=clusterNodes(cl);drawClusterLand(cl,code);nodes.forEach(function(n){n.side=n.x<380?'left':'right';});
- nodes.forEach(function(n){n.fs=20;n.major=false;});placeLabels(nodes,{fs:20});nodes.forEach(function(n){drawBeside(n,null);});
+ nodes.forEach(function(n){n.fs=20;n.major=false;});placeLabels(nodes,flapFont()?{fs:20,cw:.52,dot:12}:{fs:20});nodes.forEach(function(n){drawBeside(n,null);});
  return cl;
 }
 function openCluster(code,n){

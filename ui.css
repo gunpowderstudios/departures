@@ -70,7 +70,7 @@ html[data-look="mixed"] body .panel:not(#x1):not(#x2):not(#x3),html[data-look="m
 html body header{position:relative}
 html body header::after{content:"Theme 1";position:absolute;top:-15px;right:0;font:400 12px/14px var(--dm-font,"Trainspot LED","Courier New",monospace);color:#b9d9b6;text-transform:none;white-space:nowrap;pointer-events:none}
 html[data-theme="2"] body header::after{content:"Theme 2 (Doto)"}
-html[data-theme="3"] body header::after{content:"Theme 3"}
+html[data-theme="3"] body header::after{content:"Theme 3";color:#b5b3a8}
 
 /* The clock's fixed-width digit cells (dotmatrix.css) are sized for the default font. Doto's digits are .63em wide with a narrower 1, so themes 2 and 3 use .63em. */
 html[data-look="mixed"]:not(.readable-text) body .clock i.dg{width:.63em}
