@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
-const THEME=process.env.THEME||'dots',ALLOWED={dots:['doto-400.ttf','doto-400-mixed.ttf'],flip:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf','roboto-condensed-300.ttf','jost-460.ttf']}[THEME],FONT={dots:'doto-400.ttf',flip:'roboto-condensed-500.ttf'}[THEME];
+const THEME=process.env.THEME||'dots',ALLOWED={dots:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf'],flip:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf','roboto-condensed-300.ttf','jost-460.ttf']}[THEME],FONT={dots:'doto-400.ttf',flip:'roboto-condensed-500.ttf'}[THEME];
 if(!ALLOWED){console.error('Unknown THEME "'+THEME+'". Use dots or flip.');process.exit(2);}
 const WIDTHS=(process.env.WIDTHS||'360,390,600,700,701,1000,1280').split(',').map(Number);
 const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
@@ -129,5 +129,5 @@ server.listen(0,'127.0.0.1',async()=>{
     }
   }finally{await browser.close();server.close();}
   if(failures.length){console.error(failures.length+' UI check(s) failed:\n- '+failures.join('\n- '));process.exit(1);}
-  console.log('UI smoke checks passed: '+PAGES.length+' pages at '+WIDTHS.length+' widths in the '+THEME+' theme, no script errors, no sideways scroll, one dot-matrix font, desktop header on one row, phone top controls aligned, phone menu opens and closes, button sizes, title size.');
+  console.log('UI smoke checks passed: '+PAGES.length+' pages at '+WIDTHS.length+' widths in the '+THEME+' theme, no script errors, no sideways scroll, only the fonts the theme uses, desktop header on one row, phone top controls aligned, phone menu opens and closes, button sizes, title size.');
 });

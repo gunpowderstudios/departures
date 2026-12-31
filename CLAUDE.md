@@ -54,7 +54,7 @@ Commit messages look like `v1.15.33: short summary`, then a plain-English bullet
 - **Plain Node scripts:** `node tests/transport.cjs`, `node tests/bus-calling.cjs`, `node tests/rail-map.cjs`, `node tests/map-gestures.cjs`, `node tests/reliability.cjs`, `node tests/worker.cjs`, `node tests/journey-map.cjs`, `node tests/saved-trips.cjs`, `node tests/disruptions.cjs` and `node tests/offline-files.cjs`. The last one fails if a page asks for a CSS or JS file under a different `?v=` number from the one in `sw.js`, which would break the page offline. They need Node 18 or later. GitHub Actions runs them on every push, along with `node --check` on the main scripts.
 - **Browser smoke test:** `node tests/ui-smoke.cjs`. It covers every page at 7 widths and checks:
   - no script errors and no sideways scroll;
-  - only the theme's own fonts are loaded (the `doto-400` pair, plus `roboto-condensed-500.ttf`, `-300.ttf` and `jost-460.ttf` in Train Flip);
+  - only the theme's own fonts are loaded (the `doto-400` pair and `roboto-condensed-500.ttf`, plus `roboto-condensed-300.ttf` and `jost-460.ttf` in Train Flip);
   - the live board header stays on one row;
   - the Departures button sits beside the title;
   - buttons are 44px or 30px tall, and inputs, selects and the transport tabs are 44px;
@@ -89,6 +89,7 @@ The yellow typing flash on new departures stays.
 **Font**
 
 - There's one dot-matrix font, our own version of Doto 400 (`doto-400.ttf`, licence in `doto-OFL.txt`), used under the names "Trainspot LED", "LED" and "Matrix". The first dot-matrix font, `retro-led-tight.ttf`, was removed with the original theme. Don't add another font file, except for a theme. It keeps Doto's 7-dot capitals, but the dots are round and larger, letters take only the width they need, the space is half width, and several characters are redrawn (including 0, 1, 5, 6, 9, A, B, D, V, &, a 6-dot-wide M and W, the colon and some lowercase letters). Digits are equal width except the narrower 1, so the clock uses fixed-width cells (end of `ui.css`). In `doto-400.ttf` lowercase letters draw as capitals; `doto-400-mixed.ttf` has real lowercase. Don't replace either with a download from Google Fonts.
+- In Dot Matrix, the dots are for the boards, page and popup titles, map station names and the masthead. Buttons, labels, column headings, forms and reading text are in Roboto Condensed (`roboto-condensed-500.ttf`), in upper and lower case, without the glow, so the boards stand out (end of `ui.css`). New text is Roboto Condensed unless you add it to the list there.
 - Train Flip shows trains on a split-flap board, like London stations in the 1970s and 80s (`flaps.js`, `flaps.css`). Times are one flap per digit, names are in capitals, and only flaps whose value changes move. The font is Roboto Condensed at weight 500 (`roboto-condensed-500.ttf`, licence in `roboto-condensed-OFL.txt`), used only for the board. Letters are `#e5e2d5`, late trains `#ffc53d`, the board `#131313`. Elizabeth line and Overground trains have the line's name in small letters, `#a48fe0` (lighter than its official `#6950a1`, which is too dark here) and `#ee7c0e`, at the right of the destination, or beside the arrival time on phones (`lineName()`). Their destinations stay off-white.
 - On the train page, the station name, clock, next train and an opened train's calling points are flaps too, and the buttons and labels use the same font in upper and lower case. The seconds flap silently. `TTFlaps.head()` updates the header every second from `tick()`, copying the real elements beside the flaps.
 - On the train board every column heading lines up with the left edge of its flap. `columns()` in `flaps.js` sets the widths of Departs and Arrives from the flap size, which keeps the gaps after them small; Destination takes the space left over.
@@ -104,7 +105,7 @@ The yellow typing flash on new departures stays.
 - The brand's name and icon take the colour of the transport being shown, in both themes (`--ink`). Other pages use the theme's main colour. The icon is an inline SVG drawn with `currentColor`, repeated in each page's header, so change all six together. In Train Flip it's replaced by another icon (`.mode-icon` in each page's header, chosen at the end of `ui.css`): the transport's on the live board (Metro uses the Tube's), and the page's own elsewhere. Plan, Get me home and the map use the icon from their button, About an \"i\", and Make your own and the LED page a departure board.
 - In Train Flip, the masthead (brand, strapline and theme name) is in Roboto Condensed on every page, whatever transport is showing (end of `ui.css`). The line at the foot of every page is in Roboto Condensed (end of `ui.css`). That line is the labels' off-white, `#b5b3a8`, on every page. Readable text shows the normal rows instead of flaps, blinds or signs. The typing effect for new trains is off while the flaps are on. Each falling flap makes a soft tick instead (`flap()` in `station-sounds.js`), which follows the Sound button, volume and quiet hours.
 - Flap text is drawn by CSS from `data-v`, and the row's real text stays in the page for screen readers. Don't put text inside the flaps.
-- Board information (statuses, calling points, operators, the "Next Train" label) is in upper and lower case, using the `-mixed` font files as "Board Mixed" (end of `ui.css`). The station name, destinations, the time to the next train, buttons, headings and other labels stay in capitals.
+- Board information (statuses, calling points, operators, the "Next Train" label) is in upper and lower case, using the `-mixed` font files as "Board Mixed" (end of `ui.css`). The station name, destinations, the time to the next train, headings stay in capitals.
 - It has one weight. Always use `font-weight:400` and `font-synthesis:none`, because a faked bold smears the dots.
 - Letter spacing: `.05em` for headlines and `.08em` for other dot-matrix text in `dotmatrix.css`, but both themes override it with normal spacing (end of `ui.css`), because the font already has room round its letters.
 
@@ -118,7 +119,7 @@ The yellow typing flash on new departures stays.
 
 - **Default:** 44px tall. Inputs and selects are the same height, in every theme.
 - **Small:** 30px tall, for popup action rows such as Cancel, Save, Done and More options, and for the board's Next 30 mins and Reset.
-- **Text:** dot-matrix 14px, uppercase, padding `6px 10px`, border radius 8px.
+- **Text:** Roboto Condensed 16px, upper and lower case, padding `6px 10px`, border radius 8px.
 - **Not selected:** grey border and grey text. **Hover:** green border only. **Selected** (`.active`, `aria-pressed="true"`, `aria-expanded="true"`): green border and green text.
 - **Main action** (`.primary`): strong green outline and green text, turning solid green only while pressed. Don't use solid green with dark text.
 - **Focus ring:** only for the keyboard (`:focus-visible`), never after a click or tap.
