@@ -99,3 +99,32 @@ html body #board .flap-cancelled:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):no
 html body.trip-page .cancel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),
 html body .overlay .th-bad:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),
 html body .overlay .th-cancelled:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){color:#ff5a4f!important}
+
+/* Dot Matrix: the Tube, DLR and River boards. The destination and the details below it line up with the "Towards" heading, close together, with 8px above and below each row.
+   The whole row can be tapped, so the destination's button need not be tall. */
+html[data-theme="dots"] body #modeBoard .regional-list.predictions .regional-row:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){padding-top:8px;padding-bottom:8px}
+html[data-theme="dots"] body #modeBoard .regional-list.predictions .train-toggle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){min-height:0}
+html[data-theme="dots"] body #modeBoard .regional-list.predictions .train-toggle span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){padding-left:0;padding-right:0}
+html[data-theme="dots"] body #modeBoard .regional-list.predictions small:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){margin:0}
+/* Phones: room for the longer line names, which ran into the details. */
+@media(max-width:720px){
+html[data-theme="dots"] body #modeBoard .regional-list.predictions .regional-row:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="dots"] body #modeBoard .regional-list.predictions .regional-head:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){grid-template-columns:34% 45% 21%}
+html[data-theme="dots"] body #modeBoard .regional-list.predictions .regional-row>span:first-child:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){font-size:15px!important}
+html[data-theme="dots"] body #modeBoard .regional-list.predictions .regional-row>span:nth-child(3):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){margin-top:0}
+}
+
+/* Dot Matrix: the same transport colours as Train Flip's signs (lamps.css and blinds.css), so change them together. Trains stay green and London's buses yellow.
+   --transport is set on the page only while one of these boards shows: data-transport for the Tube, DLR, River and other tabs, .trams for London's trams, which use the bus board. */
+html[data-theme="dots"].trams{--transport:#84b817}
+html[data-theme="dots"][data-transport]{--transport:#e5e2d5}
+html[data-theme="dots"][data-transport="tube"]{--transport:#e3a440}
+html[data-theme="dots"][data-transport="trams"]{--transport:#84b817}
+html[data-theme="dots"][data-transport="dlr"]{--transport:#00a4a7}
+html[data-theme="dots"][data-transport="river"],html[data-theme="dots"][data-transport="ferries"]{--transport:#00a0e2}
+html[data-theme="dots"].trams body.retro.bus-mode,html[data-theme="dots"][data-transport] body.retro.retro{--ink:var(--transport);--ok:var(--transport);--white:var(--transport);--muted:#b5b3a8;--panel:#17140e;--line:#2e2618}
+html[data-theme="dots"][data-transport] body #modeBoard .regional-head:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="dots"][data-transport] body #modeBoard .regional-head span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="dots"].trams body.bus-mode #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){color:#b5b3a8!important}
+/* No green glow round coloured letters. */
+html[data-theme="dots"][data-transport] body #modeBoard .regional-row:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="dots"].trams body.bus-mode #board .service-row td:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){text-shadow:none!important}
+/* The line above an opened train's stops, and Reset and Next 30 mins, lose their green tint too. */
+html[data-theme="dots"][data-transport] body #modeBoard .stop-title:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="dots"][data-transport] body #modeBoard .stop-title *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){color:#b5b3a8!important}
+html[data-theme="dots"][data-transport] body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(.on),html[data-theme="dots"].trams body.bus-mode .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(.on){background:#17140e!important;color:#b5b3a8!important}
