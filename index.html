@@ -1064,7 +1064,7 @@ html body .stop-panel>.stop-title:not(#x1){font-size:inherit;color:#b9d9b6}
 html body:not(.bus-mode) .train-toggle[aria-expanded="true"] .destination-name:not(#x1){white-space:normal!important;overflow:visible}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
-<link rel="stylesheet" href="ui.css?v=1.0.28"><link rel="stylesheet" href="flaps.css?v=1.1.10"><link rel="stylesheet" href="blinds.css?v=1.0.1">
+<link rel="stylesheet" href="ui.css?v=1.0.28"><link rel="stylesheet" href="flaps.css?v=1.1.10"><link rel="stylesheet" href="blinds.css?v=1.0.1"><link rel="stylesheet" href="lamps.css?v=1.0.0">
 </head>
 <body>
 <main>
@@ -1143,7 +1143,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <script src="global-board.js?v=16.0.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.13"></script>
-<script src="flaps.js?v=1.1.4"></script><script src="blinds.js?v=1.0.0"></script>
+<script src="flaps.js?v=1.1.4"></script><script src="blinds.js?v=1.0.0"></script><script src="lamps.js?v=1.0.0"></script>
 <script src="disruptions.js?v=1.0.1"></script>
 <script>
 (function(){
@@ -1297,7 +1297,7 @@ var hour=Number(p[0]);document.body.classList.toggle('dim',!!(config.dim&&(hour>
 /* A departure leaves the list the moment its time passes (live forecast if there is one, otherwise the timetable time), so the top row and Next train always change together. Only with fresh data: the offline copy is left as it was. */
 if(hasFresh()&&rows.length){var nowMs=now.getTime(),kept=rows.filter(function(d){var at=rowAt(d);return !(at<nowMs);});if(kept.length<rows.length){rows=kept;render();return;}}
 var next=null,best=Infinity;if(hasFresh()){rows.forEach(function(d){if(d.scheduled)return;var date=mode==='bus'?d.arrival:(d.departs&&d.departs.estimate&&d.departs.estimate.type==='forecast'?Date.parse(d.departs.estimate.at):NaN);var ms=date-now.getTime();if(ms>=0&&ms<best){best=ms;next=d;}});}
-put('nextTime',next?countdown(best):'—');put('nextDest',next?(mode==='bus'?busHeading(next.destination,next.line):next.destination.name):(lastUpdate?'No confirmed forecast':'Waiting for data'));if(window.TTFlaps)window.TTFlaps.head();if(window.TTBlinds)window.TTBlinds.head();
+put('nextTime',next?countdown(best):'—');put('nextDest',next?(mode==='bus'?busHeading(next.destination,next.line):next.destination.name):(lastUpdate?'No confirmed forecast':'Waiting for data'));if(window.TTFlaps)window.TTFlaps.head();if(window.TTBlinds)window.TTBlinds.head();if(window.TTLamps)window.TTLamps.tick();
 if(lastUpdate){put('updated','Updated '+ukTime(lastUpdate)+(hasFresh()?'':' · limited'));if(goodFeed&&Date.now()-lastUpdate>(mode==='train'?150000:90000)){goodFeed=false;warning('Last update '+ukTime(lastUpdate)+' · Live data is out of date. Shown times are last known; check the operator.');connection('Stale','error');}}
 if(mode==='bus'){Array.prototype.forEach.call(document.querySelectorAll('[data-bus-time]'),function(td){var ms=Number(td.getAttribute('data-bus-time'));td.textContent=hasFresh()&&isFinite(ms)&&ms>Date.now()-30000?ukTime(ms):'—';});Array.prototype.forEach.call(document.querySelectorAll('[data-arrival]'),function(td){var ms=Number(td.getAttribute('data-arrival'))-Date.now();td.textContent=hasFresh()?(ms<-30000?'—':(compact?countdown(ms).replace(/ min$/,''):countdown(ms))):'—';});Array.prototype.forEach.call(document.querySelectorAll('[data-sched]'),function(td){var ms=Number(td.getAttribute('data-sched'))-Date.now();td.textContent=ms>-30000&&ms<5400000?'Sched. '+(compact?countdown(ms).replace(/ min$/,''):countdown(ms)):'Scheduled';});Array.prototype.forEach.call(document.querySelectorAll('[data-times]'),function(td){var now=Date.now(),parts=[],t=td.getAttribute('data-times').split('|').map(function(x){var q=x.split(':');return {a:Number(q[0]),s:q[1]==='1'};});if(t[0]&&t[0].s&&t[0].a-now>5400000){td.textContent='Scheduled';return;}if(!t[0].s&&!hasFresh()){td.textContent='—';return;}t.forEach(function(x){var ms=x.a-now;if(ms<-30000||(x.s&&ms>5400000))return;parts.push((x.s?'~':'')+(ms<60000?'Due':Math.ceil(ms/60000)));});if(!parts.length){td.textContent='—';return;}var one=parts.length===1&&parts[0]==='Due';if(parts.length>1&&window.matchMedia&&window.matchMedia('(max-width:700.98px)').matches){td.textContent='';var a=document.createElement('span');a.className='t-next';a.textContent=parts[0]+(compact||parts[0]==='Due'?'':' min');var b=document.createElement('span');b.className='t-more';b.textContent='then '+parts.slice(1).join(', ');td.appendChild(a);td.appendChild(b);return;}td.textContent=parts.join(', ')+(compact||one?'':' min');});}}
 function pageSize(){return soonIdx?200:config.count;}
