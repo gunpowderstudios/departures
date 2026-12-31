@@ -15,7 +15,7 @@ jobs:
       - run: python3 tests/health-validation.py
       - run: node tests/transport.cjs && node tests/bus-calling.cjs
       - run: node tests/rail-map.cjs && node tests/map-gestures.cjs
-      - run: node tests/reliability.cjs && node tests/worker.cjs && node tests/journey-map.cjs && node tests/saved-trips.cjs
+      - run: node tests/reliability.cjs && node tests/worker.cjs && node tests/journey-map.cjs && node tests/saved-trips.cjs && node tests/disruptions.cjs
       - run: node tests/seo.cjs
       - run: node tests/offline-files.cjs
       - run: |
