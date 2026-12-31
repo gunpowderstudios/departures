@@ -1384,6 +1384,8 @@ function scheduleDestinationFit(){
 window.addEventListener('resize',scheduleDestinationFit);
 window.addEventListener('orientationchange',scheduleDestinationFit);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleDestinationFit);
+// "Borough Underground Station" is just Borough on the Tube and DLR boards.
+function plainStation(name){return String(name||'').replace(/(\s+|-)(Underground|DLR)(\s+Station)?$/i,'');}
 function stopDisclosure(row,cellNode,key,calls,source,container){
  var extraRow=!!container,detail=document.createElement(extraRow?'div':'tr');
  var panel=extraRow?detail:cell(detail,'','stop-panel');
@@ -1405,7 +1407,7 @@ function stopDisclosure(row,cellNode,key,calls,source,container){
    sub(panel,route?'Usual route · Stops may vary':'Calling points','stop-title');
    names.forEach(function(n,i){
     var item=document.createElement('div');item.className='stop-line';
-    sub(item,n,'stop-name');sub(item,String(i+1),'muted');panel.appendChild(item);
+    sub(item,extraRow?plainStation(n):n,'stop-name');sub(item,String(i+1),'muted');panel.appendChild(item);
    });
   }
   if(calls.length||!source){list(calls,!!source);return;}
@@ -2650,7 +2652,7 @@ function openMode(k,list){
    var grid=items.length?transportList(body,k+' arrivals',['Route','Towards','Arrives','Due'],'predictions'):null;
    items.slice(0,config.count).forEach(function(x){
     var when=Date.parse(x.expectedArrival),mins=Math.floor((when-Date.now())/60000);
-    var line=transportRow(grid,[x.lineName||x.lineId||k,busHeading(String(x.destinationName||x.towards||'').replace(/ Underground Station$/i,''))||'–',ukTime(when),mins<1?'Due':mins+' min']);
+    var line=transportRow(grid,[x.lineName||x.lineId||k,busHeading(plainStation(x.destinationName||x.towards))||'–',ukTime(when),mins<1?'Due':mins+' min']);
     var dest=line.children[1];
     stopDisclosure(line,dest,[choice.sid,x.lineId,x.vehicleId&&x.vehicleId!=='000'?x.vehicleId:x.id||x.expectedArrival,x.destinationName].join('|'),[],{line:x.lineId,sid:choice.sid,prediction:x},grid);
     if(x.platformName&&x.platformName!=='null')el('small',x.platformName,dest);
@@ -2677,7 +2679,7 @@ function londonModes(lat,lon,done){
     var k={tube:'Tube',dlr:'DLR','river-bus':'River'}[m],sid=t.naptanId||t.id,d=dist(lat,lon,t.lat,t.lon);
     if(!k||!sid||!t.commonName||!TTTransport.closeModeDistance(d))return;
     var arr=groups[k]||(groups[k]=[]);if(arr.some(function(r){return r.sid===sid;}))return;
-    arr.push({sid:sid,name:t.commonName.replace(/ Underground Station$/i,''),d:d,mode:m});arr.sort(function(a,b){return a.d-b.d;});
+    arr.push({sid:sid,name:plainStation(t.commonName),d:d,mode:m});arr.sort(function(a,b){return a.d-b.d;});
    });
   });done(groups);
  });
