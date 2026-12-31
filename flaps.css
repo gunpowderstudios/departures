@@ -193,3 +193,7 @@ html.flaps body #rows tr[data-operator="XR"] .operator:not(#x1):not(#x2):not(#x3
  html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{display:inline;line-height:inherit!important}
 }
 @media(min-width:701px) and (max-width:999.98px){html.flaps .flap-line{right:28px}html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{font-size:14px!important}}
+
+/* The disruption notice above the trains. */
+html[data-theme="flip"]:not(.readable-text) body #disruptionNote:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"]:not(.readable-text) body #disruptionNote *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-size:16px!important;line-height:1.4!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important}
+html[data-theme="flip"]:not(.readable-text) body #disruptionNote:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:12px 16px}
