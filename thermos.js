@@ -43,7 +43,7 @@ function judge(trip,data,meta){
  var live=data.live_data&&data.live_data.type==='arriving'&&TTTransport.isFresh(data.generated_at,meta,150000);
  if(!live)return null;
  var j=data.data[0],legs=(j.type==='direct'?[j.leg]:(j.legs||[])).filter(Boolean);
- if(legs.some(function(l){var d=l.departs&&l.departs.estimate,a=l.arrives&&l.arrives.estimate;return (d&&d.type==='cancelled')||(a&&a.type==='cancelled');}))return {lvl:2,txt:'Next train cancelled'};
+ if(legs.some(function(l){var d=l.departs&&l.departs.estimate,a=l.arrives&&l.arrives.estimate;return (d&&d.type==='cancelled')||(a&&a.type==='cancelled');}))return {lvl:2,cancelled:true,txt:'Next train cancelled'};
  function late(t){var e=t&&t.estimate;return e&&e.type==='forecast'&&e.at&&t.scheduled?Math.round((Date.parse(e.at)-Date.parse(t.scheduled))/60000):0;}
  var n=Math.max(late(j.departs),late(j.arrives));
  if(n>0)return {lvl:n>=30?2:n>=10?1:0,txt:'Next train running about '+n+' min late'};
@@ -51,7 +51,7 @@ function judge(trip,data,meta){
  return confirmed?{lvl:0,txt:'Running on time'}:null;
 }
 function paint(node,id){
- node.textContent='';var r=res[id];if(!r)return;node.className='th-status th-s'+r.lvl;node.textContent=(r.lvl?'⚠ ':'✓ ')+r.txt;
+ node.textContent='';var r=res[id];if(!r)return;node.className='th-status th-s'+r.lvl+(r.cancelled?' th-cancelled':'');node.textContent=(r.lvl?'⚠ ':'✓ ')+r.txt;
 }
 function alertDot(){
  var top=0,ids={};read().forEach(function(t){ids[t.id]=1;});

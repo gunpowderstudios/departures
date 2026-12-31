@@ -16,6 +16,8 @@ html.flaps .flap-said,html.flaps #rows .flap-noted{position:absolute!important;w
 html.flaps .flapbox{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;height:var(--flap-h,40px)}
 html.flaps .flap{position:relative;display:block;-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;height:var(--flap-h,40px);-webkit-perspective:500px;perspective:500px}
 html.flaps .flapbox-time{max-width:calc(var(--flap-h,40px)*2.75)}
+/* A word in Arrives, such as Delayed, is as wide as a time. */
+html.flaps #board.flap-cols td:nth-child(4) .flapbox-word{max-width:calc(var(--flap-h,40px)*2.75)}
 html.flaps .flapbox-time .flap+.flap{margin-left:2px}
 html.flaps .flap-half{position:absolute;display:block;left:0;right:0;height:50%;overflow:hidden}
 html.flaps .flap-up{top:0;border-radius:4px 4px 0 0;background:#333;background:linear-gradient(#373737,#303030)}
@@ -179,3 +181,15 @@ html[data-theme="flip"] body .overlay .th-name:not(#x1):not(#x2):not(#x3):not(#x
 html[data-theme="flip"] body .overlay .th-s1:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .th-s2:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .th-bad:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){color:#ffc53d!important}
 html[data-theme="flip"] body .overlay .th-meta:not(.th-bad):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#b5b3a8!important;font-size:15px!important}
 html[data-theme="flip"]:not(.readable-text) body .overlay .th-meta:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){font-family:"Flap Condensed Light","Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important}
+
+/* The line's name on Elizabeth line and Overground trains. Drawn from data-v, like the flaps; an opened train has it in its real text. */
+html.flaps .flap-line{position:absolute;right:32px;top:0;z-index:3;height:var(--flap-h,40px);line-height:var(--flap-h,40px);white-space:nowrap;pointer-events:none}
+html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{content:attr(data-v);display:block;font:400 15px/var(--flap-h,40px) "Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important}
+html.flaps body #rows tr[data-operator="XR"] .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#a48fe0}
+html.flaps body #rows tr[data-operator="LO"] .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#ee7c0e}
+html.flaps body #rows tr[data-operator="XR"] .operator:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows tr[data-operator="LO"] .operator:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){display:none!important}
+@media(max-width:700.98px){
+ html.flaps .flap-line{position:static;height:auto;line-height:inherit;margin-left:12px}
+ html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{display:inline;line-height:inherit!important}
+}
+@media(min-width:701px) and (max-width:999.98px){html.flaps .flap-line{right:28px}html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{font-size:14px!important}}

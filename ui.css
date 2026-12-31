@@ -91,3 +91,11 @@ html[data-theme="flip"] body .foot-slogan:not(.slogan-below){display:none}
 html[data-theme="flip"]:not(.display-mode) body .foot-slogan.slogan-below{display:block;text-align:center;margin:0 8px 70px;font-size:16px;text-shadow:none}
 html[data-theme="flip"]:not(.display-mode) body .about-link{margin-bottom:6px}
 html[data-theme="flip"]:not(.readable-text) body .foot-slogan:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important}
+
+/* Cancelled is red everywhere, in both themes, so it never looks like Delayed. */
+html body #board .cancelled:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),
+html body #board .cancelled .arr-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),
+html body #board .flap-cancelled:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8)::before,
+html body.trip-page .cancel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),
+html body .overlay .th-bad:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),
+html body .overlay .th-cancelled:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){color:#ff5a4f!important}

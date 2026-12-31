@@ -1064,7 +1064,7 @@ html body .stop-panel>.stop-title:not(#x1){font-size:inherit;color:#b9d9b6}
 html body:not(.bus-mode) .train-toggle[aria-expanded="true"] .destination-name:not(#x1){white-space:normal!important;overflow:visible}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
-<link rel="stylesheet" href="ui.css?v=1.0.28"><link rel="stylesheet" href="flaps.css?v=1.1.10"><link rel="stylesheet" href="blinds.css?v=1.0.1"><link rel="stylesheet" href="lamps.css?v=1.0.0">
+<link rel="stylesheet" href="ui.css?v=1.0.29"><link rel="stylesheet" href="flaps.css?v=1.1.11"><link rel="stylesheet" href="blinds.css?v=1.0.2"><link rel="stylesheet" href="lamps.css?v=1.0.1">
 </head>
 <body>
 <main>
@@ -1143,7 +1143,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <script src="global-board.js?v=16.0.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.13"></script>
-<script src="flaps.js?v=1.1.4"></script><script src="blinds.js?v=1.0.0"></script><script src="lamps.js?v=1.0.0"></script>
+<script src="flaps.js?v=1.1.5"></script><script src="blinds.js?v=1.0.0"></script><script src="lamps.js?v=1.0.1"></script>
 <script src="disruptions.js?v=1.0.1"></script>
 <script>
 (function(){
@@ -1273,7 +1273,7 @@ $('tramTab').onclick=function(){if(nativeTramNearby())setBusFilter('tram');};
 function header(){
  var hasTram=nativeTramNearby();
  $('tramTab').style.display=hasTram?'':'none';$('tramTab').hidden=!hasTram;
- $('tramTab').className=tramMode()?'active':'';
+ $('tramTab').className=tramMode()?'active':'';document.documentElement.classList.toggle('trams',tramMode());
 syncLocationIcon();var tripURL=network!=="gb"?"trip.html?mode=world&from="+encodeURIComponent(stationName):"trip.html?from="+encodeURIComponent(network==="gb"?config.station:"NWD")+"&origin="+encodeURIComponent(mode==="bus"?(combinedBuses()?config.busStops[config.busRoute]:busName)||"":stationName)+(mode==="bus"&&combinedBuses()&&(config.busStopIds[config.busRoute]||[])[0]?"&osid="+encodeURIComponent(config.busStopIds[config.busRoute][0]):"");["tripBtn","displayTripLink"].forEach(function(id){if($(id))$(id).href=tripURL;});["homeBtn","displayHomeBtn"].forEach(function(id){if($(id))$(id).href=tripURL+"&home=1";});var train=mode==='train';document.body.classList.toggle('bus-mode',!train);$('trainTab').className=train?'active':'';$('busTab').className=train||tramMode()?'':'active';$('trainQuick').className='quick'+(train?'':' hide');$('busQuick').className='quick'+(train?' hide':'');
 Array.prototype.forEach.call(document.querySelectorAll('[data-station]'),function(b){var active=train&&b.getAttribute('data-station')===(network==='gb'?config.station.toUpperCase():config.station);b.className=active?'active':'';b.setAttribute('aria-pressed',String(active));});
 Array.prototype.forEach.call(document.querySelectorAll('[data-route]'),function(b){var active=!train&&b.getAttribute('data-route')===(busFilter||'all');b.className=active?'active':'';b.setAttribute('aria-pressed',String(active));});
@@ -1317,7 +1317,7 @@ function arrivalTarget(d){
 }
 function arrivalInfo(d,c){
  var t=c&&c.time||{},e=t.estimate||{},dep=d.departs.estimate||{};
- if(dep.type==='cancelled')return ['—','Cancelled','bad'];
+ if(dep.type==='cancelled')return ['—','Cancelled','bad cancelled'];
  if(e.type==='cancelled')return ['—','Skipped','bad'];
  if(e.type==='delayed_no_estimate')return ['—','Delayed','bad'];
  if(e.at&&(e.type==='forecast'||e.type==='actual'))return [isoTime(e.at),e.type==='actual'?'Actual':t.delay_minutes>0?'Was '+isoTime(t.scheduled):'',t.delay_minutes>0?'bad':''];
@@ -1547,9 +1547,9 @@ else if(d.global){
  if(config.calling&&d.calling_points.length)callingTicker(gt,d.calling_points.map(function(c){return c.station.name;}));else if(d.train.operator.name)sub(gt,d.train.operator.name,'operator');
  details=stopDisclosure(tr,gt,'world|'+retroKey(d)+'|'+d.line,d.calling_points.map(function(c){return c.station.name;}));
  cell(tr,d.line||'—');cell(tr,d.platform.number||'—','arrival');
- cell(tr,ge.type==='cancelled'?'Cancelled':ge.type==='forecast'?(hasFresh()?(d.departs.delay_minutes===0?'On time':d.estimatedTime):'Last known'):'Scheduled',ge.type==='cancelled'||d.departs.delay_minutes>0?'bad':ge.type==='forecast'&&hasFresh()?'ok':'bus-scheduled');
+ cell(tr,ge.type==='cancelled'?'Cancelled':ge.type==='forecast'?(hasFresh()?(d.departs.delay_minutes===0?'On time':d.estimatedTime):'Last known'):'Scheduled',ge.type==='cancelled'?'bad cancelled':d.departs.delay_minutes>0?'bad':ge.type==='forecast'&&hasFresh()?'ok':'bus-scheduled');
 }
-else{var t=d.departs||{},e=t.estimate||{},plat=d.platform||{},dest=d.destination||{};cell(tr,isoTime(t.scheduled));var dt=cell(tr,dest.name||'Unknown');var calls=(d.calling_points||[]).filter(function(c){return !c.time||!c.time.estimate||c.time.estimate.type!=='cancelled';}).map(function(c){return c.station&&c.station.name;}).filter(Boolean);if(config.calling&&calls.length)callingTicker(dt,calls);else if(d.service_class==='bus')sub(dt,'Rail replacement bus','operator replacement');else if(d.train&&d.train.operator&&d.train.operator.name)sub(dt,d.train.operator.name,'operator');var pt=cell(tr,plat.type==='known'?plat.number:'—');if(plat.type==='known'&&plat.source==='timetable')sub(pt,'Plan','planned');var status='No live info',cls='muted';if(e.type==='cancelled'){status='Cancelled';cls='bad';}else if(e.type==='delayed_no_estimate'){status='Delayed';cls='bad';}else if(e.type==='forecast'){if(!hasFresh()){status='Last known';cls='muted';}else if(t.delay_minutes===0){status='On time';cls='ok';}else{status=isoTime(e.at);cls=t.delay_minutes>0?'bad':'ok';}}var details=network==='ch'?stopDisclosure(tr,dt,'ch|'+retroKey(d)+'|'+d.train.operator.name,calls):trainDetails(d,tr,dt);if(network==='ch'&&e.type==='no_information')status='Scheduled';cell(tr,status,cls);}
+else{var t=d.departs||{},e=t.estimate||{},plat=d.platform||{},dest=d.destination||{};if(d.train&&d.train.operator&&d.train.operator.code)tr.setAttribute('data-operator',d.train.operator.code);cell(tr,isoTime(t.scheduled));var dt=cell(tr,dest.name||'Unknown');var calls=(d.calling_points||[]).filter(function(c){return !c.time||!c.time.estimate||c.time.estimate.type!=='cancelled';}).map(function(c){return c.station&&c.station.name;}).filter(Boolean);if(config.calling&&calls.length)callingTicker(dt,calls);else if(d.service_class==='bus')sub(dt,'Rail replacement bus','operator replacement');else if(d.train&&d.train.operator&&d.train.operator.name)sub(dt,d.train.operator.name,'operator');var pt=cell(tr,plat.type==='known'?plat.number:'—');if(plat.type==='known'&&plat.source==='timetable')sub(pt,'Plan','planned');var status='No live info',cls='muted';if(e.type==='cancelled'){status='Cancelled';cls='bad cancelled';}else if(e.type==='delayed_no_estimate'){status='Delayed';cls='bad';}else if(e.type==='forecast'){if(!hasFresh()){status='Last known';cls='muted';}else if(t.delay_minutes===0){status='On time';cls='ok';}else{status=isoTime(e.at);cls=t.delay_minutes>0?'bad':'ok';}}var details=network==='ch'?stopDisclosure(tr,dt,'ch|'+retroKey(d)+'|'+d.train.operator.name,calls):trainDetails(d,tr,dt);if(network==='ch'&&e.type==='no_information')status='Scheduled';cell(tr,status,cls);}
 tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);if(retroNew&&mode==='train'&&retroNew[retroKey(d)])prepareRetro(tr,d.global?gt:dt);});tick();sizeCallingTickers();scheduleDestinationFit();runRetroTyping(retroDelay);busFix();if(window.TTFlaps)window.TTFlaps.render(Number(ukParts(new Date())[0]));if(window.TTBlinds)window.TTBlinds.render();restoreBoardFocus(focusKey);}
 /* Offline memory: the last good departures are kept on this device, so a fresh open with no signal still shows something useful. */
 var CACHE_KEY='tt-offline-v1',CACHE_MAX=12,CACHE_AGE=12*3600000;
@@ -2489,7 +2489,7 @@ function transportKind(k){
 }
 function clearExtra(){openExtraKey="";
  ++extraGeneration;clearTimeout(extraTimer);picked='';pickedStop='';
- document.documentElement.classList.remove('show-extra');extra.hidden=true;extra.textContent='';
+ document.documentElement.classList.remove('show-extra');document.documentElement.removeAttribute('data-transport');extra.hidden=true;extra.textContent='';
 }
 function mainBoard(){
  ++mapSerial;clearExtra();foreign=false;mapped={};serviceFilter='';
@@ -2583,7 +2583,7 @@ function liveBusPanel(parent,list,gen){
 }
 function openMode(k,list){
  if(busy||timer)cancel();var gen=++extraGeneration;clearTimeout(extraTimer);
- document.documentElement.classList.add('show-extra');extra.hidden=false;extra.textContent='';
+ document.documentElement.classList.add('show-extra');document.documentElement.setAttribute('data-transport',k.toLowerCase());extra.hidden=false;extra.textContent='';
  if(!list.length&&k==='Buses'&&network==='gb'&&!foreign&&config.regionalPoint){
   el('h1',regionalTitle(),extra);
   el('p',$('mapStatus').textContent||'Finding nearby stops…',extra);
@@ -2857,7 +2857,7 @@ setInterval(function(){if(!sharedRegionalPending&&!mapPlacePending)syncBoardURL(
 </script>
 <script src="display.js?v=1.8.3" defer></script>
 <script src="share.js?v=16.0.29"></script>
-<script src="thermos.js?v=16.0.3"></script>
+<script src="thermos.js?v=16.0.4"></script>
 <script src="fuzzy.js?v=16.0.20"></script><script src="iconfit.js?v=1.0.0"></script><script>
 (function(){var o=document.getElementById('searchOverlay'),b=document.getElementById('searchBtn'),i=document.getElementById('searchDest');if(!o||!b)return;
  function close(){o.className='overlay';}

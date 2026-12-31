@@ -1,11 +1,11 @@
-/* Train Flip's Underground board: amber dot-matrix signs, like the ones on Tube platforms from the 1980s.
+/* Train Flip's Underground board: dot-matrix signs, like the ones on Tube platforms from the 1980s.
    index.html builds the Tube, DLR and River lists as usual, and this watches for them and puts a grid of lamps over each cell, the station name and a clock.
    Every lit dot sits exactly on the grid of unlit ones, so the letters are drawn dot by dot rather than with the font. New text scrolls up a row of dots at a time.
    The real text stays in the page for screen readers; the signs only cover it. Transit, nearby stops and live bus positions use the same kind of list, so they get signs too.
    Train Flip only, and never with Readable text. The look is in lamps.css, under html.lamps. */
 (function(){
 'use strict';
-var root=document.documentElement,AMBER='227,164,64',ROW_MS=140,SCROLL_MS=520,ROWS=13,pending=false,title=null,slots=[];
+var root=document.documentElement,ink='227,164,64',ROW_MS=140,SCROLL_MS=520,ROWS=13,pending=false,title=null,slots=[];
 var SHORT={'hammersmith & city':"H'smith & City",'waterloo & city':"W'loo & City"};
 /* The letter shapes of doto-400-mixed.ttf: each letter's width in dots, then two digits a dot (column, row). The arrow is ours: Doto doesn't have one. */
 var BITS={"↗":"5:0615243342122232434445"," ":"2:","!":"1:000102030406","\"":"3:000102202122","#":"5:0204101112131415162224303132333435364244","$":"5:021113152021222324252631333544","%":"5:010506101214212325323436404145","&":"5:0102040510131620242635434446","'":"1:000102","(":"3:02030411152026",")":"3:00061115222324","*":"5:01030512131423323334414345","+":"5:031321222324253343",",":"2:071516","-":"3:031323",".":"2:05061516","/":"5:05061423324041","0":"5:01020304051016202630364142434445","1":"3:01061011121314151626","2":"5:010506101416202326303336414246","3":"5:000510162023263032333640414445","4":"5:0304121421243031323334353644","5":"5:0001020610121620222630323640434445","6":"5:01020304051013162023263033364445","7":"5:0010151620243032334041","8":"5:0102040510131620232630333641424445","9":"5:01021013162023263033364142434445",":":"1:0205",";":"2:07121516","<":"4:03121421253036","=":"5:02041214222432344244",">":"4:00061115222433","?":"5:011020232426303241","@":"5:010203040510162023242630323436414243","A":"5:010203040506101420243034414243444546","B":"5:0001020304050610131620232630333641424445","C":"5:01020304051016202630364145","D":"5:000102030405061016202630364142434445","E":"5:000102030405061013162023263033364046","F":"5:0001020304050610132023303340","G":"5:010203040510162026303436414445","H":"5:0001020304050613233340414243444546","I":"3:0006101112131415162026","J":"5:0516202630313233343540","K":"5:0001020304050613222431354046","L":"5:0001020304050616263646","M":"6:0001020304050611222332334150515253545556","N":"5:0001020304050612233440414243444546","O":"5:01020304051016202630364142434445","P":"5:000102030405061013202330334142","Q":"5:010203040510162025263036414243444547","R":"5:000102030405061013202324303335414246","S":"5:010205101316202326303336414445","T":"5:0010202122232425263040","U":"5:000102030405162636404142434445","V":"5:00010203041526354041424344","W":"6:0001020304050615232433344550515253545556","X":"5:00010506121423323440414546","Y":"5:00011223242526324041","Z":"5:000506101416202326303236404146","[":"3:0001020304050610162026","\\":"5:00011223344546","]":"3:0006101620212223242526","^":"5:0211203142","_":"5:0717273747","`":"2:10","a":"5:0512141622242632343643444546","b":"5:00010203040506131522263236434445","c":"4:030405121622263236","d":"5:03040512162226333540414243444546","e":"5:0304051214162224263234364344","f":"4:0311121314151620233033","g":"5:030407121518222528323538424344454647","h":"5:0001020304050613223243444546","i":"3:020610121314151626","j":"3:08121820222324252627","k":"4:000102030405061423253236","l":"3:00061011121314151626","m":"5:0203040506122324253243444546","n":"5:020304050613223243444546","o":"5:030405121622263236434445","p":"5:02030405060708131522263236434445","q":"5:03040512162226333542434445464748","r":"4:0203040506132232","s":"4:03061214162224263235","t":"4:0210111213141522263236","u":"5:020304051626354243444546","v":"5:020304152635424344","w":"5:020304051624253642434445","x":"5:020613152433354246","y":"5:02030407151825283438424344454647","z":"5:02061215162224263233364246","{":"4:03111315202224263036","|":"1:00010203040506","}":"4:00061012141621232533","~":"5:01021021324041","’":"2:00021011","·":"1:03","…":"5:062646"};
@@ -63,12 +63,12 @@ function spot(x,g,i,j,bright){
  x.beginPath();x.arc(i*g+g/2,j*g+g/2,g*.4,0,7);x.fill();
 }
 function unlit(p){
- var c=sheet(p.g,p.g),x=c.getContext('2d');x.fillStyle='rgba('+AMBER+',.085)';spot(x,p.g,0,0);
+ var c=sheet(p.g,p.g),x=c.getContext('2d');x.fillStyle='rgba('+ink+',.085)';spot(x,p.g,0,0);
  var all=sheet(p.cols*p.g,p.rows*p.g),y=all.getContext('2d');y.fillStyle=y.createPattern(c,'repeat');y.fillRect(0,0,all.width,all.height);return all;
 }
 function lit(p,text,left){
  var c=sheet(p.cols*p.g,p.rows*p.g),x=c.getContext('2d'),two=lay(text).w+2>p.cols&&p.rows>=19?halves(text):null,lines=two?two.lines:[text],top=Math.floor((p.rows-(two?18:8))/2);
- x.fillStyle='rgb('+AMBER+')';
+ x.fillStyle='rgb('+ink+')';
  lines.forEach(function(line,n){
   var t=lay(cut(line,p.cols-(left?3:2))),start=left?2:Math.max(0,Math.floor((p.cols-t.w)/2));
   t.dots.forEach(function(d){if(start+d[0]<p.cols)spot(x,p.g,start+d[0],top+n*10+d[1],true);});
@@ -107,6 +107,11 @@ function heading(board){
  h.classList.add('lamp-said');if(title.box.parentNode!==h.parentNode||title.box.previousSibling!==h)h.parentNode.insertBefore(title.box,h.nextSibling);
  show(title.name,h.textContent.trim(),0,still());show(title.clock,clock(),0,still());
 }
+// The colour comes from --lamp in lamps.css, which depends on the kind of transport.
+function lampColour(){
+ var m=/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(window.getComputedStyle(root).getPropertyValue('--lamp'));
+ return m?[1,2,3].map(function(i){return parseInt(m[i],16);}).join(','):'227,164,64';
+}
 // "Westbound - Platform 3" becomes 3. The full wording shows when a train is opened.
 function platform(text){var m=/platform\s+(\S+)/i.exec(text);return m?m[1]:text.length<=3?text:'';}
 function render(){
@@ -117,7 +122,7 @@ function render(){
   if(title){stop(title.name);stop(title.clock);var h=title.box.previousSibling;if(h&&h.classList)h.classList.remove('lamp-said');if(title.box.parentNode)title.box.parentNode.removeChild(title.box);title=null;}
   return;
  }
- root.classList.add('lamps');
+ root.classList.add('lamps');ink=lampColour();
  var board=document.getElementById('modeBoard'),head=board.querySelector('.predictions .regional-head'),rows=Array.prototype.slice.call(board.querySelectorAll('.regional-row')),narrow=window.innerWidth<=700.98;
  heading(board);
  if(head&&!head.querySelector('.lamp-platform')){

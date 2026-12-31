@@ -28,7 +28,7 @@ function late(v){return v.charAt(0)===LATE?LATE:'';}
 // The text is drawn by CSS from data-v, so it never gets into the row's own text.
 function paint(f,i,v){
  var x=f.faces[i],t=words(v),size='';
- x.setAttribute('data-v',t);x.className='flap-text'+(late(v)?' flap-late':'');
+ x.setAttribute('data-v',t);x.className='flap-text'+(late(v)?' flap-late':'')+(t==='CANCELLED'?' flap-cancelled':'');
  if(f.room&&ruler&&t.length>1){ruler.font=f.font;var w=ruler.measureText(t).width+t.length*f.gap;if(w>f.room)size=Math.floor(f.size*f.room/w*10)/10+'px';}
  x.style.fontSize=size;
  // The gap across small letters looks like crossing out, so it's drawn fainter there.
@@ -116,6 +116,7 @@ function attachHeads(){
 }
 function one(from,to){return [to];}
 function head(){
+ if(root.classList.contains('flaps')&&!active()){render();return;}
  if(!heads||!root.classList.contains('flaps'))return;
  var quiet=still();
  heads.forEach(function(s,i){
@@ -191,7 +192,7 @@ function fit(){
   f.faces[0].style.fontSize='';var w=f.el.offsetWidth;if(!w){f.room=0;return;}
   var c=window.getComputedStyle(f.faces[0],'::before'),left=f.el.classList.contains('flap-left');
   f.size=parseFloat(c.fontSize);f.gap=parseFloat(c.letterSpacing)||0;f.font=c.fontWeight+' '+f.size+'px '+c.fontFamily;
-  f.room=w-(left?parseFloat(c.paddingLeft)+(!f.arrow?8:f.el.offsetHeight>40?28:25):8);
+  f.room=w-(left?parseFloat(c.paddingLeft)+(!f.arrow?8:f.el.offsetHeight>40?28:25):8)-(f.tag?f.tag.offsetWidth+16:0);
  });
  all.forEach(function(f){if(f.leaf.classList.contains('go'))return;for(var i=0;i<4;i++)paint(f,i,f.v);});
 }
@@ -226,7 +227,17 @@ function plan(){
  if(fresh)resized();
 }
 function resized(){var e=document.createEvent('Event');e.initEvent('resize',false,false);window.dispatchEvent(e);}
+// Elizabeth line and Overground trains have the line's name in its colour: at the right of the destination, or beside the arrival time on phones.
+var LINES={XR:'Elizabeth line',LO:'Overground'};
+// Tablets have less room, so there it's just "Elizabeth".
+function unline(home){Array.prototype.forEach.call(home.querySelectorAll('.flap-line'),function(x){x.parentNode.removeChild(x);});}
+function lineName(tr,s){
+ unline(tr);var name=LINES[tr.getAttribute('data-operator')],small=window.innerWidth<=700.98;s.flaps[0].tag=null;if(!name)return;
+ if(!small&&window.innerWidth<1000)name=name.replace(' line','');
+ var e=el('flap-line',small?tr.cells[3]:s.box);e.setAttribute('aria-hidden','true');e.setAttribute('data-v',name);if(!small)s.flaps[0].tag=e;
+}
 function clear(){
+ unline(document);
  slots.forEach(function(row){row.forEach(stop);});slots=[];
  panel.lines.forEach(function(l){stop(l.name);stop(l.time);});panel={key:'',lines:[]};
  planned.forEach(function(s){stop(s);var x=s.box;if(x.parentNode&&/plan-times/.test(x.parentNode.className))x=x.parentNode;if(x.parentNode)x.parentNode.removeChild(x);s.from.classList.remove('flap-said');s.home._flaps=null;});planned=[];
@@ -262,6 +273,7 @@ function render(now){
    if(old!==s.box){if(old)old.parentNode.removeChild(old);cell.said.parentNode.insertBefore(s.box,cell.said.nextSibling);}
   });
  });
+ rows.forEach(function(tr,r){if(tr.cells.length>3)lineName(tr,slots[r][1]);});
  var points=attachPanel(body);names=(columns[1]||[]).map(words);
  attachHeads();fit();head();showPanel(points);
  cells.forEach(function(row,r){row.forEach(function(cell,c){
