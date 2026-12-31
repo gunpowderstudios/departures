@@ -1,0 +1,66 @@
+/* Train Flip's bus board: roller blinds, yellow print on black cloth. blinds.js adds html.blinds and the blinds themselves.
+   The repeated :not(#x…) parts only raise specificity, to win over the board's layered rules. */
+@font-face{font-family:"Bus Blind";src:url("jost-460.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+
+/* The colour of the print and the cloth. The print is a soft yellow, like old blinds, and colours the page's main text too. */
+html[data-theme="flip"] body.retro.bus-mode{--blind-ink:#dad25d;--blind-cloth:#21211c;--ink:var(--blind-ink);--ok:var(--blind-ink);--white:var(--blind-ink)}
+
+/* Page text in the blinds' font. */
+html.blinds body .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #trainQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #busQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #busQuick a:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #mapBtn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #displayNearby *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #stationName:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #nextTime:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body .clock:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body .clock *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #warning:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #busFix:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #busFix *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #board:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #board *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #modeBoard:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #modeBoard *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Bus Blind","Century Gothic","Trebuchet MS",Arial,sans-serif!important;letter-spacing:0!important;font-weight:400;font-synthesis:none;text-shadow:none!important}
+html.blinds body .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #trainQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #busQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #busQuick a:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #mapBtn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #displayNearby *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #busFix button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:16px!important;text-transform:none!important}
+html.blinds body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){height:30px!important;padding-top:0!important;padding-bottom:0!important}
+html.blinds body #stationName:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #nextTime:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #board .service-row td:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #board .stop-panel *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-transform:none!important}
+html.blinds body #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:17px!important;color:#b5b3a8;text-transform:none!important}
+
+html.blinds body .clock i.dg:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){width:.6em}
+
+/* The cloth: every cell is a window onto it, darker where it curves away over the rollers. */
+html.blinds body #board:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:none!important;border:0!important}
+html.blinds body #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:17px!important;color:#b5b3a8!important;text-align:left!important;padding-left:2px!important;padding-right:0!important}
+html.blinds #board{--blind-roll:linear-gradient(rgba(0,0,0,.5),rgba(255,255,255,.05) 14%,rgba(255,255,255,0) 40%,rgba(0,0,0,0) 78%,rgba(0,0,0,.42))}
+html.blinds body #board #rows .service-row:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:none!important;border:0!important;box-shadow:none!important}
+html.blinds .blind{position:absolute;display:block;left:0;right:0;top:0;bottom:0;overflow:hidden;padding:0 4px;background:var(--blind-cloth);pointer-events:none}
+html.blinds .blind::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:var(--blind-roll,linear-gradient(rgba(0,0,0,.5),rgba(255,255,255,.05) 14%,rgba(255,255,255,0) 40%,rgba(0,0,0,0) 78%,rgba(0,0,0,.42)))}
+html.blinds .blind-dest{padding:0 30px 0 14px}
+html.blinds .blind-strip{display:block;will-change:transform}
+html.blinds .blind-print{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;white-space:pre;text-align:left;color:var(--blind-ink)}
+html.blinds .blind-route .blind-print{-webkit-justify-content:center;justify-content:center}
+html.blinds body .blind-print:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{content:attr(data-v);display:block;line-height:1.08;font-family:"Bus Blind","Century Gothic","Trebuchet MS",Arial,sans-serif!important;font-weight:400;font-synthesis:none;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}
+
+/* The next bus's destination, on a blind of its own. */
+html.blinds .blind-said{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0);white-space:nowrap!important}
+html.blinds .blind-next{position:relative;-webkit-flex:0 1 420px;flex:0 1 420px;min-width:0;height:48px;margin-left:auto;padding:0 14px}
+
+/* The whole destination is the button. Its arrow sits on top of the blind, at the right. */
+html.blinds body #rows .train-toggle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){position:absolute!important;left:0;right:0;top:0;bottom:0;display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:0!important;overflow:hidden}
+html.blinds body #rows .train-toggle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::after{display:none!important}
+html.blinds body #rows .destination-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){position:static!important;display:block!important;overflow:hidden;white-space:nowrap}
+html.blinds body #rows .destination-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::after{position:absolute;right:11px;top:50%;margin:-5px 0 0;z-index:5;color:#b5b3a8}
+html.blinds body #rows .train-toggle[aria-expanded="true"] .destination-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::after{margin-top:-4px}
+html.blinds body #rows .train-toggle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){z-index:2;color:transparent!important;background:none!important}
+html.blinds body #rows .train-toggle *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:transparent!important}
+
+/* An opened bus: its stops, in plain text. */
+html.blinds body #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:12px 6px 22px!important;border:0!important;background:none!important;box-shadow:none!important;font-size:17px!important}
+html.blinds body #rows .stop-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:rgba(181,179,168,.25)!important;font-size:17px!important}
+html.blinds body #rows .stop-title:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #rows .stop-panel .muted:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#b5b3a8!important}
+
+@media(min-width:701px){
+ html.blinds body #board #rows .service-row td:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){position:relative;height:calc(var(--blind-h,52px) + 6px);box-sizing:border-box;border:3px solid transparent!important;border-radius:0!important;padding:0 6px!important;background:var(--blind-roll) padding-box,var(--blind-cloth) padding-box!important;text-align:center!important;vertical-align:middle!important;line-height:1.12!important;font-size:calc(var(--blind-h,52px)*.38)!important;white-space:normal!important}
+}
+
+/* Phones: the number and destination are blinds; the stop and times are plain text on the second line, like the trains. */
+@media(max-width:700.98px){
+ html.blinds body #board #rows .service-row:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){grid-template-columns:66px minmax(0,1fr)!important;gap:4px!important;padding:5px 8px 9px!important}
+ html.blinds body #board #rows .service-row td:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){position:relative;padding:0!important;border:0!important}
+ html.blinds body #board #rows .service-row td:nth-child(1):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){grid-column:1!important;grid-row:1!important;height:44px}
+ html.blinds body #board #rows .service-row td:nth-child(2):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){grid-column:2!important;grid-row:1!important;height:44px}
+ html.blinds body #board #rows .service-row td:nth-child(3):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){grid-column:1 / 3!important;grid-row:2!important;justify-self:start;font-size:16px!important;line-height:24px!important;color:#b5b3a8!important}
+ html.blinds body #board #rows .service-row td:nth-child(5):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){grid-column:1 / 3!important;grid-row:2!important;justify-self:end;font-size:18px!important;line-height:24px!important}
+ html.blinds body #board #rows .service-row td .t-next:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.blinds body #board #rows .service-row td .t-more:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){display:inline!important}
+ html.blinds body #board #rows .service-row td .t-more:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){margin:0 0 0 .4em!important;font-size:16px!important;color:#b5b3a8!important}
+ html.blinds body .board-summary .clock-block:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){width:-webkit-min-content;width:min-content;max-width:none}
+ html.blinds body .clock:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){white-space:nowrap}
+ html.blinds .blind-dest{padding:0 26px 0 10px}
+ html.blinds .blind-next{height:36px;padding:0 9px}
+}

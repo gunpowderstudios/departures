@@ -1064,7 +1064,7 @@ html body .stop-panel>.stop-title:not(#x1){font-size:inherit;color:#b9d9b6}
 html body:not(.bus-mode) .train-toggle[aria-expanded="true"] .destination-name:not(#x1){white-space:normal!important;overflow:visible}
 html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 </style>
-<link rel="stylesheet" href="ui.css?v=1.0.27"><link rel="stylesheet" href="flaps.css?v=1.1.9">
+<link rel="stylesheet" href="ui.css?v=1.0.27"><link rel="stylesheet" href="flaps.css?v=1.1.10"><link rel="stylesheet" href="blinds.css?v=1.0.0">
 </head>
 <body>
 <main>
@@ -1143,7 +1143,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <script src="global-board.js?v=16.0.0"></script>
 <script src="bus-times.js?v=1.11.0"></script>
 <script src="station-sounds.js?v=1.8.13"></script>
-<script src="flaps.js?v=1.1.4"></script>
+<script src="flaps.js?v=1.1.4"></script><script src="blinds.js?v=1.0.0"></script>
 <script src="disruptions.js?v=1.0.1"></script>
 <script>
 (function(){
@@ -1193,7 +1193,7 @@ function ukParts(d){try{return clockFormatter('clock',{timeZone:networks[network
 function isoTime(s){return typeof s==='string'&&s.length>=16?s.slice(11,16):'—';}
 function ukTime(ms){return ukParts(new Date(ms)).slice(0,2).join(':');}
 function countdown(ms){return ms<60000?'Due':Math.ceil(ms/60000)+' min';}
-function theme(){document.body.className=config.theme==='amber'?'':config.theme;document.body.classList.toggle('bus-mode',mode==='bus');if(window.TTFlaps)window.TTFlaps.render();tick();scheduleDestinationFit();}
+function theme(){document.body.className=config.theme==='amber'?'':config.theme;document.body.classList.toggle('bus-mode',mode==='bus');if(window.TTFlaps)window.TTFlaps.render();if(window.TTBlinds)window.TTBlinds.render();tick();scheduleDestinationFit();}
 function warning(s){put('warning',s);$('warning').style.display=s?'block':'none';}
 function connection(s,kind){put('connection',s);$('dot').className='dot '+(kind||'');}
 function cell(tr,s,cls){var td=document.createElement('td');td.textContent=s;if(cls)td.className=cls;tr.appendChild(td);return td;}
@@ -1297,7 +1297,7 @@ var hour=Number(p[0]);document.body.classList.toggle('dim',!!(config.dim&&(hour>
 /* A departure leaves the list the moment its time passes (live forecast if there is one, otherwise the timetable time), so the top row and Next train always change together. Only with fresh data: the offline copy is left as it was. */
 if(hasFresh()&&rows.length){var nowMs=now.getTime(),kept=rows.filter(function(d){var at=rowAt(d);return !(at<nowMs);});if(kept.length<rows.length){rows=kept;render();return;}}
 var next=null,best=Infinity;if(hasFresh()){rows.forEach(function(d){if(d.scheduled)return;var date=mode==='bus'?d.arrival:(d.departs&&d.departs.estimate&&d.departs.estimate.type==='forecast'?Date.parse(d.departs.estimate.at):NaN);var ms=date-now.getTime();if(ms>=0&&ms<best){best=ms;next=d;}});}
-put('nextTime',next?countdown(best):'—');put('nextDest',next?(mode==='bus'?busHeading(next.destination,next.line):next.destination.name):(lastUpdate?'No confirmed forecast':'Waiting for data'));if(window.TTFlaps)window.TTFlaps.head();
+put('nextTime',next?countdown(best):'—');put('nextDest',next?(mode==='bus'?busHeading(next.destination,next.line):next.destination.name):(lastUpdate?'No confirmed forecast':'Waiting for data'));if(window.TTFlaps)window.TTFlaps.head();if(window.TTBlinds)window.TTBlinds.head();
 if(lastUpdate){put('updated','Updated '+ukTime(lastUpdate)+(hasFresh()?'':' · limited'));if(goodFeed&&Date.now()-lastUpdate>(mode==='train'?150000:90000)){goodFeed=false;warning('Last update '+ukTime(lastUpdate)+' · Live data is out of date. Shown times are last known; check the operator.');connection('Stale','error');}}
 if(mode==='bus'){Array.prototype.forEach.call(document.querySelectorAll('[data-bus-time]'),function(td){var ms=Number(td.getAttribute('data-bus-time'));td.textContent=hasFresh()&&isFinite(ms)&&ms>Date.now()-30000?ukTime(ms):'—';});Array.prototype.forEach.call(document.querySelectorAll('[data-arrival]'),function(td){var ms=Number(td.getAttribute('data-arrival'))-Date.now();td.textContent=hasFresh()?(ms<-30000?'—':(compact?countdown(ms).replace(/ min$/,''):countdown(ms))):'—';});Array.prototype.forEach.call(document.querySelectorAll('[data-sched]'),function(td){var ms=Number(td.getAttribute('data-sched'))-Date.now();td.textContent=ms>-30000&&ms<5400000?'Sched. '+(compact?countdown(ms).replace(/ min$/,''):countdown(ms)):'Scheduled';});Array.prototype.forEach.call(document.querySelectorAll('[data-times]'),function(td){var now=Date.now(),parts=[],t=td.getAttribute('data-times').split('|').map(function(x){var q=x.split(':');return {a:Number(q[0]),s:q[1]==='1'};});if(t[0]&&t[0].s&&t[0].a-now>5400000){td.textContent='Scheduled';return;}if(!t[0].s&&!hasFresh()){td.textContent='—';return;}t.forEach(function(x){var ms=x.a-now;if(ms<-30000||(x.s&&ms>5400000))return;parts.push((x.s?'~':'')+(ms<60000?'Due':Math.ceil(ms/60000)));});if(!parts.length){td.textContent='—';return;}var one=parts.length===1&&parts[0]==='Due';if(parts.length>1&&window.matchMedia&&window.matchMedia('(max-width:700.98px)').matches){td.textContent='';var a=document.createElement('span');a.className='t-next';a.textContent=parts[0]+(compact||parts[0]==='Due'?'':' min');var b=document.createElement('span');b.className='t-more';b.textContent='then '+parts.slice(1).join(', ');td.appendChild(a);td.appendChild(b);return;}td.textContent=parts.join(', ')+(compact||one?'':' min');});}}
 function pageSize(){return soonIdx?200:config.count;}
@@ -1548,7 +1548,7 @@ else if(d.global){
  cell(tr,ge.type==='cancelled'?'Cancelled':ge.type==='forecast'?(hasFresh()?(d.departs.delay_minutes===0?'On time':d.estimatedTime):'Last known'):'Scheduled',ge.type==='cancelled'||d.departs.delay_minutes>0?'bad':ge.type==='forecast'&&hasFresh()?'ok':'bus-scheduled');
 }
 else{var t=d.departs||{},e=t.estimate||{},plat=d.platform||{},dest=d.destination||{};cell(tr,isoTime(t.scheduled));var dt=cell(tr,dest.name||'Unknown');var calls=(d.calling_points||[]).filter(function(c){return !c.time||!c.time.estimate||c.time.estimate.type!=='cancelled';}).map(function(c){return c.station&&c.station.name;}).filter(Boolean);if(config.calling&&calls.length)callingTicker(dt,calls);else if(d.service_class==='bus')sub(dt,'Rail replacement bus','operator replacement');else if(d.train&&d.train.operator&&d.train.operator.name)sub(dt,d.train.operator.name,'operator');var pt=cell(tr,plat.type==='known'?plat.number:'—');if(plat.type==='known'&&plat.source==='timetable')sub(pt,'Plan','planned');var status='No live info',cls='muted';if(e.type==='cancelled'){status='Cancelled';cls='bad';}else if(e.type==='delayed_no_estimate'){status='Delayed';cls='bad';}else if(e.type==='forecast'){if(!hasFresh()){status='Last known';cls='muted';}else if(t.delay_minutes===0){status='On time';cls='ok';}else{status=isoTime(e.at);cls=t.delay_minutes>0?'bad':'ok';}}var details=network==='ch'?stopDisclosure(tr,dt,'ch|'+retroKey(d)+'|'+d.train.operator.name,calls):trainDetails(d,tr,dt);if(network==='ch'&&e.type==='no_information')status='Scheduled';cell(tr,status,cls);}
-tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);if(retroNew&&mode==='train'&&retroNew[retroKey(d)])prepareRetro(tr,d.global?gt:dt);});tick();sizeCallingTickers();scheduleDestinationFit();runRetroTyping(retroDelay);busFix();if(window.TTFlaps)window.TTFlaps.render(Number(ukParts(new Date())[0]));restoreBoardFocus(focusKey);}
+tr.className+=(tr.className?' ':'')+'service-row';tbody.appendChild(tr);if(details)tbody.appendChild(details);if(retroNew&&mode==='train'&&retroNew[retroKey(d)])prepareRetro(tr,d.global?gt:dt);});tick();sizeCallingTickers();scheduleDestinationFit();runRetroTyping(retroDelay);busFix();if(window.TTFlaps)window.TTFlaps.render(Number(ukParts(new Date())[0]));if(window.TTBlinds)window.TTBlinds.render();restoreBoardFocus(focusKey);}
 /* Offline memory: the last good departures are kept on this device, so a fresh open with no signal still shows something useful. */
 var CACHE_KEY='tt-offline-v1',CACHE_MAX=12,CACHE_AGE=12*3600000;
 function cacheable(url){return /^https:\/\/api\.traini\.ac\/v1\/departures\//.test(url)||/^https:\/\/api\.tfl\.gov\.uk\/StopPoint\/[^?]+\/Arrivals/.test(url);}
