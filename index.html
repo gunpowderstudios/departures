@@ -1082,7 +1082,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="menu-grid"><button type="button" id="menuLive" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" id="displaySound" class="sound-control" title="Turn station sounds on or off">Sound on · tap</button><button type="button" id="menuSettings">Settings</button><button type="button" id="menuLocation">Location</button><button type="button" id="menuUpdate">Check for updates</button><button id="displayBtn" type="button" title="Full-screen departure board (F)">Full screen</button><button id="exitDisplay" type="button" hidden>Exit display</button></div>
 <div class="menu-pages"><button type="button" id="menuPrev">‹ Prev</button><span id="menuPageInfo">1 / 1</span><button type="button" id="menuNext">Next ›</button></div>
 <div id="displayStopGroup" class="hide"><label for="busStop">Bus stop</label></div>
-<div class="menu-info" data-nosnippet><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v16.0.38</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
+<div class="menu-info" data-nosnippet><div id="menuTravelState" role="status"></div><div><span id="dot" class="dot"></span><span id="connection">Connecting</span> <span id="updated"></span></div><div><a id="provider" href="https://traini.ac/" target="_blank" rel="noopener">Trainiac</a> · v16.0.39</div><p id="displayHint" role="status" hidden></p><div id="updateStatus" role="status">Checks automatically every 15 minutes.</div></div>
 <a class="menu-credit" href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a>
 </section>
 <section data-nosnippet id="modeBoard" aria-label="Nearby services" hidden></section><section class="board-summary" aria-label="Station and next departure">
@@ -1095,7 +1095,7 @@ html body #board #rows .stop-panel .stop-line:last-child{border-bottom:0}
 <div class="soon-row"><button type="button" class="trip-link" id="soonReset" disabled>Reset</button><button type="button" class="trip-link" id="soonBtn" aria-pressed="false" title="Tap to show only the next 30 mins, then an hour, then 2 hours, then everything">Next 30 mins</button></div>
 <div hidden data-nosnippet id="legacyControls"><button id="refreshBtn" type="button" class="with-icon">Refresh <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button id="soundBtn" type="button">Sound on · tap</button><button id="prevPage" type="button">‹ Prev</button><span id="pageInfo">1 / 1</span><button id="nextPage" type="button">Next ›</button></div>
 <p class="foot-slogan">Free &amp; open source · No ads · No tracking</p>
-<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span data-nosnippet class="version-stamp" aria-label="App version">v16.0.38</span></p>
+<p class="about-link"><a href="make-your-own/">Make your own</a> · <a href="about.html">About</a> · <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a> · <span data-nosnippet class="version-stamp" aria-label="App version">v16.0.39</span></p>
 </main>
 <div data-nosnippet id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><form id="settingsForm" class="settings"><h2 id="settingsTitle">Display settings</h2><p>Use any old tablet with a compatible web browser as your own live departure board. Preferences are saved on this device.</p>
 <label for="station">Train station name or 3-letter station code</label><p style="margin:0 0 6px">For a postcode, use the Location button.</p><div class="station-autocomplete"><input id="station" required maxlength="80" placeholder="Start typing a station name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="stationOptions"><div id="stationOptions" class="station-options" role="listbox" aria-label="Departure station suggestions"></div></div>
@@ -1175,7 +1175,7 @@ if([4,6,8,10].indexOf(Number(config.count))<0)config.count=8;config.count=Number
 var offlineTime=0,degraded=0,mode='train',rows=[],page=0,lastUpdate=0,goodFeed=false,busy=false,timer=null,requests=[],token=0,backoff=30,retryUntil=0,lastAttempt=0,stationName='',destinationName='',stopCache={},directionCache={},activeStops=[],bothDirections=false,busName='',defaultStops={'410':'Cypress Road','468':'Wharncliffe Gardens','196':'Wharncliffe Gardens'};
 var travelActive=false,travelHome=null,travelTimer=null,travelGeneration=0,travelLast=null,travelBusy=false,travelApplied=false,travelMessage='';
 // Follow location on every supported device unless explicitly switched off.
-var travelPrefKey=storageKey+'-travel',travelDefault=network==='gb';
+var travelPrefKey=storageKey+'-travel2',travelDefault=network==='gb';
 try{var storedTravel=localStorage.getItem(travelPrefKey);if(storedTravel==='on'||storedTravel==='off')travelDefault=storedTravel==='on';}catch(e){}
 function rememberTravel(on){try{localStorage.setItem(travelPrefKey,on?'on':'off');}catch(e){}}
 var travelFields=['tramDistance','regionalPoint','stopLetters','stopNames','transit','station','destination','busRoute','busStops','busStopIds','railFavourites','busRoutes','locationConfigured'];
@@ -1910,7 +1910,6 @@ function travelDialogOpen(){return $('overlay').className.indexOf('open')>=0||$(
 function scheduleTravel(delay){clearTimeout(travelTimer);if(travelActive&&!document.hidden)travelTimer=setTimeout(travelPoll,delay||60000);}
 function stopTravel(restore,refresh){startupFix=false;
  ++mapSerial;mapped={};foreign=false;clearExtra();
- rememberTravel(false);
  if(!travelActive){drawTabs();if(refresh!==false)reset();return;}
  ++travelGeneration;clearTimeout(travelTimer);travelTimer=null;travelBusy=false;travelLast=null;travelActive=false;
  if(restore&&travelHome){travelFields.forEach(function(k){config[k]=travelHome.values[k];});mode=travelHome.mode;}
@@ -2060,7 +2059,7 @@ function showGeoProblem(err){
  ['geoHelp','worldGeoHelp'].forEach(function(id){var box=$(id),title=document.createElement('strong'),list=document.createElement('ol');title.textContent='How to enable live location';box.appendChild(title);steps.forEach(function(step){li(list,step);});box.appendChild(list);box.hidden=false;});
 }
 function useHere(){
- if(travelActive){stopTravel(true);put('locCancel','Done');return;}
+ if(travelActive){rememberTravel(false);stopTravel(true);put('locCancel','Done');return;}
  endGeoAttempt();var attempt=geoAttempt;
  var btn=$('followLocation');btn.classList.add('geo-attempted');
  if(!navigator.geolocation||window.isSecureContext===false){showGeoProblem({code:0});return;}
@@ -2081,7 +2080,7 @@ function useHere(){
  }catch(e){fail(e);}
 }
 $('followLocation').onclick=useHere;$('locMore').onclick=function(){$('locationOverlay').className=$('locationOverlay').className.replace(' simple','');};
-$('worldFollow').onclick=function(){if(travelActive){stopTravel(true);closeLocation();}else useHere();};
+$('worldFollow').onclick=function(){if(travelActive){rememberTravel(false);stopTravel(true);closeLocation();}else useHere();};
 
 document.addEventListener('visibilitychange',function(){
  if(!travelActive)return;
