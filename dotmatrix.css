@@ -214,3 +214,18 @@ html:not(.display-mode) #trainQuick .q-dist{opacity:.8}
 .where-suggest .wt{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(150,160,150,.4);border-radius:6px;padding:2px 7px;white-space:nowrap}
 .where-suggest .wt .wi{display:inline-flex}
 .where-suggest .wt.major{border-color:#80ff48;color:#80ff48}
+
+/* Sticky time bar and collapsible nearby stations (phones). */
+#stickyTime{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 14px 6px;background:#030905;border-bottom:1px solid rgba(140,172,139,.3);color:#80ff48}
+#stickyTime[hidden]{display:none}
+#stickyTime span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b9d9b6;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+#stickyTime b{font-weight:400;font-synthesis:none;font-size:22px;letter-spacing:.05em;line-height:1}
+html.display-mode #stickyTime,html.display-mode #quickToggle{display:none!important}
+html body #quickToggle{display:none}
+@media(max-width:700.98px){
+ html body #quickToggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;margin:8px 0 0}
+ html body.bus-mode #quickToggle{display:none}
+ html body #quickToggle svg{transition:transform .15s}
+ html body #quickToggle.is-open svg{transform:rotate(180deg)}
+ html.q-collapsed body #trainQuick{display:none!important}
+}
