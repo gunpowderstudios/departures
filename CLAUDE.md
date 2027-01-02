@@ -158,9 +158,10 @@ Any rule that forces the dot-matrix font, uppercase or letter spacing must be wr
 
 | Width | Layout |
 |---|---|
-| Phones (≤700.98px) | Title on the left, no strapline. Only Location and a menu button (`#menuToggle`) at the top right. The menu button adds `.icons-open` to the header, which shows the other buttons: Home, Plan, Saved trips, Map, Where to?, Refresh, Sound, Share, Settings. Transport tabs (Trains, Buses, Trams…) below, just above the stations. These rules are in `dotmatrix.css` and apply only to `header.has-menu`, which is the live board's header. |
-| 701–1199px | Title on top. Buttons on the right, ending with the cog. Tabs full width below. |
-| 1200px and up | Tabs left, buttons right, on one row. |
+| All | Where to?, Location and a menu button (`#menuToggle`) always show. The menu button adds `.icons-open` to the header, which shows the others: Saved trips, Map, Refresh, Sound, Share, Settings. Plan and Get me home are reached from Where to?. These rules are in `dotmatrix.css` and apply only to `header.has-menu`, which is the live board's header. |
+| Phones (≤700.98px) | Title on the left, no strapline, buttons at the top right. Opened buttons go on a row below, then the transport tabs (Trains, Buses, Trams…). Nearby stations are behind a button (`#quickToggle`), closed by default. |
+| 701–1199px | Title on the left and buttons on the right, on one row. Tabs full width below. |
+| 1200px and up | Title on top. Tabs left, buttons right, on one row. |
 
 The tab row gets `.has-extra` when there are more transport tabs (Trams, Metro…). Test with those tabs as well as just Trains and Buses.
 

@@ -32,27 +32,35 @@ if(!ALLOWED){console.error('Unknown THEME "'+THEME+'". Use dots or flip.');proce
 const WIDTHS=(process.env.WIDTHS||'360,390,600,700,701,1000,1280').split(',').map(Number);
 const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
 const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];
-const HEADER=['homeBtn','tripBtn','thermosBtn','mapBtn','locationBtn','liveBtn','headerSound','shareBtn','settingsBtn'];
+const HEADER=['thermosBtn','mapBtn','locationBtn','liveBtn','headerSound','shareBtn','settingsBtn'];
 
 // Live board phone menu (≤700.98px): Where to?, Plan, Location and menu stay visible. Other buttons open and close with the menu.
 // From 701px the menu button is hidden and every button shows.
-const MENU_HIDES=HEADER.filter(id=>id!=='locationBtn'&&id!=='tripBtn');
+const MENU_HIDES=HEADER.filter(id=>id!=='locationBtn');
 async function checkMenu(p,where,width){
   const state=()=>p.evaluate(ids=>{
     const shown=id=>{const e=document.getElementById(id);return !!(e&&e.getClientRects().length&&e.getBoundingClientRect().width);};
     const t=document.getElementById('menuToggle');
     const h=document.querySelector('header');
-    const positions=['searchBtn','tripBtn','locationBtn','menuToggle'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,h:r.height};});
+    const positions=['searchBtn','locationBtn','menuToggle'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,h:r.height};});
     return{toggle:shown('menuToggle'),toggleH:t?Math.round(t.getBoundingClientRect().height):0,gap:t&&h?Math.round(h.getBoundingClientRect().right-t.getBoundingClientRect().right):0,expanded:t&&t.getAttribute('aria-expanded'),
-      positions,location:shown('locationBtn'),search:shown('searchBtn'),plan:shown('tripBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
+      positions,location:shown('locationBtn'),search:shown('searchBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
   },MENU_HIDES);
   const s=await state();
-  if(width>700){if(s.toggle)fail(where,'menu button shows above phone width');return;}
+  if(width>700){
+    if(!s.toggle){fail(where,'menu button is missing on the wide live board');return;}
+    if(s.toggleH!==44)fail(where,'menu button is '+s.toggleH+'px tall, expected 44');
+    if(s.shownIds.length)fail(where,'buttons that belong in the menu show while it is closed: '+s.shownIds.join(', '));
+    await p.click('#menuToggle');await p.waitForTimeout(200);
+    const w=await state();const miss=MENU_HIDES.filter(id=>w.shownIds.indexOf(id)<0);
+    if(miss.length)fail(where,'opening the menu does not show: '+miss.join(', '));
+    await p.click('#menuToggle');return;
+  }
   if(!s.toggle){fail(where,'menu button is missing on the phone live board');return;}
   if(s.toggleH!==44)fail(where,'menu button is '+s.toggleH+'px tall, expected 44');
   if(Math.abs(s.gap)>1)fail(where,'menu button ends '+s.gap+'px from the right edge of the buttons below it');
   if(!s.location)fail(where,'Location button is hidden on the phone live board');
-  if(!s.search||!s.plan)fail(where,'Where to? or Plan is hidden on the phone live board');
+  if(!s.search)fail(where,'Where to? is hidden on the phone live board');
   if(s.positions.some((r,i)=>r.h!==44||Math.abs(r.y-s.positions[0].y)>1||(i>0&&r.x<s.positions[i-1].right)))fail(where,'phone top-row controls overlap, differ in height, or are not aligned');
   if(s.expanded!=='false')fail(where,'menu button starts with aria-expanded="'+s.expanded+'", expected "false"');
   if(s.shownIds.length)fail(where,'buttons that belong in the menu show while it is closed: '+s.shownIds.join(', '));

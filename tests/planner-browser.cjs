@@ -205,6 +205,7 @@ async function run(){
   assert.equal(await searchHome.getAttribute('href'),'trip.html?home=1');
   assert.ok(await searchHome.isVisible());
   await searchHome.click();
+  await hp.locator('#takeHome').click();
   // The new page may not have built its status line yet.
   await hp.waitForFunction(()=>document.getElementById('status')&&document.getElementById('status').textContent.includes('found by TfL'));
   assert.equal(new URL(hp.url()).search,'?home=1');
@@ -212,7 +213,7 @@ async function run(){
   assert.equal(await hp.locator('#busTo').inputValue(),'Norwood Junction');
   calls=[];
 
-  async function goHome(want){await hp.goto(base+'/trip.html?mode=world&home=1');await hp.waitForFunction(re=>new RegExp(re).test(document.getElementById('status').textContent),want);}
+  async function goHome(want){await hp.goto(base+'/trip.html?mode=world&home=1');await hp.locator('#takeHome').click();await hp.waitForFunction(re=>new RegExp(re).test(document.getElementById('status').textContent),want);}
   await goHome('found by TfL');assert.equal(calls.filter(u=>u.includes('/v1/journey/')).length,0);
   assert.ok(calls.some(u=>u.includes('51.75355,-1.27004/to/51.39697,-0.07520')));
   assert.match(await hp.locator('article.journey').first().innerText(),/Oxford Rail Station/);
@@ -241,10 +242,11 @@ async function run(){
   // Exact live-page URL and saved postcode, with GPS granted: Find journeys
   // must use the same fallback as the automatic home shortcut.
   await hp.evaluate(()=>localStorage.setItem('trainspot-home-v1',JSON.stringify({postcode:'SE19 2DS',code:'NWD',name:'Norwood Junction'})));
-  outcome='rail404';calls=[];await hp.goto(base+'/trip.html?from=NWD&origin=Norwood%20Junction&home=1');
+  outcome='rail404';calls=[];await hp.goto(base+'/trip.html?from=NWD&origin=Norwood%20Junction&home=1');await hp.locator('#takeHome').click();
   await hp.waitForFunction(()=>document.getElementById('status').textContent.includes('National Rail options'));
   assert.equal(await hp.locator('#busFrom').inputValue(),'Current location');
   assert.ok(calls.some(u=>u.includes('/to/SE19 2DS?')));
+  await hp.click('#hsMore');
   calls=[];await hp.click('#find');
   await hp.waitForFunction(()=>document.getElementById('status').textContent.includes('National Rail options'));
   assert.ok(calls.some(u=>u.includes('/to/SE19 2DS?')));
@@ -258,9 +260,9 @@ async function run(){
   // Reproduce the actual shortcut link and saved postcode, then press Find
   // journeys after TfL fails. Use Oxford typed manually while GPS is denied.
   await hp.evaluate(()=>localStorage.setItem('trainspot-home-v1',JSON.stringify({postcode:'SE19 2DS',code:'NWD',name:'Norwood Junction'})));
-  outcome='rail404';calls=[];await hp.goto(base+'/trip.html?from=NWD&origin=Norwood%20Junction&home=1');
+  outcome='rail404';calls=[];await hp.goto(base+'/trip.html?from=NWD&origin=Norwood%20Junction&home=1');await hp.locator('#takeHome').click();
   await hp.waitForFunction(()=>document.getElementById('status').textContent.includes('Location unavailable'));
-  await hp.fill('#busFrom','Oxford');await hp.fill('#busTo','se192ds');await hp.click('#find');
+  await hp.click('#hsMore');await hp.fill('#busFrom','Oxford');await hp.fill('#busTo','se192ds');await hp.click('#find');
   await hp.waitForFunction(()=>document.getElementById('status').textContent.includes('National Rail options'));
   assert.ok(calls.some(u=>u.includes('/to/SE19 2DS?')));assert.ok(calls.some(u=>u.includes('/v1/journey/OXF/NWD')));
   assert.equal(await hp.locator('#busFrom').inputValue(),'Oxford');

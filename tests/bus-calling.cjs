@@ -36,6 +36,5 @@ if(process.argv[2]&&process.argv[3]){
  assert.equal(n.length,8);assert.equal(s.length,38);
  console.log('Real TfL 410 route sequence replay: '+n.length+' northbound and '+s.length+' southbound onward stops.');
 }
-assert.match(html,/id="homeBtn" href="trip.html\?home=1" aria-label="Get me home"/);
 assert.match(html,/\["homeBtn","displayHomeBtn"\]\.forEach/);
 console.log('410 calling-point and Get me home shortcut checks passed.');
