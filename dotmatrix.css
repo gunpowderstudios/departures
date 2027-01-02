@@ -242,9 +242,9 @@ html body #quickToggle{display:none}
 html body #saveLocalHome.save-home,html body.trip-page #saveHome{border-color:#80ff48!important;color:#80ff48!important}
 html body #saveLocalHome.save-home:disabled,html body.trip-page #saveHome:disabled{border-color:rgba(150,160,150,.4)!important;color:#b9d9b6!important;opacity:.7}
 
-/* Trams are blue: the tram board, the Where to? tag and the journey map. */
-html body.retro.tram-mode{--ink:#4da6ff;--ok:#4da6ff;--white:#4da6ff}
-html:not(.display-mode) .where-suggest .wt.tram{border-color:#4da6ff;color:#4da6ff}
+/* Trams are Tramlink green: the tram board, the Where to? tag and the journey map. */
+html body.retro.tram-mode{--ink:#84b817;--ok:#84b817;--white:#84b817}
+html:not(.display-mode) .where-suggest .wt.tram{border-color:#84b817;color:#84b817}
 /* Phones: Plan a trip is not in the top row (Where to? and Get me home cover it). */
 @media(max-width:700.98px){
  html:not(.display-mode) body header.has-menu #tripBtn#tripBtn#tripBtn#tripBtn{display:none!important}
