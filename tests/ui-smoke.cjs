@@ -1,6 +1,7 @@
 // Browser smoke test for the pages and their shared UI rules (see CLAUDE.md).
 // Run with: node tests/ui-smoke.cjs
 // Needs Playwright and Chrome (not a repo dependency): npm i -g playwright, or set PLAYWRIGHT_PATH to a playwright folder.
+// THEME=flip checks the Train Flip theme (default: dots, Dot Matrix). WIDTHS=360,390 checks only those widths, so runs can be split up.
 // It serves the repo itself on a free port, so no other server is needed.
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
@@ -26,6 +27,9 @@ const server=http.createServer((req,res)=>{
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
+const THEME=process.env.THEME||'dots',ALLOWED={dots:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf'],flip:['doto-400.ttf','doto-400-mixed.ttf','roboto-condensed-500.ttf','roboto-condensed-300.ttf','jost-460.ttf']}[THEME],FONT={dots:'doto-400.ttf',flip:'roboto-condensed-500.ttf'}[THEME];
+if(!ALLOWED){console.error('Unknown THEME "'+THEME+'". Use dots or flip.');process.exit(2);}
+const WIDTHS=(process.env.WIDTHS||'360,390,600,700,701,1000,1280').split(',').map(Number);
 const failures=[];const fail=(where,msg)=>failures.push(where+': '+msg);
 const PAGES=['','trip.html','trip.html?home=1','map.html','about.html','make-your-own/','led.html'];
 const HEADER=['thermosBtn','mapBtn','locationBtn','liveBtn','headerSound','shareBtn','settingsBtn'];
@@ -78,11 +82,12 @@ server.listen(0,'127.0.0.1',async()=>{
   if(process.env.CHROME_PATH)browser=await pw.chromium.launch({executablePath:process.env.CHROME_PATH});
   else try{browser=await pw.chromium.launch({channel:'chrome'});}catch(e){browser=await pw.chromium.launch();}
   try{
-    for(const width of [360,390,600,700,701,1000,1280]){
+    for(const width of WIDTHS){
       for(const page of PAGES){
         const where=(page||'index.html')+' @'+width;
         const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
         await ctx.addInitScript(()=>localStorage.setItem('trainspot-v11',JSON.stringify({station:'NWD',locationConfigured:true,returningUser:true})));
+        await ctx.addInitScript(t=>localStorage.setItem('tt-theme',t),THEME);
         const p=await ctx.newPage();const errors=[],fonts=new Set();
         p.on('pageerror',e=>errors.push(e.message));
         p.on('response',r=>{if(/\.ttf(\?|$)/.test(r.url()))fonts.add(r.url().split('/').pop().split('?')[0]+(r.ok()?'':' ('+r.status()+')'));});
@@ -91,7 +96,8 @@ server.listen(0,'127.0.0.1',async()=>{
         // Live data can fail offline; only report script errors that are not network related.
         errors.filter(m=>!/fetch|network|Failed to load|NetworkError/i.test(m)).forEach(m=>fail(where,'script error: '+m));
         if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))fail(where,'scrolls sideways');
-        for(const f of fonts)if(f!=='retro-led-tight.ttf')fail(where,'loads font '+f+' (only retro-led-tight.ttf should be used)');
+        for(const f of fonts)if(ALLOWED.indexOf(f)<0)fail(where,'loads font '+f+' (only '+ALLOWED.join(', ')+' should be used in the '+THEME+' theme)');
+        if(!fonts.has(FONT))fail(where,'does not load '+FONT);
         const r=await p.evaluate(({HEADER})=>{
           const out={};
           if(document.getElementById('settingsBtn')){
@@ -104,12 +110,16 @@ server.listen(0,'127.0.0.1',async()=>{
             .filter(e=>e.getClientRects().length&&!e.closest('.overlay'))
             .map(e=>[e.id||e.textContent.trim().slice(0,20),Math.round(e.getBoundingClientRect().height)])
             .filter(([,h])=>h!==44&&h!==30);
+          out.badBoxes=[...document.querySelectorAll('input,select,.top-tabs button')]
+            .filter(e=>e.getClientRects().length&&!/^(checkbox|radio|range)$/.test(e.type))
+            .map(e=>[e.id||e.name||e.tagName,Math.round(e.getBoundingClientRect().height)]).filter(([,h])=>h!==44);
           const h1=document.querySelector('h1:not(#stationName)');if(h1)out.h1=getComputedStyle(h1).fontSize;
           return out;
         },{HEADER});
         if(width>=701&&r.headerRow===false)fail(where,'live board header buttons are not on one row');
         if(r.backBeside===false)fail(where,'Departures button is not beside the title');
         if(r.backH&&r.backH!==44)fail(where,'Departures button is '+r.backH+'px tall, expected 44');
+        r.badBoxes.forEach(([n,h])=>fail(where,'"'+n+'" is '+h+'px tall, expected 44 like the buttons'));
         r.badButtons.forEach(([n,h])=>fail(where,'button "'+n+'" is '+h+'px tall, expected 44 (default) or 30 (small)'));
         if(r.h1&&r.h1!=='30px')fail(where,'page title is '+r.h1+', expected 30px');
         if(page===''){
@@ -127,5 +137,5 @@ server.listen(0,'127.0.0.1',async()=>{
     }
   }finally{await browser.close();server.close();}
   if(failures.length){console.error(failures.length+' UI check(s) failed:\n- '+failures.join('\n- '));process.exit(1);}
-  console.log('UI smoke checks passed: '+PAGES.length+' pages at 7 widths, no script errors, no sideways scroll, one dot-matrix font, desktop header on one row, phone top controls aligned, phone menu opens and closes, button sizes, title size.');
+  console.log('UI smoke checks passed: '+PAGES.length+' pages at '+WIDTHS.length+' widths in the '+THEME+' theme, no script errors, no sideways scroll, only the fonts the theme uses, desktop header on one row, phone top controls aligned, phone menu opens and closes, button sizes, title size.');
 });

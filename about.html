@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://timstimetable.com/about.html">
 <meta property="og:image" content="https://timstimetable.com/og-image-v2.png">
 <style>
-@font-face{font-family:LED;src:url(retro-led-tight.ttf) format('truetype');font-display:swap}
+@font-face{font-family:LED;src:url(doto-400.ttf) format('truetype');font-display:swap}
 *{box-sizing:border-box}html{font-synthesis:none;background:#060c08;color:#80ff48;font:18px LED,"Courier New",monospace}body{margin:0}
 main{max-width:760px;margin:auto;padding:24px 24px 60px}a{color:inherit}
 header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1f3a1f;padding-bottom:14px}
@@ -29,25 +29,27 @@ button,select,input,label,.back,.primary{font-family:LED,"Courier New",monospace
 .brand{font-size:19px}.brand small{font-size:var(--dm-min)}.brand img{width:42px;height:42px}@media(max-width:620px){.brand{font-size:16px}.brand small{font-size:var(--dm-min)}}
 @media(max-width:400px){.back{font-size:var(--dm-min);padding:8px 10px}.brand img{width:36px;height:36px}.brand small{font-size:var(--dm-min)}}
 </style>
-<link rel="stylesheet" href="dotmatrix.css?v=16.0.52"><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><link rel="stylesheet" href="ui.css?v=16.0.48">
+<link rel="stylesheet" href="dotmatrix.css?v=16.0.53"><link rel="stylesheet" href="accessibility.css?v=1.0.0"><script src="accessibility.js?v=1.0.0"></script><script src="theme.js?v=1.3.5"></script><link rel="stylesheet" href="ui.css?v=16.0.53">
 <style>/* Phones: title (two lines if needed) and the Departures button share the top row, as on the railway map */
-@media(max-width:560px){header{flex-wrap:nowrap!important}header .brand{min-width:0;line-height:1.15}header .brand img{flex:none}header .brand small{display:none!important}}</style>
+@media(max-width:560px){header{flex-wrap:nowrap!important}header .brand{min-width:0;line-height:1.15}header .brand img{flex:none}header .brand small{display:none!important}}
+html:not(.readable-text) main h1,html:not(.readable-text) main h2{text-transform:uppercase}</style>
+<link rel="stylesheet" href="flaps-pages.css?v=1.0.6">
 </head>
 <body class="sub-page"><main>
-<header><a class="brand" href="./"><img src="trainspotting.png" alt=""><span>TIM’S <br>TIMETABLE<small>A Live Transport Matrix · Free &amp; open source</small></span></a><a class="back" href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Departures</a></header>
-<h1>ABOUT</h1>
+<header><a class="brand" href="./"><svg class="train-icon" viewBox="0 0 192 192" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round"><path stroke-opacity=".17" d="M36 36h.01M155 36h.01M56 56h.01M76 56h.01M116 56h.01M135 56h.01M56 76h.01M76 76h.01M116 76h.01M135 76h.01M56 116h.01M135 116h.01M36 155h.01M76 155h.01M96 155h.01M116 155h.01M155 155h.01"/><path d="M56 36h.01M76 36h.01M96 36h.01M116 36h.01M135 36h.01M36 56h.01M96 56h.01M155 56h.01M36 76h.01M96 76h.01M155 76h.01M36 96h.01M56 96h.01M76 96h.01M96 96h.01M116 96h.01M135 96h.01M155 96h.01M36 116h.01M76 116h.01M96 116h.01M116 116h.01M155 116h.01M36 135h.01M56 135h.01M76 135h.01M96 135h.01M116 135h.01M135 135h.01M155 135h.01M56 155h.01M135 155h.01"/></svg><svg class="train-icon mode-icon icon-about" viewBox="2 2 32 32" width="36" height="36" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M18 2a16 16 0 1 0 0 32 16 16 0 1 0 0-32ZM18 8a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 1 1 0-5.2ZM13.5 15.5H20.2V25H22.8V28H13.2V25H15.8V18.5H13.5Z"/></svg><span>TIM’S <br>TIMETABLE<small>A Live Transport Matrix</small></span></a><a class="back" href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Departures</a></header>
+<h1>About</h1>
 <p>Tim’s Timetable is a free, open-source live transport board and journey planner in the style of the dot-matrix departure displays of the 1980s. It finds nearby transport, with live departures where the local data provider supports them. Where live forecasts are unavailable, the board identifies scheduled times, mapped stops or vehicle positions.</p>
-<h2>WHERE IT WORKS</h2>
+<h2>Where it works</h2>
 <ul><li>Great Britain: live trains, live bus arrivals in London, and live bus positions in supported areas across England</li><li>Berlin and Brandenburg, Switzerland, Norway, Hong Kong and the San Francisco Bay Area</li><li>Nearby stops worldwide from OpenStreetMap</li></ul>
-<h2>JOURNEY PLANNER</h2>
+<h2>Journey planner</h2>
 <p>The <a href="trip.html">journey planner</a> plans whole trips, including changes and walking. <strong>Get me home</strong> finds the best route from where you are to your home postcode, and Start journey guides you step by step.</p>
-<h2>USE IT ANYWHERE</h2>
+<h2>Use it anywhere</h2>
 <p>It runs in compatible browsers, can be added to a phone’s Home Screen, and works as a departure board on an old tablet or screen. <a href="make-your-own/">Turn your old tablet into a live departure matrix with our simple setup guide.</a> It is a progressive web app (PWA): open it in a browser or install it on a compatible device, with no subscriptions, advertising or registration. The <a href="https://github.com/gunpowderstudios/departures">source code</a> is available under the MIT licence for makers who want to learn, adapt or contribute. For a more conventional typeface, open Settings and enable Clear text mode; the original dot-matrix board remains the default.</p>
-<h2>ABOUT ME</h2>
+<h2>About me</h2>
 <p>Hello, I’m Tim. I’m a board game and graphic designer, and I studied typography and illustration at the London College of Printing. I built this app because the transport apps I tried were either full of ads or too small to read comfortably, which is especially hard if you’re partially sighted.</p>
 <p>I love 1980s LED displays because they were so easy to read from a distance. Big, simple, glowing letters. This board is also a small look back at that time, before everything got squeezed smaller and smaller.</p>
 <p>Clear lettering runs in the family. My late brother, Chris Sharville, designed the typeface <a href="https://en.wikipedia.org/wiki/Tiresias_(typeface)" target="_blank" rel="noopener">Tiresias</a> for the RNIB, working with John Gill, so that people with sight loss could read information easily. This app is, in its own small way, in that spirit.</p>
-<h2>A SHORT HISTORY OF DOT MATRIX</h2>
+<h2>A short history of dot matrix</h2>
 <p>Look closely at a letter on this board. It’s a pattern of dots. Switch a few of them off and others on, and you’ve got a different letter. The clever bit is how many ways people have found to make those dots change.</p>
 <p><strong>First came the clatter.</strong> In 1956, Solari installed a split-flap board at Liège station in Belgium. Each flap carried a printed character. When a departure changed, the flaps rattled round until the right letters fell into place. That familiar station sound came from a different technology altogether.</p>
 <p><strong>Dots you could hear.</strong> In 1961, Maurice Kenyon Taylor filed a US patent for a magnetic sign. Imagine a grid of tiny discs, dark on one side and bright on the other. A pulse flips a disc over with a click. Together, the discs spell out a destination.</p>

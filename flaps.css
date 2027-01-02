@@ -1,0 +1,199 @@
+/* Train Flip's split-flap train board. flaps.js adds html.flaps and the flaps themselves; without it, nothing here applies to the rows.
+   The repeated :not(#x…) parts only raise specificity, to win over the board's layered rules. */
+/* The "Flap Condensed" font is set up in theme.js, because every page uses it. */
+
+/* Colours of the board page, for trains and buses: black board, off-white letters. Buses can change the colour of their print (blinds.css). */
+html[data-theme="flip"] body.retro{--ink:#e5e2d5;--ok:#e5e2d5;--white:#e5e2d5;--muted:#b5b3a8;--bad:#ffc53d;--panel:#131313;--bg:#0b0b0b;--line:#2e2e2c}
+/* The same colours for the parts that have their own green: glows, lines, the opened row and the small buttons. */
+html[data-theme="flip"] body.retro #stationName:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro #nextTime:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro #nextDest:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro .next-label:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro .clock:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro .clock *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-shadow:none!important}
+html[data-theme="flip"] body.retro #board *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){text-shadow:none!important}
+html[data-theme="flip"] body.retro #rows .stop-title:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro #rows .stop-title *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#b5b3a8!important}
+html[data-theme="flip"] body.retro #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body.retro #rows .stop-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:rgba(181,179,168,.25)}
+html[data-theme="flip"] body.retro .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"].display-mode body.retro button.active:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:#131313!important}
+
+.flapbox{display:none}
+html.flaps .flap-said,html.flaps #rows .flap-noted{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0);white-space:nowrap!important}
+html.flaps .flapbox{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;height:var(--flap-h,40px)}
+html.flaps .flap{position:relative;display:block;-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;height:var(--flap-h,40px);-webkit-perspective:500px;perspective:500px}
+html.flaps .flapbox-time{max-width:calc(var(--flap-h,40px)*2.75)}
+/* A word in Arrives, such as Delayed, is as wide as a time. */
+html.flaps #board.flap-cols td:nth-child(4) .flapbox-word{max-width:calc(var(--flap-h,40px)*2.75)}
+html.flaps .flapbox-time .flap+.flap{margin-left:2px}
+html.flaps .flap-half{position:absolute;display:block;left:0;right:0;height:50%;overflow:hidden}
+html.flaps .flap-up{top:0;border-radius:4px 4px 0 0;background:#333;background:linear-gradient(#373737,#303030)}
+html.flaps .flap-dn{bottom:0;border-radius:0 0 4px 4px;background:#2c2c2c;background:linear-gradient(#2a2a2a,#2f2f2f)}
+html.flaps .flap-text{position:absolute;display:block;left:0;right:0;height:var(--flap-h,40px);font-size:calc(var(--flap-h,40px)*.64)}
+html.flaps .flap-up .flap-text{top:0}
+html.flaps .flap-dn .flap-text{bottom:0}
+html.flaps .flap-status .flap-text,html.flaps td:nth-child(4) .flapbox-word .flap-text{font-size:calc(var(--flap-h,40px)*.48)}
+html.flaps .flapbox-blank .flap-colon{visibility:hidden}
+html.flaps body .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before,html.flaps body .flap-colon:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{content:attr(data-v);display:block;font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400;font-synthesis:none;font-style:normal;font-variant-numeric:tabular-nums;line-height:var(--flap-h,40px)!important;letter-spacing:.025em!important;text-align:center;text-transform:none!important;text-shadow:none!important;white-space:pre;color:#e5e2d5}
+html.flaps body .flap-left .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{text-align:left;padding-left:calc(var(--flap-h,40px)*.22)}
+html.flaps body .flap-late:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#ffc53d}
+html.flaps .flap-colon{display:block;-webkit-flex:none;flex:none;width:calc(var(--flap-h,40px)*.2);font-size:calc(var(--flap-h,40px)*.64)}
+
+/* The falling leaf. Only there while it falls, so a resting board costs nothing to draw. */
+html.flaps .flap-leaf{position:absolute;display:none;left:0;right:0;top:0;height:50%;z-index:2;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+html.flaps .flap-leaf.go{display:block;-webkit-animation:flap-fall 110ms ease-in both;animation:flap-fall 110ms ease-in both}
+html.flaps .flap-leaf .flap-half{height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+html.flaps .flap-leaf .flap-dn{top:0;bottom:auto;-webkit-transform:rotateX(180deg);transform:rotateX(180deg)}
+@-webkit-keyframes flap-fall{from{-webkit-transform:rotateX(0)}to{-webkit-transform:rotateX(-180deg)}}
+@keyframes flap-fall{from{transform:rotateX(0)}to{transform:rotateX(-180deg)}}
+/* The gap between the halves (fainter behind small letters), and the hinge notches at each side. */
+html.flaps .flap::after{content:"";position:absolute;left:0;right:0;top:calc(50% - .75px);height:1.5px;background:#0b0b0b;box-shadow:0 1px 0 rgba(255,255,255,.07);z-index:3}
+html.flaps .flap-status::after,html.flaps td:nth-child(4) .flapbox-word .flap::after,html.flaps .flap-small::after{top:50%;height:1px;background:rgba(11,11,11,.5);box-shadow:none}
+html.flaps .flap::before{content:"";position:absolute;left:0;right:0;top:calc(50% - 5px);height:10px;z-index:4;background:linear-gradient(#131313,#131313) left/3px 100% no-repeat,linear-gradient(#131313,#131313) right/3px 100% no-repeat}
+
+/* Rows: the flaps are the row, so no lines and only a small gap. */
+html.flaps body #board #rows .service-row:not(#x1):not(#x2){border:0!important}
+html.flaps body #board #rows .service-row td:not(#x1):not(#x2){padding:3px 3px!important;border:0!important;background:none!important;vertical-align:top!important}
+html.flaps body #rows .train-toggle:not(#x1):not(#x2){display:block!important;width:100%;min-height:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+html.flaps body #rows .destination-line:not(#x1):not(#x2){display:block!important;position:relative;width:100%}
+html.flaps body #rows .destination-line:not(#x1):not(#x2)::after{position:absolute;right:11px;top:50%;margin:-5px 0 0;z-index:5;color:#b5b3a8}
+html.flaps body #rows .train-toggle[aria-expanded="true"] .destination-line:not(#x1):not(#x2)::after{margin-top:-4px}
+
+/* Platform numbers are short, so that column is half its usual width and the destination gets the rest. */
+html.flaps #board[data-layout="rail"] #widths col:nth-child(2){width:44%!important}
+html.flaps #board[data-layout="rail"] #widths col:nth-child(3){width:7%!important}
+/* The gaps after Departs and Arrives: widths from columns() in flaps.js. */
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(1){width:var(--dep-col)!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(2){width:auto!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(3){width:7.3%!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(4){width:var(--arr-col)!important}
+html.flaps #board.flap-cols[data-layout="rail"] #widths col:nth-child(5){width:18.75%!important}
+/* Every heading starts at the left edge of its flap (cells have 3px padding; the letters have about 1px of their own). */
+html.flaps body #board[data-layout="rail"] thead th:not(#x1):not(#x2){padding-left:2px!important;padding-right:0!important;text-align:left!important}
+@media(max-width:1100px){html.flaps #board[data-layout="rail"] #col3 .full-platform{display:none!important}html.flaps #board[data-layout="rail"] #col3 .short-platform{display:inline!important}}
+
+/* Headings and small print in the flaps' font, as on the real boards. */
+html.flaps body #board thead th:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board thead th *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .arr-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board .service-row .planned:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important;color:#b5b3a8}
+html.flaps body #board #rows .service-row td:not(#x1):not(#x2)::before{display:none!important}
+
+/* The rest of the train page's text, in the flaps' font: transport and station buttons, labels, the date and notes. */
+html.flaps body .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #trainQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #mapBtn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #displayNearby *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #warning:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #busFix:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .notice:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-panel>span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-title:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .stop-title span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows .flap-note:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;font-weight:400;font-synthesis:none}
+html.flaps body .top-tabs button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #trainQuick button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #mapBtn:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #displayNearby *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:16px!important;text-transform:none!important}
+html.flaps body .soon-row button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){height:30px!important;padding-top:0!important;padding-bottom:0!important}
+html.flaps body #subtitle:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #date:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #nextLabel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:17px!important;color:#b5b3a8;text-shadow:none!important;text-transform:none!important}
+
+/* Station name, clock and next train. Widths are fixed, as on a real board, so nothing jumps when the words change. */
+html.flaps .flaphead{font-size:calc(var(--flap-h,40px)*.64)}
+html.flaps .board-summary .station-strip,html.flaps .board-summary .clock-block{-webkit-align-self:flex-start;align-self:start}
+html.flaps .flaphead-stationName{margin-bottom:6px}
+html.flaps .board-summary.flap-stack{grid-template-columns:minmax(0,1fr);grid-template-areas:"station" "clock" "next"}
+html.flaps .board-summary.flap-stack .clock-block{justify-self:end}
+html.flaps .flaphead-nextTime{-webkit-flex:none;flex:none;width:4em}
+html.flaps .flaphead-nextDest{-webkit-flex:0 1 11em;flex:0 1 11em;width:auto;min-width:0;margin-left:auto}
+html.flaps .clock{display:-webkit-flex!important;display:flex!important;-webkit-align-items:flex-end;align-items:flex-end;-webkit-justify-content:flex-end;justify-content:flex-end;margin-bottom:6px}
+html.flaps .flaphead-clock{-webkit-flex:none;flex:none;width:calc(var(--flap-h,40px)*2.6)}
+html.flaps .flaphead-seconds{-webkit-flex:none;flex:none;width:calc(var(--flap-h,24px)*1.35);margin-left:6px}
+html.flaps .flapbox-secs .flap+.flap{margin-left:2px}
+@media(max-width:700.98px){
+ /* The date wraps under the clock, which leaves the station name as much room as possible. */
+ html.flaps body .board-summary .clock-block:not(#x1){width:-webkit-min-content;width:min-content;max-width:none}
+}
+
+/* Calling points: the same flaps, smaller. */
+html.flaps .flapbox-mini{--flap-h:28px}
+html.flaps body #board #rows .stop-panel .stop-line:not(.stop-title):not(#x1){-webkit-align-items:center;align-items:center;padding:2px 0!important;border:0!important}
+html.flaps #rows .stop-line .flapbox-name{-webkit-flex:1 1 0%;flex:1 1 0%;width:auto;min-width:0}
+html.flaps #rows .stop-line .flapbox-time,html.flaps #rows .stop-line .flapbox-word{-webkit-flex:none;flex:none;width:86px;margin-left:4px}
+html.flaps #rows .stop-line .flapbox span:not(#x1){margin:0}
+html.flaps #rows .stop-line .flapbox-time .flap+.flap:not(#x1){margin-left:2px}
+html.flaps #rows .stop-line .flap-note{margin:0 4px 0 10px;white-space:nowrap;font-size:15px}
+html.flaps #rows .stop-line .flap-note:empty{display:none}
+html.flaps #rows .stop-line .flapbox-word .flap-text{font-size:15px}
+html.flaps .flapbox-secs .flap::after,html.flaps .flapbox-mini .flap::after{top:50%;height:1px;background:rgba(11,11,11,.5);box-shadow:none}
+html.flaps .flapbox-secs .flap::before{display:none}
+html.flaps .flapbox-secs .flap-text{font-size:calc(var(--flap-h,24px)*.72)}
+html.flaps .flapbox-mini .flap::before{height:6px;top:calc(50% - 3px)}
+/* The list lines up with the flaps above it (3px is the space round each flap), with a gap before the next train. */
+html.flaps body #board #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:8px 3px 22px!important;border:0!important;background:none!important;box-shadow:none!important}
+/* The stop you asked for stands out by being brighter. */
+html.flaps body #rows .stop-line:not(.target) .flapbox-name .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#c9c7bc}
+html.flaps body #rows .stop-line.target .flapbox-name .flap-text:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#fff}
+
+/* Phones: time, destination and platform are flaps; arrival and status are plain text on the second line.
+   600px is where the board's own phone rows start (index.html). */
+@media(max-width:600px){
+ html.flaps #board{--flap-h:40px!important}
+ html.flaps body #board #rows .service-row:not(#x1):not(#x2){grid-template-columns:100px minmax(0,1fr) 36px!important;gap:4px!important;padding:5px 8px 7px!important;border:0!important;align-items:start!important}
+ html.flaps body #board #rows .service-row td:not(#x1):not(#x2){padding:0!important}
+ html.flaps body #board #rows .service-row td:nth-child(2):not(#x1):not(#x2){grid-column:2!important}
+ html.flaps body #board #rows .service-row td:nth-child(3):not(#x1):not(#x2){grid-column:3!important;grid-row:1!important}
+ html.flaps body #board #rows .service-row td:nth-child(4):not(#x1):not(#x2):not(#x3)::before{display:inline!important}
+ html.flaps #rows .flap-has-note .flap-said:not(#x1):not(#x2){display:none!important}
+ html.flaps #rows .flap-noted:not(#x1):not(#x2){position:static!important;display:inline!important;width:auto!important;height:auto!important;margin:0!important;clip:auto}
+ html.flaps body #board #rows .service-row td:nth-child(4):not(#x1):not(#x2){grid-column:1 / 3!important;grid-row:2!important}
+ html.flaps body #board #rows .service-row td:nth-child(5):not(#x1):not(#x2){grid-column:2 / 4!important;grid-row:2!important;justify-self:end}
+ /* The desktop headings are hidden on phones; show the three that sit over flaps. */
+ html.flaps body #board thead:not(#x1):not(#x2){position:static!important;display:block!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important}
+ html.flaps body #board thead tr:not(#x1):not(#x2){display:grid!important;grid-template-columns:100px minmax(0,1fr) 36px;grid-gap:4px;padding:6px 8px 0}
+ html.flaps body #board[data-layout="rail"] thead th:not(#x1):not(#x2){display:block!important;width:auto!important;padding:0!important;border:0!important;text-align:left!important}
+ html.flaps body #board thead th:nth-child(n+4):not(#x1):not(#x2){display:none!important}
+ html.flaps body #board #rows .stop-panel:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:4px 8px 20px!important}
+ html.flaps #rows td:nth-child(n+4) .flapbox{display:none}
+ html.flaps body #board #rows .service-row td:nth-child(n+4):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board #rows .service-row td:nth-child(n+4) .flap-said:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #board #rows .service-row td:nth-child(4):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;font-size:16px!important}
+ html.flaps #rows td:nth-child(n+4) .flap-said{position:static!important;width:auto!important;height:auto!important;clip:auto}
+}
+
+/* The popups (Settings, location, Saved trips and Where to?), to match Plan a trip. The same for trains and buses, so their colours are set here. */
+html[data-theme="flip"] body .overlay:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){--ink:#e5e2d5;--white:#e5e2d5;--muted:#b5b3a8;--line:#2e2e2c;--panel:#131313;--bg:#0b0b0b;color-scheme:dark}
+html[data-theme="flip"] body .overlay .settings:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:#131313!important;border-color:#2e2e2c!important;color:#e5e2d5!important;box-shadow:none!important}
+html[data-theme="flip"]:not(.readable-text) body .overlay *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:400!important;font-synthesis:none;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important}
+html[data-theme="flip"]:not(.readable-text) body .overlay input:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::placeholder{font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important}
+html[data-theme="flip"] body .overlay h2:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay h3:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay label:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay summary:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay strong:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay a:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .geo-help:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#e5e2d5!important}
+html[data-theme="flip"] body .overlay input:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay select:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background-color:#1c1c1b!important;border-color:#55534c!important;color:#e5e2d5!important}
+html[data-theme="flip"] body .overlay select:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e5e2d5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+html[data-theme="flip"] body .overlay input:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::placeholder{color:#8f8d83!important}
+/* Captions: smaller, lighter and close under what they explain. The location popup has a few of its own. */
+html[data-theme="flip"] body .overlay p:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay p *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .loc-credit:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .loc-credit *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay #followLocation span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .geo-help li:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#b5b3a8!important;font-size:15px!important;line-height:1.4!important}
+html[data-theme="flip"] body .overlay p a:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .loc-credit a:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){color:#e5e2d5!important}
+html[data-theme="flip"]:not(.readable-text) body .overlay p:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"]:not(.readable-text) body .overlay p *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"]:not(.readable-text) body .overlay .loc-credit:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"]:not(.readable-text) body .overlay .loc-credit *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"]:not(.readable-text) body .overlay #followLocation span:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"]:not(.readable-text) body .overlay .geo-help li:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){font-family:"Flap Condensed Light","Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important}
+html[data-theme="flip"] body .overlay #searchRadiusNote:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){margin-top:8px!important}
+html[data-theme="flip"] body .overlay details p:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){margin-top:0!important}
+html[data-theme="flip"] body .overlay #mapFinder>a:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:15px!important}
+html[data-theme="flip"]:not(.readable-text) body .overlay #mapFinder>a:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){font-family:"Flap Condensed Light","Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important}
+html[data-theme="flip"] body .overlay #ukChoices:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){margin-top:8px}
+/* Buttons */
+html[data-theme="flip"] body .overlay button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:#131313!important;border-color:rgba(181,179,168,.4)!important;color:#b5b3a8!important}
+html[data-theme="flip"] body .overlay button:not(#followLocation):not([role=option]):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-size:16px!important}
+@media(hover:hover){html[data-theme="flip"] body .overlay button:hover:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:#e5e2d5!important}}
+html[data-theme="flip"] body .overlay button.primary:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay button.active:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay button[aria-pressed="true"]:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay button[aria-expanded="true"]:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:#e5e2d5!important;color:#e5e2d5!important}
+html[data-theme="flip"] body .overlay button.primary:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){box-shadow:inset 0 0 0 1px #e5e2d5!important}
+html[data-theme="flip"] body .overlay button.primary:active:not(:disabled):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:#e5e2d5!important;color:#131313!important}
+html[data-theme="flip"] body .overlay .actions button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .loc-foot button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){height:30px;padding-top:0!important;padding-bottom:0!important}
+html[data-theme="flip"] body .overlay.welcome #followLocation:not(.geo-attempted):not([aria-pressed=true]):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:#e5e2d5!important;box-shadow:none!important}
+html[data-theme="flip"] body .overlay button:focus-visible:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay input:focus:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay select:focus:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay a:focus-visible:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay summary:focus-visible:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){outline-color:#e5e2d5!important}
+/* Links that look like buttons. */
+html[data-theme="flip"] body .overlay .trip-link:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){background:#131313!important;border-color:rgba(181,179,168,.4)!important;color:#b5b3a8!important;font-size:16px!important}
+@media(hover:hover){html[data-theme="flip"] body .overlay .trip-link:hover:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){border-color:#e5e2d5!important}}
+/* Settings: tick boxes, volume and suggestions. */
+html[data-theme="flip"] body .overlay input[type=checkbox]:checked:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){background-color:#e5e2d5!important;border-color:#e5e2d5!important}
+html[data-theme="flip"] body .overlay input[type=checkbox]:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay input[type=range]:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){accent-color:#e5e2d5}
+html[data-theme="flip"] body .overlay .station-options:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .where-suggest:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){background:#1c1c1b!important;border-color:#55534c!important}
+html[data-theme="flip"] body .overlay .station-options button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .where-suggest button:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){background:transparent!important;border-color:#2e2e2c!important}
+html[data-theme="flip"] body .overlay .station-options button:hover:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .station-options button:focus:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .station-options button[aria-selected="true"]:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .where-suggest button:hover:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .where-suggest button:focus:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .where-suggest button[aria-selected="true"]:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){background:#2c2c2c!important;color:#e5e2d5!important}
+html[data-theme="flip"] body .overlay .where-suggest .wt:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .where-suggest .wh:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:#55534c!important;color:#b5b3a8!important}
+html[data-theme="flip"] body .overlay .where-suggest .wt.major:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){border-color:#b5b3a8!important;color:#e5e2d5!important}
+html[data-theme="flip"] body .overlay #formError:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#ffc53d!important}
+/* Saved trips: problems are amber, as on the board. */
+html[data-theme="flip"] body .overlay .th-name:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .th-time:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"] body .overlay .th-s0:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#e5e2d5!important}
+html[data-theme="flip"] body .overlay .th-s1:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .th-s2:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8),html[data-theme="flip"] body .overlay .th-bad:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){color:#ffc53d!important}
+html[data-theme="flip"] body .overlay .th-meta:not(.th-bad):not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){color:#b5b3a8!important;font-size:15px!important}
+html[data-theme="flip"]:not(.readable-text) body .overlay .th-meta:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7):not(#x8){font-family:"Flap Condensed Light","Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important}
+
+/* The line's name on Elizabeth line and Overground trains. Drawn from data-v, like the flaps; an opened train has it in its real text. */
+html.flaps .flap-line{position:absolute;right:32px;top:0;z-index:3;height:var(--flap-h,40px);line-height:var(--flap-h,40px);white-space:nowrap;pointer-events:none}
+html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{content:attr(data-v);display:block;font:400 15px/var(--flap-h,40px) "Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important}
+html.flaps body #rows tr[data-operator="XR"] .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#a48fe0}
+html.flaps body #rows tr[data-operator="LO"] .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{color:#ee7c0e}
+html.flaps body #rows tr[data-operator="XR"] .operator:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html.flaps body #rows tr[data-operator="LO"] .operator:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){display:none!important}
+@media(max-width:700.98px){
+ html.flaps .flap-line{position:static;height:auto;line-height:inherit;margin-left:12px}
+ html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{display:inline;line-height:inherit!important}
+}
+@media(min-width:701px) and (max-width:999.98px){html.flaps .flap-line{right:28px}html.flaps body #rows .flap-line:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7)::before{font-size:14px!important}}
+
+/* The disruption notice above the trains. */
+html[data-theme="flip"]:not(.readable-text) body #disruptionNote:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7),html[data-theme="flip"]:not(.readable-text) body #disruptionNote *:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){font-family:"Flap Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif!important;font-size:16px!important;line-height:1.4!important;letter-spacing:.025em!important;text-transform:none!important;text-shadow:none!important}
+html[data-theme="flip"]:not(.readable-text) body #disruptionNote:not(#x1):not(#x2):not(#x3):not(#x4):not(#x5):not(#x6):not(#x7){padding:12px 16px}
