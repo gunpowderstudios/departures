@@ -1043,7 +1043,7 @@ if(query('mode')!=='world'&&query('mode')!=='rail'){
  if(query('here')==='1')locateBus(function(){if(query('go')==='1')find.click();});
 }
 if(query('home')==='1'){document.documentElement.classList.add('home-simple');var h1=document.querySelector('h1'),intro=document.querySelector('.intro');if(h1)h1.textContent='Get me home';if(intro)intro.textContent=home?'Your route home from where you are now.':'Set your home once and it is saved on this device. Then Get me home plans your route from wherever you are.';document.title='Get me home \u00b7 Tim\u2019s Timetable';}
-if(query('home')==='1'){if(!home)showHome(true);}
+if(query('home')==='1'){if(!home||query('sethome')==='1')showHome(true);}
 
 
 // Share the itinerary that was actually returned, rather than edited search fields.
