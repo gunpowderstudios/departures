@@ -32,7 +32,7 @@ const HEADER=['homeBtn','tripBtn','thermosBtn','mapBtn','locationBtn','liveBtn',
 
 // Live board phone menu (≤700.98px): Where to?, Plan, Location and menu stay visible. Other buttons open and close with the menu.
 // From 701px the menu button is hidden and every button shows.
-const MENU_HIDES=HEADER.filter(id=>id!=='locationBtn'&&id!=='tripBtn');
+const MENU_HIDES=HEADER.filter(id=>id!=='locationBtn'&&id!=='tripBtn'&&id!=='homeBtn');
 async function checkMenu(p,where,width){
   const state=()=>p.evaluate(ids=>{
     const shown=id=>{const e=document.getElementById(id);return !!(e&&e.getClientRects().length&&e.getBoundingClientRect().width);};
