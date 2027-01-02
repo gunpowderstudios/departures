@@ -237,3 +237,7 @@ html body #quickToggle{display:none}
 }
 @media(max-width:400.98px){html:not(.display-mode) body header.has-menu .brand .brand-title{font-size:14px!important;letter-spacing:0!important}html:not(.display-mode) body header.has-menu .brand{gap:6px}}
 @media(max-width:400.98px){html:not(.display-mode) body header.has-menu .brand .train-icon{display:none!important}}
+
+/* Save home buttons: clear green outline. */
+html body #saveLocalHome.save-home,html body.trip-page #saveHome{border-color:#80ff48!important;color:#80ff48!important}
+html body #saveLocalHome.save-home:disabled,html body.trip-page #saveHome:disabled{border-color:rgba(150,160,150,.4)!important;color:#b9d9b6!important;opacity:.7}
