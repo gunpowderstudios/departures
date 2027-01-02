@@ -91,7 +91,7 @@ select::-ms-expand{display:none}
 html body .back{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;border-width:1px;border-style:solid;border-radius:7px}
 /* Dot-matrix text: 2px more line spacing when it wraps */
 html body button,html body label,html body .back{line-height:calc(1em + 2px)!important}
-</style><link rel="stylesheet" href="ui.css?v=1.0.14">
+</style><link rel="stylesheet" href="ui.css?v=16.0.48">
 <style>/* Phones: title (two lines if needed) and the Departures button share the top row, as on the railway map (this page has the strapline, so it needs a little more room) */
 @media(max-width:599.98px){header{flex-wrap:nowrap!important}header .brand{min-width:0;line-height:1.15}header .brand img{flex:none}header .brand small{display:none!important}}</style>
 <style>
@@ -160,6 +160,7 @@ html.home-simple .hs-change{flex:0 0 auto;min-height:30px;padding:4px 10px}
 html.home-simple .intro,html.home-simple .transport-picker,html.home-simple #worldPlanner,html.home-simple #planner,html.home-simple .home-detail,html.home-simple #editHome{display:none!important}
 html.home-simple .home-top{display:block}
 html.home-simple .home-top .home-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-color:#80ff48!important;color:#80ff48!important}
+.home-options{margin:12px 0 0}.home-options summary{cursor:pointer;min-height:30px;display:inline-flex;align-items:center;padding:4px 10px;border:1px solid rgba(150,160,150,.4);border-radius:8px;color:#b9d9b6;font-size:14px;letter-spacing:.08em;text-transform:uppercase;list-style:none}.home-options summary::-webkit-details-marker{display:none}.home-options summary:after{content:"";width:8px;height:8px;margin-left:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}.home-options[open] summary{border-color:#80ff48;color:#80ff48}.home-options[open] summary:after{transform:rotate(225deg) translate(-2px,-2px)}.home-options-body{margin:12px 0 0}.home-options-body select{width:100%}
 .hs-more{display:none}html.home-simple .hs-more{display:block;margin:0 0 14px;text-align:center}
 </style>
 <script>if(/[?&]home=1(&|$)/.test(location.search))document.documentElement.className+=" home-simple";</script>
@@ -170,9 +171,10 @@ html.home-simple .home-top .home-go{display:flex;align-items:center;justify-cont
 <section class="panel home-panel" aria-label="Home journey">
 <div class="hs" id="hsBoxes"><div class="hs-box"><span class="hs-label">From</span><strong class="hs-val">Your location</strong></div><div class="hs-box"><span class="hs-label">To</span><div class="hs-val"><strong id="hsHome">Set your home</strong><span id="hsHomeSub"></span></div><button type="button" id="hsChange" class="hs-change">Change</button></div></div>
 <div class="home-top"><button class="home-go with-icon" type="button" id="takeHome"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 12 3l8 7v11H4z"/><path d="M8 14h8m-3-3 3 3-3 3"/></svg> Get me home</button><div class="home-detail"><strong id="homeStationLabel">Set your home</strong><span class="small" id="homePostcodeLabel">Find your way home from your location.</span></div><button class="home-edit" type="button" id="editHome" aria-expanded="false" aria-controls="homeForm">Set home</button></div>
-<form id="homeForm" class="home-form" hidden><div class="home-fields"><div class="field"><label for="homePostcode">Home postcode, road or place</label><input id="homePostcode" type="text" placeholder="e.g. SW1A 1AA or Howden Road, Norwood" autocapitalize="words" autocomplete="off" required><div class="suggest" id="homePlaces" hidden></div></div><button type="submit" id="lookupHome">Find home stations</button></div>
+<details class="home-options" id="homeOptions"><summary>Route options</summary><div class="home-options-body"><label for="homePref">Route type</label><select id="homePref"><option value="">Best overall</option><option value="leasttime">Fastest</option><option value="leastinterchange">Fewest changes</option><option value="leastwalking">Least walking</option></select></div></details>
+<form id="homeForm" class="home-form" hidden><div class="home-fields"><div class="field"><label for="homePostcode">Home postcode, road or place</label><input id="homePostcode" type="text" placeholder="e.g. SW1A 1AA or Howden Road, Norwood" autocapitalize="words" autocomplete="off" required><div class="suggest" id="homePlaces" hidden></div></div><button type="submit" id="lookupHome">Save home</button></div>
 <div class="home-stations" id="homeStations" hidden><label for="homeStation">Choose your preferred home station</label><select id="homeStation"></select><label for="homeRoad">Your road (optional)</label><select id="homeRoad"></select></div>
-<button class="primary" id="saveHome" type="button" disabled>Save home on this device</button>
+<button class="primary" id="saveHome" type="button" disabled hidden>Save home on this device</button>
 <p class="hint">Home is saved in this browser on this device only. Searches and journey details are shared with our data providers.</p><details class="hint"><summary>Privacy details</summary><p>Postcodes.io, TfL and OpenStreetMap’s Photon receive postcode, London stop and place searches, including suggestions as you type. Your start and destination are shared with the journey provider.</p></details><button id="clearHome" type="button" hidden>Forget home</button></form>
 <p id="homeStatus" class="hint home-note" role="status" aria-live="polite" hidden></p>
 </section>
@@ -189,7 +191,7 @@ html.home-simple .home-top .home-go{display:flex;align-items:center;justify-cont
 <p class="example" id="railSave"><button id="saveTrip" type="button" class="with-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg> Add to Saved trips</button> <span class="hint" id="saveMsg" role="status" aria-live="polite"></span></p>
 </form>
 <section aria-label="Journey results"><p id="status" role="status" aria-live="polite"></p><div id="results"></div></section>
-<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a><span class="version">v16.0.47</span></footer>
+<footer><a href="https://traini.ac/" target="_blank" rel="noopener">Rail data: Trainiac</a><a href="https://tfl.gov.uk/" target="_blank" rel="noopener">TfL Open Data</a><a href="https://www.nationalrail.co.uk/" target="_blank" rel="noopener">Check with National Rail</a><a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener">© 2026 Gunpowder Studios Ltd</a><span class="version">v16.0.48</span></footer>
 </main><script src="feeds.js?v=1.1.0"></script><script src="transport-engine.js?v=16.0.37"></script><script src="share.js?v=16.0.29"></script>
-<script src="fuzzy.js?v=16.0.20"></script><script src="trip.js?v=16.0.45"></script><script src="iconfit.js?v=1.0.0"></script>
+<script src="fuzzy.js?v=16.0.20"></script><script src="trip.js?v=16.0.48"></script><script src="iconfit.js?v=1.0.0"></script>
 </body></html>

@@ -101,7 +101,7 @@ function homeStationsFor(lat,lon){
  homeCandidates=nearest(lat,lon,5);
  if(!homeCandidates.length||homeCandidates[0].km>40){homeMessage('No nearby Great Britain railway station found.');return false;}
  homeSelect.textContent='';homeCandidates.forEach(function(s){var o=el('option','',s.name+' \u00b7 '+s.km.toFixed(1)+' km away',homeSelect);o.value=s.code;});
- byId('homeStations').hidden=false;byId('saveHome').disabled=false;homeMessage('Choose the station you would normally use, then tap Save home on this device. Distances are straight-line.');return true;
+ byId('homeStations').hidden=false;byId('saveHome').disabled=false;return true;
 }
 function homePlaceLookup(q){
  if(q.length<3){homeMessage('Enter a postcode, or a road, village or place name.');return;}
@@ -117,17 +117,18 @@ function homePlaceLookup(q){
   if(!out.length){homeMessage('Could not find that place. Try a postcode, or a nearby town or road.');return;}
   var box=byId('homePlaces');box.textContent='';
   out.slice(0,5).forEach(function(o){var b=el('button','k-place',undefined,box);b.type='button';el('span','sg-name',o.label,b);
-   b.onclick=function(){box.hidden=true;box.textContent='';homePc.value=o.label;placeChoice={label:o.label,ll:o.lat.toFixed(5)+','+o.lon.toFixed(5)};byId('homeRoad').hidden=true;var rl=document.querySelector('label[for="homeRoad"]');if(rl)rl.hidden=true;if(!homeStationsFor(o.lat,o.lon))placeChoice=null;};
+   b.onclick=function(){box.hidden=true;box.textContent='';homePc.value=o.label;placeChoice={label:o.label,ll:o.lat.toFixed(5)+','+o.lon.toFixed(5)};byId('homeRoad').hidden=true;var rl=document.querySelector('label[for="homeRoad"]');if(rl)rl.hidden=true;if(!homeStationsFor(o.lat,o.lon))placeChoice=null;else byId('saveHome').onclick();};
   });
   box.hidden=false;homeMessage('Pick your place from the list.');
  });
 }
 byId('editHome').onclick=function(){stopHomeTrip();if(homeForm.hidden)homeMessage('');showHome(homeForm.hidden);};
 homePc.addEventListener('input',function(){invalidateLookup();homeMessage('');});
-homeForm.onsubmit=function(e){e.preventDefault();invalidateLookup();var pc=normalPostcode(homePc.value);if(!stations.length){homeMessage('Station list is not available yet. Please try again or reload the page.');return;}if(!pc){homePlaceLookup(homePc.value.trim());return;}byId('homeRoad').hidden=false;var rl0=document.querySelector('label[for="homeRoad"]');if(rl0)rl0.hidden=false;homePc.value=pc;var id=lookupId;byId('lookupHome').disabled=true;homeMessage('Finding stations near your home…');request('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc),function(err,data){if(id!==lookupId)return;byId('lookupHome').disabled=false;var r=data&&data.result;if(err||!r||!isFinite(r.latitude)||!isFinite(r.longitude)||r.latitude===null||r.longitude===null){homeMessage('Could not find that postcode. Check it and try again.');return;}homeCandidates=nearest(Number(r.latitude),Number(r.longitude),5);if(!homeCandidates.length||homeCandidates[0].km>40){homeMessage('No nearby Great Britain railway station found.');return;}homeCandidates.forEach(function(s){var o=el('option','',s.name+' · '+s.km.toFixed(1)+' km away',homeSelect);o.value=s.code;});if(home&&home.postcode===pc&&homeCandidates.some(function(s){return s.code===home.code;}))homeSelect.value=home.code;byId('homeStations').hidden=false;byId('saveHome').disabled=false;loadRoads(Number(r.latitude),Number(r.longitude),pc);homeMessage('Choose the station you would normally use, then tap Save home on this device. Distances are straight-line.');});};
-byId('saveHome').onclick=function(){var pc=normalPostcode(homePc.value),s=homeCandidates.filter(function(x){return x.code===homeSelect.value;})[0];if(!s||(!pc&&!placeChoice))return;if(pc){home={postcode:pc,code:s.code,name:s.name};var rd=byId('homeRoad').value;if(rd)home.road=rd;}else{home={postcode:'',label:placeChoice.label,ll:placeChoice.ll,code:s.code,name:s.name};}var saved=true;try{localStorage.setItem(homeKey,JSON.stringify(home));}catch(e){saved=false;}showHome(false);homeUI();homeMessage(saved?'Home saved in this browser. Tap Get me home when you’re out.':'Home set for this session only; browser storage is unavailable.');};
+homeForm.onsubmit=function(e){e.preventDefault();invalidateLookup();var pc=normalPostcode(homePc.value);if(!stations.length){homeMessage('Station list is not available yet. Please try again or reload the page.');return;}if(!pc){homePlaceLookup(homePc.value.trim());return;}byId('homeRoad').hidden=false;var rl0=document.querySelector('label[for="homeRoad"]');if(rl0)rl0.hidden=false;homePc.value=pc;var id=lookupId;byId('lookupHome').disabled=true;homeMessage('Finding stations near your home…');request('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc),function(err,data){if(id!==lookupId)return;byId('lookupHome').disabled=false;var r=data&&data.result;if(err||!r||!isFinite(r.latitude)||!isFinite(r.longitude)||r.latitude===null||r.longitude===null){homeMessage('Could not find that postcode. Check it and try again.');return;}homeCandidates=nearest(Number(r.latitude),Number(r.longitude),5);if(!homeCandidates.length||homeCandidates[0].km>40){homeMessage('No nearby Great Britain railway station found.');return;}homeCandidates.forEach(function(s){var o=el('option','',s.name+' · '+s.km.toFixed(1)+' km away',homeSelect);o.value=s.code;});if(home&&home.postcode===pc&&homeCandidates.some(function(s){return s.code===home.code;}))homeSelect.value=home.code;byId('homeStations').hidden=false;byId('saveHome').disabled=false;loadRoads(Number(r.latitude),Number(r.longitude),pc);byId('saveHome').onclick();});};
+byId('saveHome').onclick=function(){var pc=normalPostcode(homePc.value),s=homeCandidates.filter(function(x){return x.code===homeSelect.value;})[0];if(!s||(!pc&&!placeChoice))return;if(pc){home={postcode:pc,code:s.code,name:s.name};var rd=byId('homeRoad').value;if(rd)home.road=rd;}else{home={postcode:'',label:placeChoice.label,ll:placeChoice.ll,code:s.code,name:s.name};}var saved=true;try{localStorage.setItem(homeKey,JSON.stringify(home));}catch(e){saved=false;}showHome(false);homeUI();homeMessage(saved?'Home saved: '+(home.postcode||home.label)+' · '+home.name+'. It stays in this browser. Tap Get me home when you’re out.':'Home set for this session only; browser storage is unavailable.');};
 byId('clearHome').onclick=function(){stopHomeTrip();try{localStorage.removeItem(homeKey);}catch(e){}home=null;homeUI();showHome(false);homeMessage('Home cleared.');};
 byId('hsChange').onclick=function(){byId('editHome').onclick();};
+(function(){var hp=byId('homePref');if(!hp)return;try{var v=localStorage.getItem('tt-home-pref');if(v&&[].some.call(hp.options,function(o){return o.value===v;}))hp.value=v;}catch(e){}hp.onchange=function(){try{localStorage.setItem('tt-home-pref',hp.value);}catch(e){}};})();
 byId('hsMore').onclick=function(){document.documentElement.classList.remove('home-simple');};
 takeHome.onclick=function(){
  if(homeBusy)return;
@@ -864,7 +865,7 @@ function tryHomeSearch(){
  homeRoute({manual:true,point:pt,fromName:origin});return true;
 }
 function homeRoute(opts){
- opts=opts||{};var w=opts.manual?whenState():{arr:false,date:"",time:""},pref=opts.manual?byId("busPref").value:"";
+ opts=opts||{};var w=opts.manual?whenState():{arr:false,date:"",time:""},pref=opts.manual?byId("busPref").value:(byId("homePref")?byId("homePref").value:"");
  showHome(false);guideStop();stopHomeTrip();
  // Make the editable journey fields match the actual request, including if
  // location permission is denied or the user chooses Later journeys.
@@ -1041,7 +1042,7 @@ if(query('mode')!=='world'&&query('mode')!=='rail'){
  if(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(query('dll')||''))busToChoice=query('dll');if(/^[0-9A-Za-z]{6,16}$/.test(query('dsid')||''))busToChoice=query('dsid');
  if(query('here')==='1')locateBus(function(){if(query('go')==='1')find.click();});
 }
-if(query('home')==='1'){var h1=document.querySelector('h1'),intro=document.querySelector('.intro');if(h1)h1.textContent='Get me home';if(intro)intro.textContent=home?'Your route home from where you are now.':'Set your home once and it is saved on this device. Then Get me home plans your route from wherever you are.';document.title='Get me home \u00b7 Tim\u2019s Timetable';}
+if(query('home')==='1'){document.documentElement.classList.add('home-simple');var h1=document.querySelector('h1'),intro=document.querySelector('.intro');if(h1)h1.textContent='Get me home';if(intro)intro.textContent=home?'Your route home from where you are now.':'Set your home once and it is saved on this device. Then Get me home plans your route from wherever you are.';document.title='Get me home \u00b7 Tim\u2019s Timetable';}
 if(query('home')==='1'){if(!home)showHome(true);}
 
 

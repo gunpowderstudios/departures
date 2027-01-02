@@ -41,3 +41,14 @@ html body header .brand .brand-title{font-size:17px!important;line-height:1.06!i
 @media(max-width:700.98px){html body header .brand small,html body header .brand .brand-thanks{display:none!important}}
 @media(min-width:701px){html body header .brand,html body header .brand .brand-title{font-size:19px!important}html body header .brand br{display:none}}
 
+
+/* Form fields are dot-matrix green on dark (or the system font in Readable text). No pale autofill boxes. */
+html:not(.readable-text) body input:not([type=checkbox]):not([type=radio]):not([type=range]),html:not(.readable-text) body select,html:not(.readable-text) body textarea{font-family:LED,"Trainspot LED",Matrix,monospace!important;font-weight:400!important;font-synthesis:none;letter-spacing:.08em;color:#80ff48!important;background-color:#08160c!important;caret-color:#80ff48}
+html:not(.readable-text) body input::placeholder,html:not(.readable-text) body textarea::placeholder{font-family:LED,"Trainspot LED",Matrix,monospace!important;color:#b9d9b6!important;opacity:.75;letter-spacing:.06em}
+html body input:-webkit-autofill,html body input:-webkit-autofill:hover,html body input:-webkit-autofill:focus,html body select:-webkit-autofill,html body textarea:-webkit-autofill{-webkit-text-fill-color:#80ff48!important;caret-color:#80ff48;-webkit-box-shadow:0 0 0 1000px #08160c inset!important;box-shadow:0 0 0 1000px #08160c inset!important;transition:background-color 99999s ease-out 0s}
+
+/* Get me home boxes: dot-matrix text, green main button. */
+html.home-simple:not(.readable-text) body .hs-label,html.home-simple:not(.readable-text) body .hs-val,html.home-simple:not(.readable-text) body .hs-val strong,html.home-simple:not(.readable-text) body .hs-val span,html:not(.readable-text) body .home-options summary,html:not(.readable-text) body .home-options-body label,html:not(.readable-text) body .home-form label,html:not(.readable-text) body #homeStatus{font-family:LED,"Trainspot LED",Matrix,monospace!important;font-weight:400!important;font-synthesis:none;letter-spacing:.08em}
+html.home-simple body .hs-val strong,html.home-simple body strong.hs-val{font-size:20px;color:#80ff48;text-transform:uppercase}
+html.home-simple body .hs-val span{color:#b9d9b6;text-transform:uppercase}
+html.home-simple body.sub-page .home-top #takeHome#takeHome#takeHome:not(#x1):not(#x2):not(#x3){border-color:#80ff48!important;color:#80ff48!important}
