@@ -236,7 +236,7 @@ html body #quickToggle{display:none}
  html:not(.display-mode) body header.has-menu .brand{padding-right:250px!important}
 }
 @media(max-width:400.98px){html:not(.display-mode) body header.has-menu .brand .brand-title{font-size:14px!important;letter-spacing:0!important}html:not(.display-mode) body header.has-menu .brand{gap:6px}}
-@media(max-width:400.98px){html:not(.display-mode) body header.has-menu .brand .train-icon{display:none!important}}
+@media(max-width:350.98px){html:not(.display-mode) body header.has-menu .brand .train-icon{display:none!important}}
 
 /* Save home buttons: clear green outline. */
 html body #saveLocalHome.save-home,html body.trip-page #saveHome{border-color:#80ff48!important;color:#80ff48!important}
@@ -245,3 +245,10 @@ html body #saveLocalHome.save-home:disabled,html body.trip-page #saveHome:disabl
 /* Trams are blue: the tram board, the Where to? tag and the journey map. */
 html body.retro.tram-mode{--ink:#4da6ff;--ok:#4da6ff;--white:#4da6ff}
 html:not(.display-mode) .where-suggest .wt.tram{border-color:#4da6ff;color:#4da6ff}
+/* Phones: Plan a trip is not in the top row (Where to? and Get me home cover it). */
+@media(max-width:700.98px){
+ html:not(.display-mode) body header.has-menu #tripBtn#tripBtn#tripBtn#tripBtn{display:none!important}
+ html:not(.display-mode) body header.has-menu #searchBtn#searchBtn#searchBtn#searchBtn{right:100px!important}
+ html:not(.display-mode) body header.has-menu #homeBtn#homeBtn#homeBtn#homeBtn{right:150px!important}
+ html:not(.display-mode) body header.has-menu .brand{padding-right:200px!important}
+}

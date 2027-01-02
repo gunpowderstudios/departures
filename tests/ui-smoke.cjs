@@ -38,9 +38,9 @@ async function checkMenu(p,where,width){
     const shown=id=>{const e=document.getElementById(id);return !!(e&&e.getClientRects().length&&e.getBoundingClientRect().width);};
     const t=document.getElementById('menuToggle');
     const h=document.querySelector('header');
-    const positions=['searchBtn','tripBtn','locationBtn','menuToggle'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,h:r.height};});
+    const positions=['homeBtn','searchBtn','locationBtn','menuToggle'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,h:r.height};});
     return{toggle:shown('menuToggle'),toggleH:t?Math.round(t.getBoundingClientRect().height):0,gap:t&&h?Math.round(h.getBoundingClientRect().right-t.getBoundingClientRect().right):0,expanded:t&&t.getAttribute('aria-expanded'),
-      positions,location:shown('locationBtn'),search:shown('searchBtn'),plan:shown('tripBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
+      positions,location:shown('locationBtn'),search:shown('searchBtn'),plan:shown('homeBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
   },MENU_HIDES);
   const s=await state();
   if(width>700){if(s.toggle)fail(where,'menu button shows above phone width');return;}
@@ -48,7 +48,7 @@ async function checkMenu(p,where,width){
   if(s.toggleH!==44)fail(where,'menu button is '+s.toggleH+'px tall, expected 44');
   if(Math.abs(s.gap)>1)fail(where,'menu button ends '+s.gap+'px from the right edge of the buttons below it');
   if(!s.location)fail(where,'Location button is hidden on the phone live board');
-  if(!s.search||!s.plan)fail(where,'Where to? or Plan is hidden on the phone live board');
+  if(!s.search||!s.plan)fail(where,'Where to? or Get me home is hidden on the phone live board');
   if(s.positions.some((r,i)=>r.h!==44||Math.abs(r.y-s.positions[0].y)>1||(i>0&&r.x<s.positions[i-1].right)))fail(where,'phone top-row controls overlap, differ in height, or are not aligned');
   if(s.expanded!=='false')fail(where,'menu button starts with aria-expanded="'+s.expanded+'", expected "false"');
   if(s.shownIds.length)fail(where,'buttons that belong in the menu show while it is closed: '+s.shownIds.join(', '));
