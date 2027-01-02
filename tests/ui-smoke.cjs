@@ -43,7 +43,15 @@ async function checkMenu(p,where,width){
       positions,location:shown('locationBtn'),search:shown('searchBtn'),plan:shown('homeBtn'),shownIds:ids.filter(shown),sideways:document.documentElement.scrollWidth>innerWidth};
   },MENU_HIDES);
   const s=await state();
-  if(width>700){if(s.toggle)fail(where,'menu button shows above phone width');return;}
+  if(width>700){
+    if(!s.toggle){fail(where,'menu button is missing on the wide live board');return;}
+    if(s.toggleH!==44)fail(where,'menu button is '+s.toggleH+'px tall, expected 44');
+    if(s.shownIds.length)fail(where,'buttons that belong in the menu show while it is closed: '+s.shownIds.join(', '));
+    await p.click('#menuToggle');await p.waitForTimeout(200);
+    const w=await state();const miss=MENU_HIDES.filter(id=>w.shownIds.indexOf(id)<0);
+    if(miss.length)fail(where,'opening the menu does not show: '+miss.join(', '));
+    await p.click('#menuToggle');return;
+  }
   if(!s.toggle){fail(where,'menu button is missing on the phone live board');return;}
   if(s.toggleH!==44)fail(where,'menu button is '+s.toggleH+'px tall, expected 44');
   if(Math.abs(s.gap)>1)fail(where,'menu button ends '+s.gap+'px from the right edge of the buttons below it');

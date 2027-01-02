@@ -252,3 +252,12 @@ html:not(.display-mode) .where-suggest .wt.tram{border-color:#4da6ff;color:#4da6
  html:not(.display-mode) body header.has-menu #homeBtn#homeBtn#homeBtn#homeBtn{right:150px!important}
  html:not(.display-mode) body header.has-menu .brand{padding-right:200px!important}
 }
+
+/* Tablets and desktops: the same hamburger menu, closed by default. Saved trips, Map, Refresh, Sound, Share and Settings open from it. */
+@media(min-width:701px){
+ html:not(.display-mode) body header.has-menu #menuToggle#menuToggle{display:inline-flex!important;order:99!important;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0}
+ html:not(.display-mode) body header.has-menu #menuToggle .mt-close{display:none}
+ html:not(.display-mode) body header.has-menu.icons-open #menuToggle .mt-close{display:block}
+ html:not(.display-mode) body header.has-menu.icons-open #menuToggle .mt-open{display:none}
+ html:not(.display-mode) body header.has-menu:not(.icons-open) #thermosBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #mapBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #liveBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #headerSound,html:not(.display-mode) body header.has-menu:not(.icons-open) #shareBtn,html:not(.display-mode) body header.has-menu:not(.icons-open) #settingsBtn{display:none!important}
+}
