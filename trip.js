@@ -502,7 +502,8 @@ function routeMapMode(l){
  var id=(l.mode||{}).id;
  if(id==='walking')return {label:'Walk',col:'#b9d9b6',dash:'2 7'};
  if(id==='bus'||id==='public-bus'||id==='coach')return {label:'Bus / coach',col:'#ffe34c'};
- if(/^(tube|tram|dlr|metro|light-rail)$/.test(id||''))return {label:'Metro / tram',col:'#8edce2'};
+ if(id==='tram')return {label:'Tram',col:'#4da6ff'};
+ if(/^(tube|dlr|metro|light-rail)$/.test(id||''))return {label:'Metro',col:'#8edce2'};
  if(/^(river-bus|ferry|cable-car)$/.test(id||''))return {label:'Other transport',col:'#b9d9b6',dash:'9 5'};
  if(/^(national-rail|rail|train|overground|elizabeth-line)$/.test(id||''))return {label:'Train',col:'#80ff48'};
  return {label:'Other transport',col:'#b9d9b6',dash:'9 5'};

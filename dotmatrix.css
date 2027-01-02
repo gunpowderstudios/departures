@@ -241,3 +241,7 @@ html body #quickToggle{display:none}
 /* Save home buttons: clear green outline. */
 html body #saveLocalHome.save-home,html body.trip-page #saveHome{border-color:#80ff48!important;color:#80ff48!important}
 html body #saveLocalHome.save-home:disabled,html body.trip-page #saveHome:disabled{border-color:rgba(150,160,150,.4)!important;color:#b9d9b6!important;opacity:.7}
+
+/* Trams are blue: the tram board, the Where to? tag and the journey map. */
+html body.retro.tram-mode{--ink:#4da6ff;--ok:#4da6ff;--white:#4da6ff}
+html:not(.display-mode) .where-suggest .wt.tram{border-color:#4da6ff;color:#4da6ff}
